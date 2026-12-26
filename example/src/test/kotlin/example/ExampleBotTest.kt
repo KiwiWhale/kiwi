@@ -1,5 +1,6 @@
 package example
 
+import io.github.kiwiwhale.kiwi.Store
 import io.github.kiwiwhale.kiwi.discord.Permission
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
@@ -50,6 +51,15 @@ class ExampleBotTest {
     fun `saves coins`() = bot {
         assertContains(slash("work").content!!, "now have 10")
         assertEquals("You have 10 coins.", slash("balance").content)
+    }
+
+    @Test
+    fun `sells in the user's language`() = bot {
+        val korean = TestUser(locale = "ko")
+        assertEquals("코인이 30개 필요해.", slash("buy", user = korean).content)
+        repeat(3) { application.container.get<Store>().increment("coins.100", 10) }
+        assertEquals("Enjoy your new hat!", slash("buy").content)
+        assertEquals("You have 0 coins.", slash("balance").content)
     }
 
     @Test
