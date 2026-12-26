@@ -1,5 +1,5 @@
 {
   "extends": "@docusaurus/tsconfig",
-  "compilerOptions": { "baseUrl": ".", "noEmit": true },
+  "compilerOptions": { "baseUrl": null, "paths": { "@site/*": ["./*"] }, "noEmit": true },
   "exclude": [".docusaurus", "build"]
 }
