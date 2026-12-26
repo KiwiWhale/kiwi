@@ -3,9 +3,11 @@ package io.github.kiwiwhale.kiwi.discord
 import io.github.kiwiwhale.kiwi.Handler
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.convertValue
+import kotlin.reflect.KAnnotatedElement
 import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.findAnnotation
+import kotlin.reflect.full.findAnnotations
 import kotlin.reflect.full.isSubclassOf
 
 private val KParameter.kClass: KClass<*> get() = type.classifier as KClass<*>
@@ -23,6 +25,11 @@ private fun Handler.guards(): Guards {
         ownerOnly = annotations.any { it is OwnerOnly },
     )
 }
+
+private fun KAnnotatedElement.localizations(): List<Localization> =
+    findAnnotations(Localized::class).map { Localization(it.locale, it.name, it.description) }
+
+private val Handler.userInstall: Boolean get() = function.annotations.any { it is UserInstall }
 
 private fun Handler.rejectInvokerOnly() {
     if (function.annotations.any { it is InvokerOnly }) {
@@ -71,6 +78,11 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
                 optionName, meta?.description.orEmpty(), valueKind(handler, parameter),
                 required = !parameter.isOptional && !parameter.type.isMarkedNullable,
             )
+            option.localized = parameter.localizations()
+            parameter.findAnnotation<ChannelTypes>()?.let {
+                if (option.kind != ValueKind.CHANNEL) throw KiwiException("${handler.name}: @ChannelTypes is for Channel")
+                option.channelTypes = it.value.toList()
+            }
             parameter.findAnnotation<Range>()?.let { range ->
                 if (option.kind == ValueKind.STRING) throw KiwiException("${handler.name}: use @Length for text")
                 option.min = range.min.takeIf { it != Long.MIN_VALUE }
@@ -96,6 +108,7 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
     }
     return CommandDefinition(
         annotation.name, annotation.description, 1, bindings.mapNotNull { it.second }, handler.guards(),
+        handler.function.localizations(), handler.userInstall,
     ) { context ->
         val arguments = HashMap<KParameter, Any?>()
         for ((parameter, option) in bindings) {
@@ -127,7 +140,9 @@ internal fun menuCommand(handler: Handler, name: String, type: Int): CommandDefi
             throw KiwiException("${handler.name}: parameters must be CommandContext or ${target.simpleName}")
         }
     }
-    return CommandDefinition(name, "", type, emptyList(), handler.guards()) { context ->
+    return CommandDefinition(
+        name, "", type, emptyList(), handler.guards(), handler.function.localizations(), handler.userInstall,
+    ) { context ->
         handler.call(handler.parameters.associateWith {
             when {
                 it.kClass == CommandContext::class -> context
@@ -171,6 +186,14 @@ internal fun modalHandler(handler: Handler, id: String): Interactive<ModalContex
             val raw = if (name in placeholders) context.path(name) else context.fields[name]
             when {
                 parameter.kClass == ModalContext::class -> arguments[parameter] = context
+                name !in placeholders && parameter.kClass == List::class ->
+                    arguments[parameter] = when (parameter.type.arguments.single().type?.classifier) {
+                        Attachment::class -> context.files(name)
+                        User::class -> context.users(name)
+                        Role::class -> context.roles(name)
+                        Channel::class -> context.channels(name)
+                        else -> context.values(name)
+                    }
                 !raw.isNullOrEmpty() -> arguments[parameter] = convertValue(raw, parameter.type)
                 parameter.isOptional -> Unit
                 parameter.type.isMarkedNullable -> arguments[parameter] = null

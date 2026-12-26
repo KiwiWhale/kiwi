@@ -76,6 +76,11 @@ internal class Gateway(
         runCatching { send(current, 3, presence) }.onFailure { if (it is CancellationException) throw it }
     }
 
+    suspend fun send(op: Int, data: JsonElement) {
+        val current = socket ?: throw KiwiException("Not connected to Discord right now")
+        send(current, op, data)
+    }
+
     /** Completes on the first READY, or fails if the connection can never succeed. */
     val ready = CompletableDeferred<Unit>()
 

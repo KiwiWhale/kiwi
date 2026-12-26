@@ -43,7 +43,8 @@ class DiscordConfig {
 
     /** Extra permissions for the invite link printed at startup. */
     val invitePermissions: MutableSet<Permission> = linkedSetOf()
-    var shards: Int = 1
+    /** 0 uses the number Discord recommends. */
+    var shards: Int = 0
     var autoDeferAfter: Duration = 2.seconds
     var apiUrl: String = "https://discord.com/api/v10"
     var gatewayUrl: String? = null

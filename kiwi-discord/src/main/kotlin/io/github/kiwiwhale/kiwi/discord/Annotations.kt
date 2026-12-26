@@ -39,6 +39,22 @@ annotation class Subscribe
 @Target(AnnotationTarget.VALUE_PARAMETER)
 annotation class Option(val description: String = "", val name: String = "")
 
+/**
+ * The name and description shown to users of another language, on a command or one of its options.
+ * [locale] is a Discord locale such as "ko" or "ja". For subcommands, [name] renames the last word.
+ */
+@Repeatable
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.VALUE_PARAMETER)
+annotation class Localized(val locale: String, val name: String = "", val description: String = "")
+
+/** Also lets people add the command to their own account and use it anywhere. Global commands only. */
+@Target(AnnotationTarget.FUNCTION)
+annotation class UserInstall
+
+/** Limits which channels a Channel option offers. */
+@Target(AnnotationTarget.VALUE_PARAMETER)
+annotation class ChannelTypes(vararg val value: ChannelType)
+
 /** Bounds for a number option. */
 @Target(AnnotationTarget.VALUE_PARAMETER)
 annotation class Range(val min: Long = Long.MIN_VALUE, val max: Long = Long.MAX_VALUE)

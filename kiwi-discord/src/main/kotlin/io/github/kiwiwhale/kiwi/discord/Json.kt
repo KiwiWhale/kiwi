@@ -5,6 +5,8 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.time.Instant
+import java.time.OffsetDateTime
 
 internal fun JsonObject.stringOrNull(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
@@ -21,3 +23,8 @@ internal fun JsonObject.objects(key: String): List<JsonObject> =
 
 internal fun JsonObject.strings(key: String): List<String> =
     (this[key] as? JsonArray)?.filter { it !is JsonNull }?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+
+internal fun JsonObject.long(key: String): Long = stringOrNull(key)?.toLongOrNull() ?: 0
+
+internal fun JsonObject.instant(key: String): Instant? =
+    stringOrNull(key)?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }

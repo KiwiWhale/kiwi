@@ -2,17 +2,16 @@ package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import java.net.URLEncoder
 import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -21,7 +20,7 @@ import kotlin.time.toJavaDuration
 private const val DISCORD_EPOCH = 1_420_070_400_000
 
 /** REST actions. Inject it into any component. `reason` shows up in the server's audit log. */
-class DiscordClient internal constructor(private val rest: RestClient) {
+class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
     // Messages
 
     suspend fun send(channelId: String, text: String): Message = send(channelId, message { content = text })
@@ -85,11 +84,11 @@ class DiscordClient internal constructor(private val rest: RestClient) {
     }
 
     suspend fun react(channelId: String, messageId: String, emoji: String) {
-        rest.request("PUT", "/channels/$channelId/messages/$messageId/reactions/${encode(emoji)}/@me")
+        rest.request("PUT", "/channels/$channelId/messages/$messageId/reactions/${reaction(emoji)}/@me")
     }
 
     suspend fun unreact(channelId: String, messageId: String, emoji: String) {
-        rest.request("DELETE", "/channels/$channelId/messages/$messageId/reactions/${encode(emoji)}/@me")
+        rest.request("DELETE", "/channels/$channelId/messages/$messageId/reactions/${reaction(emoji)}/@me")
     }
 
     /** Shows "is typing" for a few seconds. */
@@ -104,7 +103,61 @@ class DiscordClient internal constructor(private val rest: RestClient) {
         return send((channel as JsonObject).string("id"), message)
     }
 
+    suspend fun pins(channelId: String): List<Message> =
+        get("/channels/$channelId/messages/pins").objects("items").mapNotNull { it.obj("message") }.map(::parseMessage)
+
+    /** Deletes 2 to 100 messages at once. Discord refuses ones older than two weeks. */
+    suspend fun bulkDelete(channelId: String, messageIds: List<String>, reason: String? = null) {
+        if (messageIds.size !in 2..100) throw KiwiException("bulkDelete takes 2 to 100 messages")
+        call("POST", "/channels/$channelId/messages/bulk-delete", buildJsonObject {
+            putJsonArray("messages") { messageIds.forEach { add(it) } }
+        }, reason)
+    }
+
+    /** Publishes a message of an announcement channel to the servers following it. */
+    suspend fun crosspost(channelId: String, messageId: String) {
+        call("POST", "/channels/$channelId/messages/$messageId/crosspost")
+    }
+
+    suspend fun forward(fromChannelId: String, messageId: String, toChannelId: String): Message =
+        post("/channels/$toChannelId/messages", buildJsonObject {
+            putJsonObject("message_reference") {
+                put("type", 1)
+                put("channel_id", fromChannelId)
+                put("message_id", messageId)
+            }
+        }, emptyList())
+
+    suspend fun reactionUsers(channelId: String, messageId: String, emoji: String, limit: Int = 25): List<User> =
+        list("/channels/$channelId/messages/$messageId/reactions/${reaction(emoji)}?limit=$limit").map(::parseUser)
+
+    /** Removes someone else's reaction. */
+    suspend fun removeReaction(channelId: String, messageId: String, emoji: String, userId: String) {
+        call("DELETE", "/channels/$channelId/messages/$messageId/reactions/${reaction(emoji)}/$userId")
+    }
+
+    /** Removes every reaction, or every reaction with [emoji]. */
+    suspend fun clearReactions(channelId: String, messageId: String, emoji: String? = null) {
+        val one = if (emoji == null) "" else "/${reaction(emoji)}"
+        call("DELETE", "/channels/$channelId/messages/$messageId/reactions$one")
+    }
+
+    suspend fun endPoll(channelId: String, messageId: String): Message =
+        parseMessage(obj("POST", "/channels/$channelId/polls/$messageId/expire"))
+
+    suspend fun pollVoters(channelId: String, messageId: String, answerId: Int): List<User> =
+        get("/channels/$channelId/polls/$messageId/answers/$answerId").objects("users").map(::parseUser)
+
     // Webhooks
+
+    /** The webhooks of a channel that can be posted to. */
+    suspend fun webhooks(channelId: String): List<Webhook> = list("/channels/$channelId/webhooks")
+        .filter { it.stringOrNull("token") != null }
+        .map { Webhook(it.string("id"), it.string("token")) }
+
+    suspend fun deleteWebhook(webhook: Webhook) {
+        call("DELETE", webhook.path)
+    }
 
     suspend fun createWebhook(channelId: String, name: String, reason: String? = null): Webhook {
         val json = rest.request("POST", "/channels/$channelId/webhooks", buildJsonObject {
@@ -143,25 +196,70 @@ class DiscordClient internal constructor(private val rest: RestClient) {
 
     suspend fun channel(channelId: String): Channel = parseChannel(get("/channels/$channelId"))
 
-    suspend fun channels(guildId: String): List<Channel> = list("/guilds/$guildId/channels").map(::parseChannel)
+    suspend fun channels(guildId: String): List<Channel> = list("/guilds/$guildId/channels").map { parseChannel(it) }
 
     suspend fun createChannel(
         guildId: String, name: String, type: ChannelType = ChannelType.TEXT,
         parentId: String? = null, topic: String? = null, reason: String? = null,
+        nsfw: Boolean = false, overwrites: List<PermissionOverwrite> = emptyList(),
     ): Channel = parseChannel(
-        rest.request("POST", "/guilds/$guildId/channels", buildJsonObject {
+        obj("POST", "/guilds/$guildId/channels", buildJsonObject {
             put("name", name)
             put("type", type.code)
             parentId?.let { put("parent_id", it) }
             topic?.let { put("topic", it) }
-        }, reason = reason) as JsonObject,
+            if (nsfw) put("nsfw", true)
+            if (overwrites.isNotEmpty()) putJsonArray("permission_overwrites") {
+                overwrites.forEach {
+                    addJsonObject {
+                        put("id", it.id)
+                        put("type", if (it.member) 1 else 0)
+                        put("allow", it.allow.toString())
+                        put("deny", it.deny.toString())
+                    }
+                }
+            }
+        }, reason),
     )
 
-    suspend fun editChannel(channelId: String, name: String? = null, topic: String? = null, reason: String? = null) {
-        rest.request("PATCH", "/channels/$channelId", buildJsonObject {
+    /** [slowmodeSeconds] is the wait between a member's messages, and [userLimit] applies to voice channels. */
+    suspend fun editChannel(
+        channelId: String, name: String? = null, topic: String? = null, reason: String? = null,
+        nsfw: Boolean? = null, parentId: String? = null, slowmodeSeconds: Int? = null, userLimit: Int? = null,
+    ) {
+        call("PATCH", "/channels/$channelId", buildJsonObject {
             name?.let { put("name", it) }
             topic?.let { put("topic", it) }
-        }, reason = reason)
+            nsfw?.let { put("nsfw", it) }
+            parentId?.let { put("parent_id", it) }
+            slowmodeSeconds?.let { put("rate_limit_per_user", it) }
+            userLimit?.let { put("user_limit", it) }
+        }, reason)
+    }
+
+    suspend fun moveChannel(guildId: String, channelId: String, position: Int) {
+        call("PATCH", "/guilds/$guildId/channels", positions(channelId, position))
+    }
+
+    /** Allows and denies permissions for one role, or one member, in a channel. */
+    suspend fun setPermissions(
+        channelId: String, id: String, member: Boolean = false, allow: Set<Permission> = emptySet(),
+        deny: Set<Permission> = emptySet(), reason: String? = null,
+    ) {
+        call("PUT", "/channels/$channelId/permissions/$id", buildJsonObject {
+            put("type", if (member) 1 else 0)
+            put("allow", bits(allow).toString())
+            put("deny", bits(deny).toString())
+        }, reason)
+    }
+
+    suspend fun removePermissions(channelId: String, id: String, reason: String? = null) {
+        call("DELETE", "/channels/$channelId/permissions/$id", reason = reason)
+    }
+
+    /** Copies posts of an announcement channel into [targetChannelId]. */
+    suspend fun follow(channelId: String, targetChannelId: String) {
+        call("POST", "/channels/$channelId/followers", buildJsonObject { put("webhook_channel_id", targetChannelId) })
     }
 
     suspend fun deleteChannel(channelId: String, reason: String? = null) {
@@ -175,13 +273,63 @@ class DiscordClient internal constructor(private val rest: RestClient) {
         }) as JsonObject,
     )
 
-    /** A public thread without a starting message. */
-    suspend fun createThread(channelId: String, name: String): Channel = parseChannel(
-        rest.request("POST", "/channels/$channelId/threads", buildJsonObject {
+    /** A thread without a starting message. */
+    suspend fun createThread(channelId: String, name: String, private: Boolean = false): Channel = parseChannel(
+        obj("POST", "/channels/$channelId/threads", buildJsonObject {
             put("name", name)
-            put("type", 11)
-        }) as JsonObject,
+            put("type", if (private) 12 else 11)
+        }),
     )
+
+    /** A post in a forum or media channel. */
+    suspend fun createPost(
+        forumId: String, name: String, message: OutgoingMessage, tagIds: List<String> = emptyList(),
+    ): Channel {
+        val body = buildJsonObject {
+            put("name", name)
+            put("message", message.json)
+            if (tagIds.isNotEmpty()) putJsonArray("applied_tags") { tagIds.forEach { add(it) } }
+        }
+        return parseChannel(rest.request("POST", "/channels/$forumId/threads", body, message.files) as JsonObject)
+    }
+
+    suspend fun editThread(
+        threadId: String, name: String? = null, archived: Boolean? = null, locked: Boolean? = null,
+        reason: String? = null,
+    ) {
+        call("PATCH", "/channels/$threadId", buildJsonObject {
+            name?.let { put("name", it) }
+            archived?.let { put("archived", it) }
+            locked?.let { put("locked", it) }
+        }, reason)
+    }
+
+    suspend fun joinThread(threadId: String) {
+        call("PUT", "/channels/$threadId/thread-members/@me")
+    }
+
+    suspend fun leaveThread(threadId: String) {
+        call("DELETE", "/channels/$threadId/thread-members/@me")
+    }
+
+    suspend fun addThreadMember(threadId: String, userId: String) {
+        call("PUT", "/channels/$threadId/thread-members/$userId")
+    }
+
+    suspend fun removeThreadMember(threadId: String, userId: String) {
+        call("DELETE", "/channels/$threadId/thread-members/$userId")
+    }
+
+    suspend fun threadMemberIds(threadId: String): List<String> =
+        list("/channels/$threadId/thread-members").map { it.string("user_id") }
+
+    suspend fun activeThreads(guildId: String): List<Channel> =
+        get("/guilds/$guildId/threads/active").objects("threads").map { parseChannel(it) }
+
+    suspend fun archivedThreads(channelId: String, private: Boolean = false): List<Channel> {
+        val kind = if (private) "private" else "public"
+        return get("/channels/$channelId/threads/archived/$kind").objects("threads").map { parseChannel(it) }
+    }
 
     // Servers, members and roles
 
@@ -235,36 +383,24 @@ class DiscordClient internal constructor(private val rest: RestClient) {
     suspend fun timeout(guildId: String, userId: String, duration: Duration, reason: String? = null) {
         if (duration > 28.days) throw KiwiException("A timeout is 28 days at most")
         val until = Instant.now().plus(duration.toJavaDuration()).toString()
-        modifyMember(guildId, userId, "communication_disabled_until", JsonPrimitive(until), reason)
+        editMember(guildId, userId, "communication_disabled_until", JsonPrimitive(until), reason)
     }
 
     suspend fun removeTimeout(guildId: String, userId: String, reason: String? = null) {
-        modifyMember(guildId, userId, "communication_disabled_until", JsonNull, reason)
+        editMember(guildId, userId, "communication_disabled_until", JsonNull, reason)
     }
 
     /** null restores the username. */
     suspend fun setNickname(guildId: String, userId: String, nick: String?, reason: String? = null) {
-        modifyMember(guildId, userId, "nick", nick?.let(::JsonPrimitive) ?: JsonNull, reason)
+        editMember(guildId, userId, "nick", nick?.let(::JsonPrimitive) ?: JsonNull, reason)
     }
 
     /** Any endpoint that has no helper yet. */
     suspend fun request(method: String, path: String, body: JsonElement? = null): JsonElement? =
         rest.request(method, path, body)
 
-    private suspend fun modifyMember(
-        guildId: String, userId: String, key: String, value: JsonElement, reason: String?,
-    ) {
-        rest.request("PATCH", "/guilds/$guildId/members/$userId", JsonObject(mapOf(key to value)), reason = reason)
-    }
-
     private suspend fun post(path: String, body: JsonObject, files: List<Upload>): Message =
         parseMessage(rest.request("POST", path, body, files) as JsonObject)
 
-    private suspend fun get(path: String) = rest.request("GET", path) as? JsonObject
-        ?: throw KiwiException("Discord returned nothing for $path")
-
-    private suspend fun list(path: String) =
-        (rest.request("GET", path) as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
-
-    private fun encode(value: String) = URLEncoder.encode(value, Charsets.UTF_8).replace("+", "%20")
+    private fun reaction(emoji: String) = encode(Emoji.of(emoji).reaction)
 }

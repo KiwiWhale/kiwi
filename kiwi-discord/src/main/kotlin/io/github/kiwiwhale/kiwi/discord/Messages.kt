@@ -14,6 +14,9 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.nio.file.Path
 import java.time.Instant
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
 
@@ -29,6 +32,14 @@ object Colors {
 }
 
 enum class ButtonStyle(internal val value: Int) { PRIMARY(1), SECONDARY(2), SUCCESS(3), DANGER(4) }
+
+private fun emojiJson(text: String) = Emoji.of(text).let { emoji ->
+    buildJsonObject {
+        put("name", emoji.name)
+        emoji.id?.let { put("id", it) }
+        if (emoji.animated) put("animated", true)
+    }
+}
 
 private fun limit(value: String, max: Int, what: String): String {
     if (value.length > max) throw KiwiException("$what is longer than $max characters")
@@ -88,22 +99,28 @@ fun embed(block: EmbedBuilder.() -> Unit): Embed = EmbedBuilder().apply(block).b
 class RowBuilder {
     internal val components = ArrayList<JsonObject>()
 
-    fun button(id: String, label: String, style: ButtonStyle = ButtonStyle.PRIMARY, disabled: Boolean = false) {
+    /** [emoji] is a Unicode emoji or `<:name:id>`. With one, [label] may be empty. */
+    fun button(
+        id: String, label: String, style: ButtonStyle = ButtonStyle.PRIMARY, disabled: Boolean = false,
+        emoji: String? = null,
+    ) {
         components += buildJsonObject {
             put("type", 2)
             put("style", style.value)
             put("custom_id", limit(id, 100, "custom_id"))
-            put("label", limit(label, 80, "Button label"))
+            if (label.isNotEmpty()) put("label", limit(label, 80, "Button label"))
+            emoji?.let { put("emoji", emojiJson(it)) }
             put("disabled", disabled)
         }
     }
 
-    fun link(url: String, label: String) {
+    fun link(url: String, label: String, emoji: String? = null) {
         components += buildJsonObject {
             put("type", 2)
             put("style", 5)
             put("url", url)
             put("label", limit(label, 80, "Button label"))
+            emoji?.let { put("emoji", emojiJson(it)) }
         }
     }
 }
@@ -112,12 +129,16 @@ class RowBuilder {
 class SelectBuilder {
     private val options = ArrayList<JsonObject>()
 
-    fun option(value: String, label: String = value, description: String? = null, default: Boolean = false) {
+    fun option(
+        value: String, label: String = value, description: String? = null, default: Boolean = false,
+        emoji: String? = null,
+    ) {
         options += buildJsonObject {
             put("value", limit(value, 100, "Option value"))
             put("label", limit(label, 100, "Option label"))
             description?.let { put("description", limit(it, 100, "Option description")) }
             put("default", default)
+            emoji?.let { put("emoji", emojiJson(it)) }
         }
     }
 
@@ -129,6 +150,7 @@ class SelectBuilder {
 
 private fun selectJson(
     type: Int, id: String, placeholder: String?, min: Int, max: Int, options: List<JsonObject>?,
+    channelTypes: List<ChannelType> = emptyList(), required: Boolean? = null,
 ) = buildJsonObject {
     put("type", type)
     put("custom_id", limit(id, 100, "custom_id"))
@@ -136,6 +158,8 @@ private fun selectJson(
     put("min_values", min)
     put("max_values", max)
     if (options != null) putJsonArray("options") { options.forEach { add(it) } }
+    if (channelTypes.isNotEmpty()) putJsonArray("channel_types") { channelTypes.forEach { add(it.code) } }
+    required?.let { put("required", it) }
 }
 
 /** A file to send with a message. */
@@ -184,8 +208,12 @@ abstract class LayoutBuilder internal constructor() {
     fun roleSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) =
         addRow(listOf(selectJson(6, id, placeholder, min, max, null)))
 
-    fun channelSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) =
-        addRow(listOf(selectJson(8, id, placeholder, min, max, null)))
+    fun mentionableSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) =
+        addRow(listOf(selectJson(7, id, placeholder, min, max, null)))
+
+    fun channelSelect(
+        id: String, placeholder: String? = null, min: Int = 1, max: Int = 1, types: List<ChannelType> = emptyList(),
+    ) = addRow(listOf(selectJson(8, id, placeholder, min, max, null, types)))
 
     /** A block of Markdown. */
     fun text(markdown: String) = addLayout(textJson(markdown))
@@ -251,6 +279,20 @@ abstract class LayoutBuilder internal constructor() {
 
 class ContainerBuilder internal constructor() : LayoutBuilder()
 
+@KiwiDsl
+class PollBuilder internal constructor() {
+    internal val answers = ArrayList<JsonObject>()
+
+    fun answer(text: String, emoji: String? = null) {
+        answers += buildJsonObject {
+            putJsonObject("poll_media") {
+                put("text", limit(text, 55, "Poll answer"))
+                emoji?.let { put("emoji", emojiJson(it)) }
+            }
+        }
+    }
+}
+
 private fun JsonObject.nested(): Sequence<JsonObject> = sequence {
     yield(this@nested)
     (this@nested["components"] as? JsonArray)?.forEach { yieldAll((it as JsonObject).nested()) }
@@ -264,6 +306,22 @@ class MessageBuilder : LayoutBuilder() {
     private val mentionUsers = LinkedHashSet<String>()
     private val mentionRoles = LinkedHashSet<String>()
     private val files = ArrayList<Upload>()
+    private var poll: JsonObject? = null
+
+    /** A vote with 1 to 10 answers that closes after [duration]. */
+    fun poll(
+        question: String, duration: Duration = 24.hours, multiple: Boolean = false, block: PollBuilder.() -> Unit,
+    ) {
+        val answers = PollBuilder().apply(block).answers
+        if (answers.size !in 1..10) throw KiwiException("A poll needs 1 to 10 answers")
+        if (duration < 1.hours || duration > 32.days) throw KiwiException("A poll lasts 1 hour to 32 days")
+        poll = buildJsonObject {
+            putJsonObject("question") { put("text", limit(question, 300, "Poll question")) }
+            put("answers", buildJsonArray { answers.forEach { add(it) } })
+            put("duration", duration.inWholeHours)
+            put("allow_multiselect", multiple)
+        }
+    }
 
     /** A bordered box with an optional colored edge. Components V2. */
     fun container(accent: Int? = null, spoiler: Boolean = false, block: ContainerBuilder.() -> Unit) {
@@ -316,6 +374,7 @@ class MessageBuilder : LayoutBuilder() {
                 putJsonArray("embeds") { embeds.forEach { add(it.json) } }
             }
             putJsonArray("components") { components.forEach { add(it) } }
+            poll?.let { put("poll", it) }
             // Left out when there are no files, so editing a message keeps the ones it has.
             if (files.isNotEmpty()) putJsonArray("attachments") {
                 files.forEachIndexed { index, file ->
@@ -338,8 +397,8 @@ class MessageBuilder : LayoutBuilder() {
     private fun validate() {
         if (embeds.size > 10) throw KiwiException("A message has at most 10 embeds")
         if (layout) {
-            if (content != null || embeds.isNotEmpty()) {
-                throw KiwiException("A message with layout components can't have content or embeds. Use text() instead.")
+            if (content != null || embeds.isNotEmpty() || poll != null) {
+                throw KiwiException("A message with layout components can't have content, embeds or a poll. Use text() instead.")
             }
             val all = components.flatMap { it.nested().toList() }
             if (all.size > MAX_COMPONENTS) throw KiwiException("A message has at most $MAX_COMPONENTS components")
@@ -359,35 +418,134 @@ fun message(block: MessageBuilder.() -> Unit): OutgoingMessage = MessageBuilder(
 
 class ModalData internal constructor(internal val json: JsonObject)
 
+/** Options of a radio or checkbox group. */
+@KiwiDsl
+class ChoiceGroupBuilder internal constructor() {
+    internal val options = ArrayList<JsonObject>()
+
+    fun option(value: String, label: String = value, description: String? = null, default: Boolean = false) {
+        options += buildJsonObject {
+            put("value", limit(value, 100, "Option value"))
+            put("label", limit(label, 100, "Option label"))
+            description?.let { put("description", limit(it, 100, "Option description")) }
+            put("default", default)
+        }
+    }
+}
+
+/** Up to five fields. Read them by id from the handler's parameters or from [ModalContext]. */
 @KiwiDsl
 class ModalBuilder internal constructor(private val id: String, private val title: String) {
     private val inputs = ArrayList<JsonObject>()
 
     fun short(
         id: String, label: String, required: Boolean = true, placeholder: String? = null,
-        value: String? = null, maxLength: Int? = null,
-    ) = input(1, id, label, required, placeholder, value, maxLength)
+        value: String? = null, maxLength: Int? = null, description: String? = null,
+    ) = input(1, id, label, required, placeholder, value, maxLength, description)
 
     fun paragraph(
         id: String, label: String, required: Boolean = true, placeholder: String? = null,
-        value: String? = null, maxLength: Int? = null,
-    ) = input(2, id, label, required, placeholder, value, maxLength)
+        value: String? = null, maxLength: Int? = null, description: String? = null,
+    ) = input(2, id, label, required, placeholder, value, maxLength, description)
+
+    /** A line of Markdown between fields. */
+    fun text(markdown: String) {
+        inputs += buildJsonObject {
+            put("type", 10)
+            put("content", limit(markdown, MAX_TEXT, "Text"))
+        }
+    }
+
+    fun select(
+        id: String, label: String, placeholder: String? = null, min: Int = 1, max: Int = 1, required: Boolean = true,
+        description: String? = null, block: SelectBuilder.() -> Unit,
+    ) {
+        val options = SelectBuilder().apply(block).build()
+        field(label, description, selectJson(3, id, placeholder, min, max, options, required = required))
+    }
+
+    fun userSelect(id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null) =
+        field(label, description, selectJson(5, id, null, 1, max, null, required = required))
+
+    fun roleSelect(id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null) =
+        field(label, description, selectJson(6, id, null, 1, max, null, required = required))
+
+    fun mentionableSelect(
+        id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null,
+    ) = field(label, description, selectJson(7, id, null, 1, max, null, required = required))
+
+    fun channelSelect(
+        id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null,
+        types: List<ChannelType> = emptyList(),
+    ) = field(label, description, selectJson(8, id, null, 1, max, null, types, required))
+
+    /** A file upload. [types] such as "image" or ".pdf" limit what can be picked. */
+    fun files(
+        id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null,
+        types: List<String> = emptyList(),
+    ) {
+        if (max !in 1..10) throw KiwiException("A file upload takes 1 to 10 files")
+        field(label, description, buildJsonObject {
+            put("type", 19)
+            put("custom_id", limit(id, 100, "custom_id"))
+            put("max_values", max)
+            put("required", required)
+            if (types.isNotEmpty()) putJsonArray("file_types") { types.forEach { add(it) } }
+        })
+    }
+
+    /** Pick one of 2 to 10. */
+    fun radio(
+        id: String, label: String, required: Boolean = true, description: String? = null,
+        block: ChoiceGroupBuilder.() -> Unit,
+    ) = group(21, 2, id, label, required, description, block)
+
+    /** Tick any of 1 to 10. */
+    fun checkboxes(
+        id: String, label: String, required: Boolean = true, description: String? = null,
+        block: ChoiceGroupBuilder.() -> Unit,
+    ) = group(22, 1, id, label, required, description, block)
+
+    fun checkbox(id: String, label: String, checked: Boolean = false, description: String? = null) =
+        field(label, description, buildJsonObject {
+            put("type", 23)
+            put("custom_id", limit(id, 100, "custom_id"))
+            put("default", checked)
+        })
+
+    private fun group(
+        type: Int, least: Int, id: String, label: String, required: Boolean, description: String?,
+        block: ChoiceGroupBuilder.() -> Unit,
+    ) {
+        val options = ChoiceGroupBuilder().apply(block).options
+        if (options.size !in least..10) throw KiwiException("'$label' needs $least to 10 options")
+        field(label, description, buildJsonObject {
+            put("type", type)
+            put("custom_id", limit(id, 100, "custom_id"))
+            put("required", required)
+            put("options", buildJsonArray { options.forEach { add(it) } })
+        })
+    }
 
     private fun input(
-        style: Int, id: String, label: String, required: Boolean, placeholder: String?, value: String?, maxLength: Int?,
-    ) {
+        style: Int, id: String, label: String, required: Boolean, placeholder: String?, value: String?,
+        maxLength: Int?, description: String?,
+    ) = field(label, description, buildJsonObject {
+        put("type", 4)
+        put("custom_id", limit(id, 100, "custom_id"))
+        put("style", style)
+        put("required", required)
+        placeholder?.let { put("placeholder", limit(it, 100, "Placeholder")) }
+        value?.let { put("value", limit(it, 4000, "Value")) }
+        maxLength?.let { put("max_length", it) }
+    })
+
+    private fun field(label: String, description: String?, component: JsonObject) {
         inputs += buildJsonObject {
             put("type", 18)
             put("label", limit(label, 45, "Label"))
-            putJsonObject("component") {
-                put("type", 4)
-                put("custom_id", limit(id, 100, "custom_id"))
-                put("style", style)
-                put("required", required)
-                placeholder?.let { put("placeholder", limit(it, 100, "Placeholder")) }
-                value?.let { put("value", limit(it, 4000, "Value")) }
-                maxLength?.let { put("max_length", it) }
-            }
+            description?.let { put("description", limit(it, 100, "Field description")) }
+            put("component", component)
         }
     }
 

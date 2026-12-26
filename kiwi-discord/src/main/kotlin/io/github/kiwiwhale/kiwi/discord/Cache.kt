@@ -1,0 +1,201 @@
+package io.github.kiwiwhale.kiwi.discord
+
+import kotlinx.serialization.json.JsonObject
+import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * What the gateway has told the bot, kept up to date as events arrive. It never calls Discord.
+ *
+ * Without the GUILD_MEMBERS intent only a few members are known; `bot.loadMembers` fetches them all.
+ * Voice states need GUILD_VOICE_STATES, presences GUILD_PRESENCES.
+ */
+class Cache internal constructor() {
+    private class Server(@Volatile var guild: Guild) {
+        val channels = ConcurrentHashMap<String, Channel>()
+        val roles = ConcurrentHashMap<String, Role>()
+        val members = ConcurrentHashMap<String, Member>()
+        val voice = ConcurrentHashMap<String, VoiceState>()
+        val presences = ConcurrentHashMap<String, Presence>()
+
+        @Volatile
+        var emojis: List<Emoji> = emptyList()
+
+        @Volatile
+        var stickers: List<Sticker> = emptyList()
+    }
+
+    private val servers = ConcurrentHashMap<String, Server>()
+    private val channelServers = ConcurrentHashMap<String, String>()
+
+    /** The bot itself, once connected. */
+    @Volatile
+    var self: User? = null
+        private set
+
+    val guilds: List<Guild> get() = servers.values.map { it.guild }
+
+    fun guild(guildId: String): Guild? = servers[guildId]?.guild
+
+    fun channel(channelId: String): Channel? =
+        channelServers[channelId]?.let { servers[it]?.channels?.get(channelId) }
+
+    /** Channels and active threads, in the order Discord shows them. */
+    fun channels(guildId: String): List<Channel> =
+        servers[guildId]?.channels?.values?.sortedWith(compareBy({ it.position }, { it.id })).orEmpty()
+
+    fun role(guildId: String, roleId: String): Role? = servers[guildId]?.roles?.get(roleId)
+
+    /** Highest first. */
+    fun roles(guildId: String): List<Role> =
+        servers[guildId]?.roles?.values?.sortedByDescending { it.position }.orEmpty()
+
+    fun member(guildId: String, userId: String): Member? = servers[guildId]?.members?.get(userId)
+
+    fun members(guildId: String): List<Member> = servers[guildId]?.members?.values?.toList().orEmpty()
+
+    fun user(userId: String): User? = servers.values.firstNotNullOfOrNull { it.members[userId]?.user }
+
+    fun emojis(guildId: String): List<Emoji> = servers[guildId]?.emojis.orEmpty()
+
+    fun stickers(guildId: String): List<Sticker> = servers[guildId]?.stickers.orEmpty()
+
+    fun voiceState(guildId: String, userId: String): VoiceState? = servers[guildId]?.voice?.get(userId)
+
+    /** Who is in a voice channel. */
+    fun voiceMembers(channelId: String): List<Member> {
+        val server = channelServers[channelId]?.let { servers[it] } ?: return emptyList()
+        return server.voice.values.filter { it.channelId == channelId }.mapNotNull { server.members[it.userId] }
+    }
+
+    fun presence(guildId: String, userId: String): Presence? = servers[guildId]?.presences?.get(userId)
+
+    /**
+     * What a member may do in the server, or in one channel of it.
+     * null when the server, member or channel isn't cached.
+     */
+    fun permissions(guildId: String, userId: String, channelId: String? = null): Set<Permission>? {
+        val server = servers[guildId] ?: return null
+        val member = server.members[userId] ?: return null
+        if (server.guild.ownerId == userId) return Permission.ALL
+        val everyone = server.roles[guildId]?.permissions ?: 0
+        var bits = member.roleIds.fold(everyone) { all, id -> all or (server.roles[id]?.permissions ?: 0) }
+        if (bits and Permission.ADMINISTRATOR.bit != 0L) return Permission.ALL
+
+        if (channelId != null) {
+            var channel = server.channels[channelId] ?: return null
+            // Threads follow the channel they are in.
+            if (channel.isThread) channel = server.channels[channel.parentId] ?: return null
+            val overwrites = channel.overwrites
+            overwrites.firstOrNull { it.id == guildId }?.let { bits = bits and it.deny.inv() or it.allow }
+            val roles = overwrites.filter { !it.member && it.id in member.roleIds }
+            bits = bits and roles.fold(0L) { all, o -> all or o.deny }.inv() or roles.fold(0L) { all, o -> all or o.allow }
+            overwrites.firstOrNull { it.member && it.id == userId }?.let { bits = bits and it.deny.inv() or it.allow }
+            if (bits and Permission.VIEW_CHANNEL.bit == 0L) return emptySet()
+        }
+        if (member.timedOutUntil?.isAfter(Instant.now()) == true) {
+            bits = bits and (Permission.VIEW_CHANNEL.bit or Permission.READ_MESSAGE_HISTORY.bit)
+        }
+        return Permission.of(bits)
+    }
+
+    /** Whether the role order lets [actorId] kick, ban or time out [targetId]. false when either isn't cached. */
+    fun canModerate(guildId: String, actorId: String, targetId: String): Boolean {
+        val server = servers[guildId] ?: return false
+        val owner = server.guild.ownerId
+        if (targetId == owner || actorId == targetId) return false
+        if (actorId == owner) return true
+        fun rank(userId: String): Int? = server.members[userId]?.let { member ->
+            member.roleIds.maxOfOrNull { server.roles[it]?.position ?: 0 } ?: 0
+        }
+        return (rank(actorId) ?: return false) > (rank(targetId) ?: return false)
+    }
+
+    /** Applies one dispatch and returns what it replaced or removed. */
+    internal fun apply(name: String, data: JsonObject): Any? {
+        val guildId = data.stringOrNull("guild_id")
+        val server = guildId?.let { servers[it] }
+        when (name) {
+            "READY", "USER_UPDATE" -> {
+                val previous = self
+                self = parseUser(data.obj("user") ?: data)
+                return previous
+            }
+            "GUILD_CREATE" -> create(data)
+            "GUILD_UPDATE" -> {
+                val target = servers[data.string("id")] ?: return null
+                val previous = target.guild
+                val next = parseGuild(data)
+                target.guild = next.copy(memberCount = previous.memberCount)
+                return previous
+            }
+            "GUILD_DELETE" -> if (!data.flag("unavailable")) {
+                val removed = servers.remove(data.string("id")) ?: return null
+                removed.channels.keys.forEach(channelServers::remove)
+                return removed.guild
+            }
+            "CHANNEL_CREATE", "CHANNEL_UPDATE", "THREAD_CREATE", "THREAD_UPDATE" ->
+                return server?.let { put(it, parseChannel(data)) }
+            "CHANNEL_DELETE", "THREAD_DELETE" -> {
+                channelServers.remove(data.string("id"))
+                return server?.channels?.remove(data.string("id"))
+            }
+            "THREAD_LIST_SYNC" -> server?.let { s -> data.objects("threads").forEach { put(s, parseChannel(it, guildId)) } }
+            "GUILD_ROLE_CREATE", "GUILD_ROLE_UPDATE" -> {
+                val role = parseRole(data.obj("role") ?: return null)
+                return server?.roles?.put(role.id, role)
+            }
+            "GUILD_ROLE_DELETE" -> return server?.roles?.remove(data.string("role_id"))
+            "GUILD_MEMBER_ADD" -> server?.let {
+                it.add(parseMember(data))
+                it.guild = it.guild.copy(memberCount = it.guild.memberCount + 1)
+            }
+            "GUILD_MEMBER_UPDATE" -> return server?.add(parseMember(data))
+            "GUILD_MEMBER_REMOVE" -> return server?.let {
+                it.guild = it.guild.copy(memberCount = it.guild.memberCount - 1)
+                it.members.remove(data.obj("user")?.string("id").orEmpty())
+            }
+            "GUILD_MEMBERS_CHUNK" -> server?.let { s -> data.objects("members").forEach { s.add(parseMember(it)) } }
+            "GUILD_EMOJIS_UPDATE" -> {
+                val previous = server?.emojis
+                server?.emojis = data.objects("emojis").map(::parseEmoji)
+                return previous
+            }
+            "GUILD_STICKERS_UPDATE" -> {
+                val previous = server?.stickers
+                server?.stickers = data.objects("stickers").map(::parseSticker)
+                return previous
+            }
+            "VOICE_STATE_UPDATE" -> return server?.let {
+                val state = parseVoiceState(data)
+                data.obj("member")?.let { member -> it.add(parseMember(member)) }
+                if (state.channelId == null) it.voice.remove(state.userId) else it.voice.put(state.userId, state)
+            }
+            "PRESENCE_UPDATE" -> return server?.let {
+                val presence = parsePresence(data)
+                it.presences.put(presence.userId, presence)
+            }
+        }
+        return null
+    }
+
+    private fun Server.add(member: Member): Member? = members.put(member.user.id, member)
+
+    private fun put(server: Server, channel: Channel): Channel? {
+        channelServers[channel.id] = server.guild.id
+        return server.channels.put(channel.id, channel)
+    }
+
+    private fun create(data: JsonObject) {
+        val id = data.string("id")
+        val server = Server(parseGuild(data))
+        data.objects("roles").map(::parseRole).forEach { server.roles[it.id] = it }
+        (data.objects("channels") + data.objects("threads")).forEach { put(server, parseChannel(it, id)) }
+        data.objects("members").forEach { server.add(parseMember(it)) }
+        data.objects("voice_states").map { parseVoiceState(it, id) }.forEach { server.voice[it.userId] = it }
+        data.objects("presences").map(::parsePresence).forEach { server.presences[it.userId] = it }
+        server.emojis = data.objects("emojis").map(::parseEmoji)
+        server.stickers = data.objects("stickers").map(::parseSticker)
+        servers[id] = server
+    }
+}

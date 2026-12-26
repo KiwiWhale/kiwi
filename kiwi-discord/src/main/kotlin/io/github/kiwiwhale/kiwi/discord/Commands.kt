@@ -2,10 +2,14 @@ package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import kotlin.time.Duration
 
 internal enum class OptionType(val code: Int) {
@@ -26,6 +30,8 @@ class CommandOption<T> internal constructor(
     internal val required: Boolean,
 ) {
     internal var choices: List<Choice> = emptyList()
+    internal var localized: List<Localization> = emptyList()
+    internal var channelTypes: List<ChannelType> = emptyList()
     internal var completer: (suspend (AutocompleteContext) -> List<Choice>)? = null
 
     internal var min: Long? = null
@@ -35,9 +41,13 @@ class CommandOption<T> internal constructor(
         it.min = min
         it.max = max
         it.choices = choices
+        it.localized = localized
+        it.channelTypes = channelTypes
         it.completer = completer
     }
 }
+
+internal class Localization(val locale: String, val name: String, val description: String)
 
 internal class Guards(
     val permissions: Set<Permission> = emptySet(),
@@ -55,6 +65,8 @@ internal class CommandDefinition(
     val type: Int,
     val options: List<CommandOption<*>>,
     val guards: Guards,
+    val localized: List<Localization> = emptyList(),
+    val userInstall: Boolean = false,
     val execute: suspend (CommandContext) -> Any?,
 )
 
@@ -78,6 +90,9 @@ internal fun validateCommands(commands: List<CommandDefinition>) {
         val parts = command.name.split(' ')
         if (parts.size > 3) throw KiwiException("'${command.name}' has more than three levels")
         parts.forEach { validateName(it, "Command name") }
+        command.localized.filter { it.name.isNotEmpty() }.forEach { validateName(it.name, "Localized command name") }
+        command.options.flatMap { it.localized }.filter { it.name.isNotEmpty() }
+            .forEach { validateName(it.name, "Localized option name") }
         if (command.description.length !in 1..100) {
             throw KiwiException("The description of '${command.name}' must be 1-100 characters")
         }
@@ -102,11 +117,24 @@ internal fun validateCommands(commands: List<CommandDefinition>) {
     }
 }
 
+private fun JsonObjectBuilder.localizations(localized: List<Localization>, description: Boolean = true) {
+    val names = localized.filter { it.name.isNotEmpty() }
+    if (names.isNotEmpty()) putJsonObject("name_localizations") { names.forEach { put(it.locale, it.name) } }
+    val descriptions = localized.filter { description && it.description.isNotEmpty() }
+    if (descriptions.isNotEmpty()) putJsonObject("description_localizations") {
+        descriptions.forEach { put(it.locale, it.description) }
+    }
+}
+
 private fun optionJson(option: CommandOption<*>) = buildJsonObject {
     put("type", option.kind.type.code)
     put("name", option.name)
     put("description", option.description.ifBlank { option.name }.take(100))
     put("required", option.required)
+    localizations(option.localized)
+    if (option.channelTypes.isNotEmpty()) putJsonArray("channel_types") {
+        option.channelTypes.forEach { add(JsonPrimitive(it.code)) }
+    }
     if (option.kind == ValueKind.STRING) {
         option.min?.let { put("min_length", it) }
         option.max?.let { put("max_length", it) }
@@ -139,6 +167,7 @@ internal fun registrationPayload(commands: List<CommandDefinition>, global: Bool
             buildJsonObject {
                 put("type", type)
                 put("name", name)
+                localizations(leaf?.localized.orEmpty(), description = type == 1)
                 if (type == 1) {
                     put("description", leaf?.description ?: "$name commands")
                     putJsonArray("options") {
@@ -152,9 +181,15 @@ internal fun registrationPayload(commands: List<CommandDefinition>, global: Bool
                 if (permissions.isNotEmpty()) {
                     put("default_member_permissions", permissions.fold(0L) { all, p -> all or p.bit }.toString())
                 }
-                if (global) putJsonArray("contexts") {
+                if (global) {
                     val guildOnly = group.all { it.guards.guildOnly || it.guards.permissions.isNotEmpty() }
-                    (if (guildOnly) listOf(0) else listOf(0, 1, 2)).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) }
+                    putJsonArray("contexts") {
+                        (if (guildOnly) listOf(0) else listOf(0, 1, 2)).forEach { add(JsonPrimitive(it)) }
+                    }
+                    if (group.any { it.userInstall }) putJsonArray("integration_types") {
+                        add(JsonPrimitive(0))
+                        add(JsonPrimitive(1))
+                    }
                 }
             }
         }
@@ -164,6 +199,7 @@ private fun subcommand(name: String, children: List<CommandDefinition>): JsonObj
     put("type", if (direct != null) 1 else 2)
     put("name", name)
     put("description", direct?.description ?: "$name commands")
+    localizations(direct?.localized.orEmpty())
     putJsonArray("options") {
         if (direct != null) options(direct).forEach { add(it) }
         else children.forEach { child ->
@@ -171,6 +207,7 @@ private fun subcommand(name: String, children: List<CommandDefinition>): JsonObj
                 put("type", 1)
                 put("name", child.name.split(' ')[2])
                 put("description", child.description)
+                localizations(child.localized)
                 putJsonArray("options") { options(child).forEach { add(it) } }
             }
         }

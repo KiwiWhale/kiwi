@@ -25,6 +25,8 @@ internal class IdPattern(val source: String) {
 internal class Routes<T>(private val kind: String) {
     private val routes = ArrayList<Pair<IdPattern, T>>()
 
+    val values: List<T> get() = routes.map { it.second }
+
     fun add(id: String, value: T) {
         if (routes.any { it.first.source == id }) throw KiwiException("$kind '$id' is declared more than once")
         routes.add(IdPattern(id) to value)
