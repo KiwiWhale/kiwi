@@ -30,17 +30,24 @@
 .features h3 { margin: 0 0.75rem 0.35rem; font-size: 1.25rem; }
 .features p { margin: 0 0.75rem; word-break: keep-all; }
 
-.setup { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; align-items: start; }
-.setup > div { margin: 0; }
-.setup pre { font-size: 0.82rem; }
-.modules { margin: 0; padding: 0; list-style: none; }
-.modules li { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--kw-line); }
-.modules li:first-child { padding-top: 0; }
-.modules label { display: flex; gap: 0.75rem; margin: 0; cursor: pointer; }
-.modules input { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; accent-color: #6e9c24; }
-.modules label span { display: flex; flex-direction: column; }
-.modules code { align-self: flex-start; border: 0; background: none; padding: 0; font-size: 1rem; font-weight: 600; }
-.modules a { flex: none; max-width: 6rem; font-size: 0.8rem; text-align: right; }
+/* One panel in the hero's colors: pick on the left, the build file follows on the right. */
+.setup { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.25rem; padding: 1.25rem; border-radius: 24px; background: #12343b; color: #f4fbe4; }
+.modules { display: flex; flex-direction: column; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.modules li { display: flex; flex: 1; align-items: center; gap: 0.75rem; padding-right: 1rem; border: 1px solid rgba(244, 251, 228, 0.12); border-radius: 14px; transition: background-color 0.15s, border-color 0.15s; }
+.modules li:has(input:checked) { border-color: rgba(155, 211, 63, 0.55); background: rgba(155, 211, 63, 0.1); }
+.modules label { display: flex; flex: 1; align-items: center; gap: 0.9rem; margin: 0; padding: 0.45rem 0 0.45rem 1rem; cursor: pointer; }
+.modules input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #9bd33f; }
+.modules input:disabled { cursor: default; }
+.modules label span { display: flex; flex-direction: column; color: #b9d2c9; font-size: 0.85rem; line-height: 1.4; word-break: keep-all; }
+.modules code { align-self: flex-start; border: 0; background: none; padding: 0; color: #f4fbe4; font-size: 0.95rem; font-weight: 600; }
+.modules small { margin-left: 0.6rem; color: #e8b45a; font-family: var(--ifm-font-family-base); font-size: 0.75rem; font-weight: 500; }
+.modules a { flex: none; color: #9bd33f; font-size: 0.85rem; font-weight: 700; }
+.modules a:hover { color: #afdc64; }
+.build { display: flex; flex-direction: column; min-width: 0; }
+.build > div { display: flex; flex: 1; flex-direction: column; margin: 0; box-shadow: none; }
+.build > div > div:last-child { flex: 1; background: var(--kw-code); }
+.build pre { height: 100%; font-size: 0.82rem; }
+.build p { margin: 0.75rem 0.25rem 0; color: #b9d2c9; font-size: 0.85rem; word-break: keep-all; }
 
 @media (max-width: 996px) {
   .features article, .features article:nth-child(-n + 2) { grid-column: span 3; }

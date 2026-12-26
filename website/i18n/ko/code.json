@@ -157,5 +157,11 @@
   },
   "home.bus.text": {
     "message": "서로 의존하지 않고 일이 생겼다고 알립니다."
+  },
+  "mod.guide": {
+    "message": "가이드"
+  },
+  "mod.java": {
+    "message": "Java 21 이상. 모듈을 체크하면 해당 줄이 추가됩니다."
   }
 }

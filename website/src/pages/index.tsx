@@ -81,6 +81,7 @@ function modules(): Module[] {
 function Setup() {
   const [chosen, setChosen] = useState(['kiwi-discord', 'kiwi-test']);
   const all = modules();
+  const guide = translate({ id: 'mod.guide', message: 'Guide' });
   const dependencies = all
     .filter((module) => chosen.includes(module.name))
     .map((module) => `    ${module.test ? 'testImplementation' : 'implementation'}("io.github.kiwiwhale.kiwi:${module.name}:${version}")`);
@@ -88,35 +89,48 @@ function Setup() {
   return (
     <div className={styles.setup}>
       <ul className={styles.modules}>
-        {all.map((module) => (
-          <li key={module.name}>
-            <label>
-              <input
-                type="checkbox"
-                checked={chosen.includes(module.name)}
-                disabled={module.name === 'kiwi-discord'}
-                onChange={(event) =>
-                  setChosen((old) => (event.target.checked ? [...old, module.name] : old.filter((name) => name !== module.name)))
-                }
-              />
-              <span>
-                <code>{module.name}</code>
-                {module.text}
-              </span>
-            </label>
-            <Link to={module.to}>{module.needs}</Link>
-          </li>
-        ))}
+        {all.map((module) => {
+          const required = module.name === 'kiwi-discord';
+          return (
+            <li key={module.name}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={chosen.includes(module.name)}
+                  disabled={required}
+                  onChange={(event) =>
+                    setChosen((old) => (event.target.checked ? [...old, module.name] : old.filter((name) => name !== module.name)))
+                  }
+                />
+                <span>
+                  <code>
+                    {module.name}
+                    {module.needs !== 'Java 21' && <small>{module.needs}</small>}
+                  </code>
+                  {module.text}
+                </span>
+              </label>
+              <Link to={module.to} aria-label={`${module.name}: ${guide}`}>
+                {guide}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
-      <CodeBlock language="kotlin" title="build.gradle.kts">
-        {`repositories {
+      <div className={styles.build}>
+        <CodeBlock language="kotlin" title="build.gradle.kts">
+          {`repositories {
     mavenCentral()
 }
 
 dependencies {
 ${dependencies.join('\n')}
 }`}
-      </CodeBlock>
+        </CodeBlock>
+        <p>
+          <Translate id="mod.java">Java 21 or newer. Tick a module to add its line.</Translate>
+        </p>
+      </div>
     </div>
   );
 }

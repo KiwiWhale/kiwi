@@ -7,8 +7,9 @@ const REACH = 55;
 const STRIDE = 18;
 const LAP = 11;
 const HIPS = [190, 262];
-const RINGS = 36;
-const LIFE = 4.2;
+// Few on purpose: more than three at once reads as noise.
+const RINGS = 3;
+const LIFE = 3.6;
 
 type Ripple = { x: number; born: number; strength: number };
 
@@ -49,11 +50,7 @@ export default function WalkingKiwi({ className }: { className?: string }): Reac
     let frame = 0;
     let start: number | undefined;
 
-    // One disturbance sends out a short train of waves, each weaker than the one before.
-    const splash = (x: number, time: number, strength: number, waves: number) => {
-      for (let i = 0; i < waves; i += 1) ripples.push({ x, born: time + i * 0.36, strength: strength * 0.55 ** i });
-    };
-
+    const splash = (x: number, time: number, strength: number) => ripples.push({ x, born: time, strength });
     const draw = (now: number) => {
       start ??= now;
       const time = (now - start) / 1000;
@@ -67,14 +64,17 @@ export default function WalkingKiwi({ className }: { className?: string }): Reac
       legs.forEach((leg, i) => leg.setAttribute('transform', `rotate(${i ? -swing : swing} ${HIPS[i]} 366)`));
 
       const foot = (local: number) => CENTER + x + face * (880 + 0.6 * local - CENTER);
+      // Every third step, or now and then while resting.
       const step = Math.floor(walked / STRIDE);
       if (step !== steps) {
         steps = step;
-        splash(foot(HIPS[step % 2] + 13), time, 0.7, 2);
-        nextIdle = time + 1;
+        if (step % 3 === 0) {
+          splash(foot(HIPS[step % 2] + 13), time, 0.65);
+          nextIdle = time + 2;
+        }
       } else if (time >= nextIdle) {
-        splash(foot(239), time, 0.6, 3);
-        nextIdle = time + 1.8;
+        splash(foot(239), time, 0.6);
+        nextIdle = time + 2.4;
       }
 
       ripples = ripples.filter((ripple) => time - ripple.born < LIFE).slice(-RINGS);
@@ -86,7 +86,7 @@ export default function WalkingKiwi({ className }: { className?: string }): Reac
           return;
         }
         // Fast at first, slower and fainter as the same energy covers a longer circle.
-        const radius = 16 + 330 * age ** 0.72;
+        const radius = 16 + 220 * age ** 0.72;
         ring.setAttribute('cx', String(ripple.x));
         ring.setAttribute('rx', String(radius));
         ring.setAttribute('ry', String(radius * 0.22));
@@ -108,7 +108,7 @@ export default function WalkingKiwi({ className }: { className?: string }): Reac
         ))}
         {/* What shows without motion. */}
         <g data-still strokeWidth="3">
-          {[[78, 14, 0.8], [130, 28, 0.45], [210, 46, 0.25], [310, 68, 0.12]].map(([rx, ry, opacity]) => (
+          {[[78, 14, 0.7], [140, 30, 0.25]].map(([rx, ry, opacity]) => (
             <ellipse key={rx} cx="1023" cy={WATER} rx={rx} ry={ry} opacity={opacity} />
           ))}
         </g>
