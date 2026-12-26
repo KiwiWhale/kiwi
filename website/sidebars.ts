@@ -1,19 +1,21 @@
 import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 
+const category = (label: string, items: string[]) => ({
+  type: 'category' as const,
+  label,
+  collapsed: false,
+  items,
+});
+
 const sidebars: SidebarsConfig = {
   docs: [
     'intro',
     'getting-started',
-    { type: 'category', label: 'Application', collapsed: false, items: ['application', 'configuration', 'scheduling', 'store', 'database'] },
-    {
-      type: 'category',
-      label: 'Discord',
-      collapsed: false,
-      items: ['commands', 'components', 'interactive', 'messages', 'events', 'cache', 'guards', 'actions', 'voice'],
-    },
-    'testing',
-    'plugins',
-    'limitations',
+    category('Core', ['application', 'configuration', 'scheduling', 'store', 'plugins']),
+    category('Discord', ['commands', 'components', 'interactive', 'messages', 'events', 'cache', 'guards', 'actions']),
+    category('Modules', ['database', 'voice']),
+    category('Tools', ['testing']),
+    category('Reference', ['annotations', 'troubleshooting', 'limitations']),
   ],
 };
 

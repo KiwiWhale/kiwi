@@ -7,20 +7,19 @@ JDK 21 이상이 필요합니다.
 ```kotlin title="build.gradle.kts"
 repositories {
     mavenCentral()
-    maven("https://jitpack.io")
 }
 
 dependencies {
-    implementation("com.github.KiwiWhale.kiwi:kiwi-discord:v0.1.0")
-    testImplementation("com.github.KiwiWhale.kiwi:kiwi-test:v0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:0.1.0")
 }
 ```
 
-이 좌표는 `v0.1.0` 태그를 올린 뒤부터 사용할 수 있습니다.
+이 좌표는 0.1.0이 Maven Central에 배포된 뒤부터 사용할 수 있습니다.
 
 ## 2. 봇 작성
 
-```kotlin
+```kotlin title="src/main/kotlin/com/example/bot/MyBot.kt"
 package com.example.bot
 
 @KiwiApplication

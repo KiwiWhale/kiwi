@@ -7,20 +7,19 @@ You need JDK 21 or newer.
 ```kotlin title="build.gradle.kts"
 repositories {
     mavenCentral()
-    maven("https://jitpack.io")
 }
 
 dependencies {
-    implementation("com.github.KiwiWhale.kiwi:kiwi-discord:v0.1.0")
-    testImplementation("com.github.KiwiWhale.kiwi:kiwi-test:v0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:0.1.0")
 }
 ```
 
-The coordinates work after the `v0.1.0` tag is published.
+The coordinates work once 0.1.0 is released on Maven Central.
 
 ## 2. Write the bot
 
-```kotlin
+```kotlin title="src/main/kotlin/com/example/bot/MyBot.kt"
 package com.example.bot
 
 @KiwiApplication

@@ -9,7 +9,7 @@
 
 ```kotlin
 dependencies {
-    implementation("com.github.KiwiWhale.kiwi:kiwi-voice:v0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:0.1.0")
 }
 
 application {

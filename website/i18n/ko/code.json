@@ -1,4 +1,17 @@
 {
   "home.tagline": { "message": "디스코드 봇을 간단하게." },
-  "home.start": { "message": "시작하기" }
+  "home.start": { "message": "시작하기" },
+  "home.learn": { "message": "kiwi란?" },
+  "home.di.title": { "message": "의존성 주입" },
+  "home.di.text": { "message": "패키지 스캔과 생성자 주입. Spring에서 쓰던 방식 그대로입니다." },
+  "home.cmd.title": { "message": "슬래시 명령어" },
+  "home.cmd.text": { "message": "매개변수가 옵션이 됩니다. 자동 완성, 권한, 쿨다운을 지원합니다." },
+  "home.ui.title": { "message": "컴포넌트와 모달" },
+  "home.ui.text": { "message": "버튼, 선택 메뉴, 모달이 평범한 함수로 연결됩니다." },
+  "home.events.title": { "message": "타입이 있는 이벤트" },
+  "home.events.text": { "message": "원하는 이벤트를 선언하면 필요한 인텐트는 kiwi가 요청합니다." },
+  "home.cfg.title": { "message": "타입이 있는 설정" },
+  "home.cfg.text": { "message": "설정을 데이터 클래스에 연결합니다. 기본값과 분명한 오류를 제공합니다." },
+  "home.voice.title": { "message": "음성" },
+  "home.voice.text": { "message": "종단간 암호화로 재생하고 녹음합니다. Java 22 이상이 필요합니다." }
 }

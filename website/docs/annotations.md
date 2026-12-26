@@ -1,0 +1,47 @@
+# Annotations
+
+## Application
+
+| Annotation | On | What it does |
+|---|---|---|
+| `@KiwiApplication` | class | Marks the application class. Its package is scanned |
+| `@Component` | class | Created by kiwi, with constructor injection |
+| `@Primary` | class | Chosen when several components match one type |
+| `@Config("prefix")` | class | Binds `prefix.*` settings to the constructor |
+| `@OnStart` `@OnStop` | function | Runs when the application starts or stops |
+| `@Every("5m")` | function | Runs repeatedly |
+
+## Handlers
+
+| Annotation | What calls the function |
+|---|---|
+| `@Command("name")` | A slash command. Spaces make subcommands |
+| `@UserCommand` `@MessageCommand` | A context menu command |
+| `@Autocomplete(command, option)` | Typing in an option |
+| `@Button("id")` `@Select("id")` | A component. `{name}` parts of the ID become parameters |
+| `@Modal("id")` | A submitted modal |
+| `@Subscribe` | A gateway event, chosen by the parameter type |
+
+## Options
+
+| Annotation | What it does |
+|---|---|
+| `@Option(description, name)` | Describes or renames an option |
+| `@Range(min, max)` | Bounds of a number |
+| `@Length(min, max)` | Length of a string |
+| `@Choices("a", "b")` | The values a user can pick |
+| `@ChannelTypes(...)` | Which channels are offered |
+| `@Localized(locale, ...)` | Name and description in another language |
+
+## Rules for a handler
+
+| Annotation | What it does |
+|---|---|
+| `@RequirePermission(...)` | The user needs these permissions |
+| `@RequireBotPermission(...)` | The bot needs these permissions |
+| `@GuildOnly` | Not usable in direct messages |
+| `@OwnerOnly` | Only the users in `discord.owners` |
+| `@Cooldown(seconds)` | Per user |
+| `@InvokerOnly` | Only the person who caused the message may use the component |
+| `@Ephemeral` | The reply is visible only to the caller |
+| `@UserInstall` | People can add the command to their own account |

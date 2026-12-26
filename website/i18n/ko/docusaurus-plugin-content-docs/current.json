@@ -1,4 +1,7 @@
 {
-  "sidebar.docs.category.Application": { "message": "애플리케이션" },
-  "sidebar.docs.category.Discord": { "message": "디스코드" }
+  "sidebar.docs.category.Core": { "message": "코어" },
+  "sidebar.docs.category.Discord": { "message": "디스코드" },
+  "sidebar.docs.category.Modules": { "message": "모듈" },
+  "sidebar.docs.category.Tools": { "message": "도구" },
+  "sidebar.docs.category.Reference": { "message": "레퍼런스" }
 }

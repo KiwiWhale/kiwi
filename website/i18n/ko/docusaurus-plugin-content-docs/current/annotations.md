@@ -1,0 +1,47 @@
+# 어노테이션
+
+## 애플리케이션
+
+| 어노테이션 | 대상 | 역할 |
+|---|---|---|
+| `@KiwiApplication` | 클래스 | 애플리케이션 클래스. 이 패키지를 스캔합니다 |
+| `@Component` | 클래스 | kiwi가 생성자 주입으로 만듭니다 |
+| `@Primary` | 클래스 | 같은 타입의 컴포넌트가 여럿일 때 선택됩니다 |
+| `@Config("prefix")` | 클래스 | `prefix.*` 설정을 생성자에 연결합니다 |
+| `@OnStart` `@OnStop` | 함수 | 애플리케이션이 시작하거나 멈출 때 실행합니다 |
+| `@Every("5m")` | 함수 | 반복 실행합니다 |
+
+## 핸들러
+
+| 어노테이션 | 함수가 호출되는 때 |
+|---|---|
+| `@Command("name")` | 슬래시 명령어. 공백을 넣으면 하위 명령어가 됩니다 |
+| `@UserCommand` `@MessageCommand` | 컨텍스트 메뉴 명령어 |
+| `@Autocomplete(command, option)` | 옵션을 입력할 때 |
+| `@Button("id")` `@Select("id")` | 컴포넌트 사용. ID의 `{name}` 부분은 매개변수가 됩니다 |
+| `@Modal("id")` | 모달 제출 |
+| `@Subscribe` | 게이트웨이 이벤트. 매개변수 타입으로 고릅니다 |
+
+## 옵션
+
+| 어노테이션 | 역할 |
+|---|---|
+| `@Option(description, name)` | 옵션의 설명이나 이름을 지정합니다 |
+| `@Range(min, max)` | 숫자 범위 |
+| `@Length(min, max)` | 문자열 길이 |
+| `@Choices("a", "b")` | 고를 수 있는 값 |
+| `@ChannelTypes(...)` | 보여 줄 채널 종류 |
+| `@Localized(locale, ...)` | 다른 언어의 이름과 설명 |
+
+## 핸들러 규칙
+
+| 어노테이션 | 역할 |
+|---|---|
+| `@RequirePermission(...)` | 사용자에게 이 권한이 필요합니다 |
+| `@RequireBotPermission(...)` | 봇에게 이 권한이 필요합니다 |
+| `@GuildOnly` | DM에서는 쓸 수 없습니다 |
+| `@OwnerOnly` | `discord.owners`의 사용자만 |
+| `@Cooldown(seconds)` | 사용자별 쿨다운 |
+| `@InvokerOnly` | 메시지를 만든 사람만 컴포넌트를 쓸 수 있습니다 |
+| `@Ephemeral` | 호출한 사람에게만 답이 보입니다 |
+| `@UserInstall` | 사용자가 자기 계정에 명령어를 추가할 수 있습니다 |

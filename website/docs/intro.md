@@ -1,24 +1,44 @@
 ---
-sidebar_position: 1
 slug: /
 ---
 
 # Introduction
 
-kiwi is a coroutine-native Kotlin framework for Discord bots. You write functions; kiwi creates your objects,
-registers your commands and calls the right function.
+kiwi brings the programming model of Spring Boot to Discord bots, in coroutine-native Kotlin: you declare classes,
+the framework creates them, registers your commands and calls the right function.
 
 ```kotlin
-@Component
-class Commands(private val scores: ScoreService) {
-    @Command("score", "Show your score")
-    fun score(context: CommandContext) = "You have ${scores.of(context.user.id)} points."
-}
+@KiwiApplication
+class MyBot
+
+fun main() = kiwi<MyBot>()
 ```
+
+That is the whole entry point. Everything else is a component found by package scanning.
+
+## Coming from Spring
+
+| Spring | kiwi |
+|---|---|
+| `@SpringBootApplication` | `@KiwiApplication` |
+| `runApplication<App>()` | `kiwi<MyBot>()` |
+| `@Component` `@Service` `@Repository` | `@Component` |
+| `@Primary` | `@Primary` |
+| `@ConfigurationProperties` | `@Config` |
+| `@RequestMapping` | `@Command` |
+| `@EventListener` | `@Subscribe` |
+| `@Scheduled` | `@Every` |
+| `@PostConstruct` `@PreDestroy` | `@OnStart` `@OnStop` |
+| `application.properties` | `kiwi.properties` |
+
+:::note
+
+kiwi is inspired by Spring but is not Spring, and does not support every Spring feature.
+
+:::
 
 ## Design
 
-- **Spring-style components.** `@Component` classes with constructor injection.
-- **One line to start.** `kiwi<MyBot>()` sets up Discord and scheduling. Your own plugins use `install`.
 - **No hidden layers.** No proxies or bytecode generation. Wiring uses `kotlin-reflect`.
 - **Own Discord layer.** Gateway and REST are written on the JDK HTTP client and coroutines.
+- **Modules when you need them.** `kiwi-data` adds a database, `kiwi-voice` adds voice.

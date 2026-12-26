@@ -9,7 +9,7 @@ Discord's own [libdave](https://github.com/discord/libdave) for that.
 
 ```kotlin
 dependencies {
-    implementation("com.github.KiwiWhale.kiwi:kiwi-voice:v0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:0.1.0")
 }
 
 application {

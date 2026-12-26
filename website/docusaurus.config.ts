@@ -2,9 +2,12 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import { themes } from 'prism-react-renderer';
 
+const repository = 'https://github.com/KiwiWhale/kiwi';
+const korean = process.env.DOCUSAURUS_CURRENT_LOCALE === 'ko';
+
 const config: Config = {
   title: 'kiwi',
-  tagline: 'Discord bots, made simple.',
+  tagline: korean ? '디스코드 봇을 간단하게.' : 'Discord bots, made simple.',
   favicon: 'img/logo.svg',
   url: 'https://kiwiwhale.github.io',
   baseUrl: '/kiwi/',
@@ -20,34 +23,35 @@ const config: Config = {
     [
       'classic',
       {
-        docs: {
-          sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/KiwiWhale/kiwi/tree/main/website/',
-        },
+        docs: { sidebarPath: './sidebars.ts', editUrl: `${repository}/tree/main/website/` },
         blog: false,
         theme: { customCss: './src/css/custom.css' },
       } satisfies Preset.Options,
     ],
   ],
   themeConfig: {
-    image: 'img/banner.svg',
-    colorMode: { respectPrefersColorScheme: true },
+    image: 'img/social-preview.png',
+    colorMode: { defaultMode: 'dark', respectPrefersColorScheme: true },
     navbar: {
       title: 'kiwi',
-      logo: { alt: 'kiwi', src: 'img/logo.svg' },
+      logo: { alt: 'kiwi logo', src: 'img/logo.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
         { type: 'localeDropdown', position: 'right' },
-        { href: 'https://github.com/KiwiWhale/kiwi', label: 'GitHub', position: 'right' },
+        { href: repository, label: 'GitHub', position: 'right' },
       ],
     },
     footer: {
       style: 'dark',
-      copyright: 'Copyright © 2026 mrjimin and KiwiWhale contributors. Apache License 2.0.',
+      links: [
+        { label: 'Maven Central', href: 'https://central.sonatype.com/namespace/io.github.kiwiwhale.kiwi' },
+        { label: 'GitHub', href: repository },
+      ],
+      copyright: 'kiwi · Apache-2.0 · © 2026 mrjimin and KiwiWhale contributors · Not affiliated with Discord.',
     },
     prism: {
       theme: themes.github,
-      darkTheme: themes.dracula,
+      darkTheme: themes.vsDark,
       additionalLanguages: ['kotlin', 'properties', 'bash'],
     },
   } satisfies Preset.ThemeConfig,
