@@ -64,6 +64,8 @@ data class TestUser(
     val permissions: Set<Permission> = emptySet(),
     /** null simulates a direct message. */
     val guildId: String? = "200",
+    /** The language of the user's Discord app. */
+    val locale: String = "en-US",
 )
 
 /** What the user would see after one interaction. */
@@ -320,7 +322,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
             put("type", type)
             put("data", buildJsonObject(data))
             put("channel_id", "300")
-            put("locale", "en-US")
+            put("locale", user.locale)
             put("app_permissions", botPermissions.fold(0L) { all, p -> all or p.bit }.toString())
             if (invoker != null) putJsonObject("message") {
                 put("id", "900")
