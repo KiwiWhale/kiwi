@@ -111,7 +111,7 @@
     "message": "나에게만 보이는 메시지"
   },
   "demo.intent": {
-    "message": "메시지 내용을 읽으려면 개발자 포털에서 MESSAGE_CONTENT 인텐트를 켜야 합니다."
+    "message": "개발자 포털에서 MESSAGE_CONTENT 인텐트를 켜세요."
   },
   "demo.autocomplete": {
     "message": "자동 완성"

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+<rect width="1280" height="320" rx="20" fill="#12343b"/>
+<g fill="#f4fbe4" fill-opacity=".06"><rect x="32" y="32" width="696" height="256" rx="14"/><rect x="832" y="32" width="416" height="256" rx="14"/></g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<text x="60" y="96" font-size="21" xml:space="preserve"><tspan fill="#9bd33f">@Command</tspan><tspan fill="#f4fbe4">(</tspan><tspan fill="#e8b45a">"work"</tspan><tspan fill="#f4fbe4">, </tspan><tspan fill="#e8b45a">"Earn coins"</tspan><tspan fill="#f4fbe4">)</tspan></text>
+<text x="60" y="134" font-size="21" xml:space="preserve"><tspan fill="#9bd33f">@Cooldown</tspan><tspan fill="#f4fbe4">(seconds = 60)</tspan></text>
+<text x="60" y="172" font-size="21" xml:space="preserve"><tspan fill="#9bd33f">fun </tspan><tspan fill="#f4fbe4">work(context: CommandContext) =</tspan></text>
+<text x="60" y="210" font-size="21" xml:space="preserve"><tspan fill="#e8b45a">    "${</tspan><tspan fill="#f4fbe4">store.increment(</tspan><tspan fill="#e8b45a">"coins"</tspan><tspan fill="#f4fbe4">, 10)</tspan><tspan fill="#e8b45a">} coins"</tspan></text>
+<text x="60" y="248" font-size="18" xml:space="preserve"><tspan fill="#8fa9a4">// that is the whole command</tspan></text>
+</g>
+<path d="M752 160h52m-18-18 20 18-20 18" fill="none" stroke="#9bd33f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="#f4fbe4">
+<circle cx="880" cy="84" r="20" fill="#5865f2"/>
+<text x="914" y="78" font-size="18" font-weight="700">you</text>
+<text x="914" y="104" font-size="20">used <tspan fill="#9bd33f" font-weight="700">/work</tspan></text>
+<circle cx="880" cy="186" r="20" fill="#9bd33f"/>
+<ellipse cx="878" cy="189" rx="11" ry="9" fill="#8b6534"/><circle cx="886" cy="182" r="6" fill="#8b6534"/><path d="M890 182q9 3 10 14-6-9-12-10z" fill="#e8b45a"/>
+<text x="914" y="180" font-size="18" font-weight="700">kiwi</text>
+<rect x="956" y="165" width="42" height="19" rx="5" fill="#5865f2"/><text x="964" y="179" font-size="12" font-weight="700">APP</text>
+<text x="914" y="208" font-size="22">10 coins</text>
+<rect x="856" y="232" width="368" height="36" rx="10" fill-opacity=".08"/>
+<text x="874" y="256" font-size="17" fill-opacity=".55">Message #general</text>
+</g>
+</svg>

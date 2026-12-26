@@ -547,7 +547,7 @@ export default function Demo(): ReactNode {
             <p className={styles.note}>
               {translate({
                 id: 'demo.intent',
-                message: 'Reading message text needs the MESSAGE_CONTENT intent, enabled in the Developer Portal.',
+                message: 'Enable MESSAGE_CONTENT intent in Developer Portal.',
               })}
             </p>
           )}
