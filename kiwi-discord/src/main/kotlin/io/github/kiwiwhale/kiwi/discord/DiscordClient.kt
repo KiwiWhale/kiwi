@@ -16,6 +16,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -31,6 +32,9 @@ private val CANNOT_MESSAGE = Regex("\"code\"\\s*:\\s*50007\\b")
 /** REST actions. Inject it into any component. `reason` shows up in the server's audit log. */
 class DiscordClient internal constructor(rest: RestClient) : ManageApi(rest) {
     internal lateinit var translations: Translations
+
+    /** The main bot's cache, where it has one. */
+    internal var cache: Cache? = null
 
     @PublishedApi
     internal lateinit var guildSettings: GuildSettings
@@ -326,6 +330,21 @@ class DiscordClient internal constructor(rest: RestClient) : ManageApi(rest) {
         call("POST", "/channels/$channelId/followers", buildJsonObject { put("webhook_channel_id", targetChannelId) })
     }
 
+    /** Reorders channels, or moves them between categories, in one request. */
+    suspend fun moveChannels(guildId: String, moves: List<ChannelMove>, reason: String? = null) {
+        val body = buildJsonArray {
+            moves.forEach { move ->
+                addJsonObject {
+                    put("id", move.channelId)
+                    move.position?.let { put("position", it) }
+                    move.parentId?.let { put("parent_id", it) }
+                    if (move.syncPermissions) put("lock_permissions", true)
+                }
+            }
+        }
+        rest.request("PATCH", "/guilds/$guildId/channels", body, reason = reason)
+    }
+
     suspend fun deleteChannel(channelId: String, reason: String? = null) {
         rest.request("DELETE", "/channels/$channelId", reason = reason)
     }
@@ -401,7 +420,7 @@ class DiscordClient internal constructor(rest: RestClient) : ManageApi(rest) {
 
     suspend fun user(userId: String): User = parseUser(get("/users/$userId"))
 
-    suspend fun member(guildId: String, userId: String): Member = parseMember(get("/guilds/$guildId/members/$userId"))
+    suspend fun member(guildId: String, userId: String): Member = parseMember(get("/guilds/$guildId/members/$userId"), guildId = guildId)
 
     suspend fun roles(guildId: String): List<Role> = list("/guilds/$guildId/roles").map(::parseRole)
 

@@ -59,7 +59,8 @@ private fun valueKind(handler: Handler, parameter: KParameter): ValueKind = when
     User::class -> ValueKind.USER
     Member::class -> ValueKind.MEMBER
     Role::class -> ValueKind.ROLE
-    Channel::class -> ValueKind.CHANNEL
+    Channel::class, TextChannel::class, VoiceChannel::class, ThreadChannel::class, ForumChannel::class,
+    CategoryChannel::class, MessageChannel::class -> ValueKind.CHANNEL
     Attachment::class -> ValueKind.ATTACHMENT
     Mentionable::class -> ValueKind.MENTIONABLE
     else -> if (parameter.kClass.java.isEnum) ValueKind.STRING else throw KiwiException(
@@ -84,6 +85,7 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
                 required = !parameter.isOptional && !parameter.type.isMarkedNullable,
             )
             option.localized = parameter.localizations()
+            channelKinds(parameter.kClass)?.let { option.channelTypes = it }
             parameter.findAnnotation<ChannelTypes>()?.let {
                 if (option.kind != ValueKind.CHANNEL) throw KiwiException("${handler.name}: @ChannelTypes is for Channel")
                 option.channelTypes = it.value.toList()
@@ -125,7 +127,11 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
             when {
                 value != null -> arguments[parameter] =
                     if (parameter.kClass.java.isEnum) convertValue(value.string("value"), parameter.type)
-                    else optionValue(context.interaction, option.kind, value)
+                    else optionValue(context.interaction, option.kind, value).let {
+                        // Discord sends only part of a channel with a command; the cache has the rest.
+                        if (channelKinds(parameter.kClass) == null) it
+                        else (it as Channel).let { sent -> (context.client.cache?.channel(sent.id) ?: sent).typed }
+                    }
                 parameter.isOptional -> Unit
                 parameter.type.isMarkedNullable -> arguments[parameter] = null
                 else -> throw KiwiException("Missing option '${option.name}'")

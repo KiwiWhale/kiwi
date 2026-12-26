@@ -46,7 +46,28 @@ private fun limit(value: String, max: Int, what: String): String {
     return value
 }
 
-class Embed internal constructor(internal val json: JsonObject)
+/** Built with [embed] to send, and read from [Message.embeds] when received. */
+class Embed internal constructor(internal val json: JsonObject) {
+    val title: String? get() = json.stringOrNull("title")
+    val description: String? get() = json.stringOrNull("description")
+    val url: String? get() = json.stringOrNull("url")
+    val color: Int? get() = json.int("color")
+    val timestamp: Instant? get() = json.instant("timestamp")
+    val image: String? get() = json.obj("image")?.stringOrNull("url")
+    val thumbnail: String? get() = json.obj("thumbnail")?.stringOrNull("url")
+    val footer: String? get() = json.obj("footer")?.stringOrNull("text")
+    val author: String? get() = json.obj("author")?.stringOrNull("name")
+    val fields: List<EmbedField>
+        get() = json.objects("fields").map { EmbedField(it.string("name"), it.string("value"), it.flag("inline")) }
+
+    override fun equals(other: Any?) = other is Embed && other.json == json
+
+    override fun hashCode() = json.hashCode()
+
+    override fun toString() = "Embed($json)"
+}
+
+data class EmbedField(val name: String, val value: String, val inline: Boolean = false)
 
 @KiwiDsl
 class EmbedBuilder {

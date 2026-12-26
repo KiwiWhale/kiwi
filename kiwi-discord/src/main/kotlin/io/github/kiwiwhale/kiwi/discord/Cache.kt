@@ -182,7 +182,7 @@ class Cache internal constructor(private val config: CacheConfig, private val me
                 it.guild = it.guild.copy(memberCount = it.guild.memberCount - 1)
                 it.members.remove(data.obj("user")?.string("id").orEmpty())
             }
-            "GUILD_MEMBERS_CHUNK" -> server?.let { s -> data.objects("members").forEach { s.add(parseMember(it)) } }
+            "GUILD_MEMBERS_CHUNK" -> server?.let { s -> data.objects("members").forEach { s.add(parseMember(it, guildId = guildId)) } }
             "GUILD_EMOJIS_UPDATE" -> {
                 val previous = server?.emojis
                 if (config.emojis) server?.emojis = data.objects("emojis").map(::parseEmoji)
@@ -195,7 +195,7 @@ class Cache internal constructor(private val config: CacheConfig, private val me
             }
             "VOICE_STATE_UPDATE" -> return server?.let {
                 val state = parseVoiceState(data)
-                data.obj("member")?.let { member -> it.add(parseMember(member)) }
+                data.obj("member")?.let { member -> it.add(parseMember(member, guildId = guildId)) }
                 val old = if (state.channelId == null) it.voice.remove(state.userId) else it.voice.put(state.userId, state)
                 // Leaving voice can end the reason a member was kept.
                 if (state.channelId == null) it.members[state.userId]?.let { member -> it.add(member) }
@@ -236,7 +236,7 @@ class Cache internal constructor(private val config: CacheConfig, private val me
         (data.objects("channels") + data.objects("threads")).forEach { put(server, parseChannel(it, id)) }
         // Voice states first: the member policy may ask who is in voice.
         data.objects("voice_states").map { parseVoiceState(it, id) }.forEach { server.voice[it.userId] = it }
-        data.objects("members").forEach { server.add(parseMember(it)) }
+        data.objects("members").forEach { server.add(parseMember(it, guildId = id)) }
         if (config.presences) {
             data.objects("presences").map(::parsePresence).forEach { server.presences[it.userId] = it }
         }

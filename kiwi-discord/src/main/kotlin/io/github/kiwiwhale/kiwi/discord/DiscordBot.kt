@@ -69,7 +69,7 @@ class DiscordBot internal constructor(
     private val checks = HashMap<KClass<out Annotation>, GuardCheck<Annotation>>()
 
     /** Servers, channels, roles and members as last reported by the gateway. */
-    val cache = Cache(config.cacheSettings)
+    val cache = Cache(config.cacheSettings).also { client.cache = it }
 
     private val replies = Replies(application.translations, config.messages)
     private val gatekeeper = Gatekeeper(config.owners, cache, replies, checks)
@@ -90,7 +90,7 @@ class DiscordBot internal constructor(
     private val memberRequests = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
 
     private val jobs = SupervisorJob(application.scope.coroutineContext[Job])
-    private val work = CoroutineScope(application.scope.coroutineContext + jobs)
+    private val work = CoroutineScope(application.scope.coroutineContext + jobs + CurrentClient(client))
     private val connections = ArrayList<Job>()
 
     @Volatile
@@ -233,6 +233,7 @@ class DiscordBot internal constructor(
 
     override suspend fun start(handlers: List<Handler>) {
         register(handlers)
+        if (workerNumber == 0) runningClients += client
         if (config.helpCommand && commands.none { it.type == 1 && it.name == "help" }) {
             commands += helpCommand()
             validateCommands(commands)
@@ -272,6 +273,7 @@ class DiscordBot internal constructor(
     internal fun isIn(guildId: String): Boolean = !connectGateway || guildId in guilds
 
     override suspend fun stop() {
+        runningClients -= client
         workerBots.forEach { it.stop() }
         connections.forEach { it.cancel() }
         connections.joinAll()
@@ -518,7 +520,7 @@ class DiscordBot internal constructor(
         val guildId = message.guildId
         // Messages carry no permissions, so they are worked out from the cached roles and channel.
         val member = data.obj("member")?.let { json ->
-            val parsed = parseMember(json, data.obj("author"))
+            val parsed = parseMember(json, data.obj("author"), guildId)
             val granted = guildId?.let { cache.permissions(it, parsed, message.channelId) }
             parsed.copy(permissions = granted.orEmpty().fold(0L) { all, p -> all or p.bit })
         }

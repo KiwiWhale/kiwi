@@ -34,3 +34,11 @@ internal fun parseSubscription(json: JsonObject) = SkuSubscription(
     json.string("id"), json.string("user_id"), json.strings("sku_ids"),
     json.instant("current_period_end"), json.instant("canceled_at"),
 )
+
+/** Where a channel should go. [syncPermissions] copies the new category's permissions. */
+data class ChannelMove(
+    val channelId: String,
+    val position: Int? = null,
+    val parentId: String? = null,
+    val syncPermissions: Boolean = false,
+)

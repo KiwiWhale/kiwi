@@ -12,7 +12,8 @@ internal class Interaction(val json: JsonObject, val clicks: Waiters<ComponentCo
     val data: JsonObject = json.obj("data") ?: JsonObject(emptyMap())
     private val memberJson = json.obj("member")
     val user: User = parseUser(memberJson?.obj("user") ?: json.obj("user")!!)
-    val member: Member? = memberJson?.let { parseMember(it) }
+    val guildId: String? = json.stringOrNull("guild_id")
+    val member: Member? = memberJson?.let { parseMember(it, guildId = guildId) }
 
     /** Who started the interaction behind this message. Discord fills it in, unlike anything a custom_id carries. */
     val invokerId: String?
@@ -209,7 +210,7 @@ class ModalContext internal constructor(
 
     fun roles(id: String): List<Role> = resolved(id, "roles").map(::parseRole)
 
-    fun channels(id: String): List<Channel> = resolved(id, "channels").map { parseChannel(it) }
+    fun channels(id: String): List<Channel> = resolved(id, "channels").map { parseChannel(it, interaction.guildId) }
 
     fun path(name: String): String = path[name] ?: throw KiwiException("No {$name} in this modal id")
 

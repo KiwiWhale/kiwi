@@ -11,6 +11,7 @@ import io.github.kiwiwhale.kiwi.discord.DiscordConfig
 import io.github.kiwiwhale.kiwi.discord.DiscordEvent
 import io.github.kiwiwhale.kiwi.discord.Permission
 import io.github.kiwiwhale.kiwi.discord.Role
+import io.github.kiwiwhale.kiwi.discord.TypedChannel
 import io.github.kiwiwhale.kiwi.discord.http.HttpCall
 import io.github.kiwiwhale.kiwi.discord.http.HttpReply
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
@@ -370,7 +371,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
                 }
             }
             putJsonObject("channels") {
-                values.filterIsInstance<Channel>().forEach {
+                values.mapNotNull { (it as? TypedChannel)?.channel ?: it as? Channel }.forEach {
                     putJsonObject(it.id) {
                         put("id", it.id)
                         put("name", it.name)
@@ -385,7 +386,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
         is Int, is Long -> 4
         is Boolean -> 5
         is TestUser -> 6
-        is Channel -> 7
+        is Channel, is TypedChannel -> 7
         is Role -> 8
         is Double -> 10
         else -> 3
@@ -394,6 +395,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
     private fun rawValue(value: Any): JsonPrimitive = when (value) {
         is TestUser -> JsonPrimitive(value.id)
         is Channel -> JsonPrimitive(value.id)
+        is TypedChannel -> JsonPrimitive(value.id)
         is Role -> JsonPrimitive(value.id)
         is Number -> JsonPrimitive(value)
         is Boolean -> JsonPrimitive(value)

@@ -81,11 +81,13 @@ abstract class ServerApi internal constructor(internal val rest: RestClient) {
 
     /** Pages through members by id. Needs the GUILD_MEMBERS intent enabled for the application. */
     suspend fun members(guildId: String, limit: Int = 100, after: String? = null): List<Member> =
-        list("/guilds/$guildId/members${query("limit" to limit, "after" to after)}").map { parseMember(it) }
+        list("/guilds/$guildId/members${query("limit" to limit, "after" to after)}")
+            .map { parseMember(it, guildId = guildId) }
 
     /** Members whose name starts with [query]. */
     suspend fun searchMembers(guildId: String, query: String, limit: Int = 25): List<Member> =
-        list("/guilds/$guildId/members/search${query("query" to query, "limit" to limit)}").map { parseMember(it) }
+        list("/guilds/$guildId/members/search${query("query" to query, "limit" to limit)}")
+            .map { parseMember(it, guildId = guildId) }
 
     suspend fun setRoles(guildId: String, userId: String, roleIds: List<String>, reason: String? = null) {
         editMember(guildId, userId, "roles", buildJsonArray { roleIds.forEach { add(it) } }, reason)

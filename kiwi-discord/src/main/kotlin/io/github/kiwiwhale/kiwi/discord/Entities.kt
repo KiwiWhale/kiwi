@@ -29,6 +29,17 @@ data class Member(
     val timedOutUntil: Instant? = null,
     /** An avatar for this server only. */
     val avatar: String? = null,
+    /** The server this membership is in, when Discord or the request says so. */
+    val guildId: String? = null,
+    /** Since when they have been boosting the server. */
+    val boostingSince: Instant? = null,
+    val deafened: Boolean = false,
+    val muted: Boolean = false,
+    /** Has not passed the server's membership screening yet. */
+    val pending: Boolean = false,
+    val flags: Int = 0,
+    /** A banner for this server only, as an image hash. */
+    val banner: String? = null,
 ) {
     val displayName: String get() = nick ?: user.displayName
     val mention: String get() = user.mention
@@ -51,8 +62,17 @@ data class Role(
     val mentionable: Boolean = false,
     /** Created by an integration, so it can't be given out by hand. */
     val managed: Boolean = false,
+    /** The role icon's image hash, see [iconUrl]. */
+    val icon: String? = null,
+    val unicodeEmoji: String? = null,
+    /** The bot this role belongs to. */
+    val botId: String? = null,
+    /** The role Discord gives to boosters. */
+    val isBoosterRole: Boolean = false,
 ) {
     val mention: String get() = "<@&$id>"
+
+    fun iconUrl(size: Int = 64): String? = icon?.let { image("role-icons/$id", it, size) }
 }
 
 /** Allows and denies for one role or member in a channel. */
@@ -70,6 +90,28 @@ data class Channel(
     val nsfw: Boolean = false,
     val overwrites: List<PermissionOverwrite> = emptyList(),
     val flags: Int = 0,
+    /** Bits per second, for voice and stage channels. */
+    val bitrate: Int? = null,
+    /** 0 means no limit. */
+    val userLimit: Int? = null,
+    /** The wait between a member's messages. */
+    val slowmodeSeconds: Int = 0,
+    /** Who started the thread. */
+    val ownerId: String? = null,
+    val lastMessageId: String? = null,
+    /** Voice region, null for automatic. */
+    val rtcRegion: String? = null,
+    /** Approximate, for threads. */
+    val messageCount: Int? = null,
+    /** Approximate, for threads. */
+    val memberCount: Int? = null,
+    val archived: Boolean = false,
+    val locked: Boolean = false,
+    val autoArchiveMinutes: Int? = null,
+    /** The tags a forum or media channel offers. */
+    val availableTags: List<ForumTag> = emptyList(),
+    /** The tags put on a forum post. */
+    val appliedTagIds: List<String> = emptyList(),
 ) {
     val mention: String get() = "<#$id>"
 
@@ -80,6 +122,9 @@ data class Channel(
     val isHidden: Boolean get() = flags and (1 shl 17) != 0
     val isThread: Boolean get() = type in 10..12
 }
+
+/** A label for posts in a forum. A [moderated] one needs MANAGE_THREADS to apply. */
+data class ForumTag(val id: String, val name: String, val moderated: Boolean = false, val emoji: String? = null)
 
 enum class ChannelType(internal val code: Int) {
     TEXT(0), DIRECT(1), VOICE(2), CATEGORY(4), ANNOUNCEMENT(5), ANNOUNCEMENT_THREAD(10), PUBLIC_THREAD(11),
@@ -95,7 +140,21 @@ data class Guild(
     val description: String? = null,
     val icon: String? = null,
     val boostCount: Int = 0,
+    val features: Set<String> = emptySet(),
+    /** 0 to 3. */
+    val boostTier: Int = 0,
+    /** 0 (none) to 4 (phone number). */
+    val verificationLevel: Int = 0,
+    val banner: String? = null,
+    val splash: String? = null,
+    val vanityCode: String? = null,
+    val locale: String? = null,
+    val systemChannelId: String? = null,
+    val rulesChannelId: String? = null,
+    val afkChannelId: String? = null,
 ) {
+    fun bannerUrl(size: Int = 1024): String? = banner?.let { image("banners/$id", it, size) }
+
     fun iconUrl(size: Int = 1024): String? = icon?.let { image("icons/$id", it, size) }
 }
 
@@ -137,7 +196,31 @@ data class Message(
     val pinned: Boolean = false,
     val reactions: List<Reaction> = emptyList(),
     val poll: Poll? = null,
+    /** Discord's number for the kind of message, see [type]. */
+    val typeCode: Int = 0,
+    val flags: Int = 0,
+    val embeds: List<Embed> = emptyList(),
+    /** Buttons, menus and layout blocks, as a tree. */
+    val components: List<MessageComponent> = emptyList(),
+    val stickers: List<MessageSticker> = emptyList(),
+    /** The message replied to, when Discord sends it along. */
+    val referencedMessage: Message? = null,
+    /** What a forwarded message carries. */
+    val forwarded: List<ForwardedMessage> = emptyList(),
+    val mentionedRoleIds: List<String> = emptyList(),
+    val mentionsEveryone: Boolean = false,
+    val webhookId: String? = null,
+    val applicationId: String? = null,
+    /** The thread started from this message. */
+    val thread: Channel? = null,
 ) {
+    val type: MessageType get() = MessageType.of(typeCode)
+    val isEphemeral: Boolean get() = flags and 64 != 0
+    val isForward: Boolean get() = forwarded.isNotEmpty()
+
+    /** Every component, including the ones inside rows and containers. */
+    fun allComponents(): List<MessageComponent> = components.flatMap { it.flatten() }
+
     fun mentions(userId: String): Boolean = mentions.any { it.id == userId }
 
     val createdAt: Instant get() = snowflakeTime(id)
@@ -185,7 +268,9 @@ internal fun parseUser(json: JsonObject) =
         json.stringOrNull("avatar"),
     )
 
-internal fun parseMember(json: JsonObject, user: JsonObject? = json.obj("user")) = Member(
+internal fun parseMember(
+    json: JsonObject, user: JsonObject? = json.obj("user"), guildId: String? = json.stringOrNull("guild_id"),
+) = Member(
     user = user?.let(::parseUser) ?: User("", ""),
     nick = json.stringOrNull("nick"),
     roleIds = json.strings("roles"),
@@ -193,17 +278,39 @@ internal fun parseMember(json: JsonObject, user: JsonObject? = json.obj("user"))
     joinedAt = json.instant("joined_at"),
     timedOutUntil = json.instant("communication_disabled_until"),
     avatar = json.stringOrNull("avatar"),
+    guildId = guildId,
+    boostingSince = json.instant("premium_since"),
+    deafened = json.flag("deaf"),
+    muted = json.flag("mute"),
+    pending = json.flag("pending"),
+    flags = json.int("flags") ?: 0,
+    banner = json.stringOrNull("banner"),
 )
 
 internal fun parseRole(json: JsonObject) = Role(
     json.string("id"), json.string("name"), json.long("permissions"), json.int("color") ?: 0,
     json.int("position") ?: 0, json.flag("hoist"), json.flag("mentionable"), json.flag("managed"),
+    icon = json.stringOrNull("icon"),
+    unicodeEmoji = json.stringOrNull("unicode_emoji"),
+    botId = json.obj("tags")?.stringOrNull("bot_id"),
+    // Discord marks this tag by the key being there, with a null value.
+    isBoosterRole = json.obj("tags")?.containsKey("premium_subscriber") == true,
 )
 
 internal fun parseGuild(json: JsonObject) = Guild(
     json.string("id"), json.string("name"), json.string("owner_id"),
     json.int("member_count") ?: json.int("approximate_member_count") ?: 0,
     json.stringOrNull("description"), json.stringOrNull("icon"), json.int("premium_subscription_count") ?: 0,
+    features = json.strings("features").toSet(),
+    boostTier = json.int("premium_tier") ?: 0,
+    verificationLevel = json.int("verification_level") ?: 0,
+    banner = json.stringOrNull("banner"),
+    splash = json.stringOrNull("splash"),
+    vanityCode = json.stringOrNull("vanity_url_code"),
+    locale = json.stringOrNull("preferred_locale"),
+    systemChannelId = json.stringOrNull("system_channel_id"),
+    rulesChannelId = json.stringOrNull("rules_channel_id"),
+    afkChannelId = json.stringOrNull("afk_channel_id"),
 )
 
 internal fun parseChannel(json: JsonObject, guildId: String? = null) = Channel(
@@ -217,6 +324,21 @@ internal fun parseChannel(json: JsonObject, guildId: String? = null) = Channel(
         PermissionOverwrite(it.string("id"), member = it.int("type") == 1, it.long("allow"), it.long("deny"))
     },
     flags = json.int("flags") ?: 0,
+    bitrate = json.int("bitrate"),
+    userLimit = json.int("user_limit"),
+    slowmodeSeconds = json.int("rate_limit_per_user") ?: 0,
+    ownerId = json.stringOrNull("owner_id"),
+    lastMessageId = json.stringOrNull("last_message_id"),
+    rtcRegion = json.stringOrNull("rtc_region"),
+    messageCount = json.int("message_count"),
+    memberCount = json.int("member_count"),
+    archived = json.obj("thread_metadata")?.flag("archived") == true,
+    locked = json.obj("thread_metadata")?.flag("locked") == true,
+    autoArchiveMinutes = json.obj("thread_metadata")?.int("auto_archive_duration"),
+    availableTags = json.objects("available_tags").map {
+        ForumTag(it.string("id"), it.string("name"), it.flag("moderated"), it.stringOrNull("emoji_name"))
+    },
+    appliedTagIds = json.strings("applied_tags"),
 )
 
 internal fun parseAttachment(json: JsonObject) = Attachment(
@@ -224,7 +346,7 @@ internal fun parseAttachment(json: JsonObject) = Attachment(
     json.stringOrNull("content_type"),
 )
 
-internal fun parseMessage(json: JsonObject) = Message(
+internal fun parseMessage(json: JsonObject): Message = Message(
     json.string("id"), json.string("channel_id"), json.stringOrNull("guild_id"),
     json.obj("author")?.let(::parseUser), json.string("content"),
     attachments = json.objects("attachments").map(::parseAttachment),
@@ -234,4 +356,16 @@ internal fun parseMessage(json: JsonObject) = Message(
     pinned = json.flag("pinned"),
     reactions = json.objects("reactions").map(::parseReaction),
     poll = json.obj("poll")?.let(::parsePoll),
+    typeCode = json.int("type") ?: 0,
+    flags = json.int("flags") ?: 0,
+    embeds = json.objects("embeds").map(::Embed),
+    components = json.objects("components").map(::parseComponent),
+    stickers = json.objects("sticker_items").map(::parseMessageSticker),
+    referencedMessage = json.obj("referenced_message")?.let(::parseMessage),
+    forwarded = json.objects("message_snapshots").mapNotNull { it.obj("message") }.map(::parseForwarded),
+    mentionedRoleIds = json.strings("mention_roles"),
+    mentionsEveryone = json.flag("mention_everyone"),
+    webhookId = json.stringOrNull("webhook_id"),
+    applicationId = json.stringOrNull("application_id"),
+    thread = json.obj("thread")?.let { parseChannel(it) },
 )
