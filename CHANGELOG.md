@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 1.0.0
+
+- Worker bots: `discord.workers` runs extra bots from the same jar, one per voice channel (`Workers`, `voice.of(worker)`, `joinVoice` in the test kit).
 
 - `@TextCommand` chat commands with a configurable prefix
 - Direct messages: `dm`, `askDm`, `awaitDirectMessage`, `directHistory`

@@ -84,6 +84,7 @@
 | 데이터베이스 | `Database`, 트랜잭션, 마이그레이션 (`kiwi-data`) |
 | Exposed | HikariCP와 DSL·DAO: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
 | 음성 | 참가, 재생, 대기열, 녹음, 종단 간 암호화 (`kiwi-voice`) |
+| 워커 봇 | jar 하나로 봇 계정 여러 개, 음성 채널마다 하나 (`discord.workers`) |
 | 테스트 | `kiwiTest` `FakeDiscord` |
 
 봇을 시작하려면 [`template`](template) 폴더를 복사하세요.
@@ -103,8 +104,8 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
     testImplementation(kotlin("test"))
 }
 
@@ -113,7 +114,7 @@ application {
 }
 ```
 
-> 위 좌표는 0.1.0이 Maven Central에 배포된 뒤부터 동작합니다. 그 전에는 이 저장소에서 `./gradlew publishToMavenLocal`을 실행하고, `mavenLocal()`을 추가한 뒤 `io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0`을 사용하세요.
+> 위 좌표는 1.0.0이 Maven Central에 배포된 뒤부터 동작합니다. 그 전에는 이 저장소에서 `./gradlew publishToMavenLocal`을 실행하고, `mavenLocal()`을 추가한 뒤 `io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0`을 사용하세요.
 
 `src/main/kotlin/mybot/MyBot.kt`
 
@@ -154,7 +155,7 @@ discord.devGuild=YOUR_SERVER_ID
   ██  ██      ██     ██ ████ ██     ██
   ██   ██   ██████    ███  ███    ██████
 
-  Discord bots, made simple.   v0.1.0 · Java 25
+  Discord bots, made simple.   v1.0.0 · Java 25
 
 INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
 INFO  kiwi.discord - Registered 28 command(s) globally
@@ -446,6 +447,7 @@ class BotTest {
 | [서버 관리](https://kiwiwhale.github.io/kiwi/ko/docs/actions) | 제재, 채널, 웹훅 |
 | [캐시와 권한](https://kiwiwhale.github.io/kiwi/ko/docs/cache) | 서버, 채널, 멤버, 권한 계산 |
 | [음성](https://kiwiwhale.github.io/kiwi/ko/docs/voice) | 재생, 녹음, libdave 설치 |
+| [워커 봇](https://kiwiwhale.github.io/kiwi/ko/docs/workers) | jar 하나로 여러 음성 채널 동시 사용 |
 | [데이터베이스](https://kiwiwhale.github.io/kiwi/ko/docs/database) | 조회, 트랜잭션, 마이그레이션 |
 | [테스트](https://kiwiwhale.github.io/kiwi/ko/docs/testing) | 디스코드 없이 테스트 |
 

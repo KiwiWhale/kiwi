@@ -84,6 +84,7 @@
 | Database | `Database`, transactions, migrations (`kiwi-data`) |
 | Exposed | DSL and DAO with HikariCP: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
 | Voice | join, play, queue, record, end-to-end encrypted (`kiwi-voice`) |
+| Worker bots | one jar, several bot accounts, one per voice channel (`discord.workers`) |
 | Testing | `kiwiTest` `FakeDiscord` |
 
 To start a bot, copy the [`template`](template) folder.
@@ -103,8 +104,8 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
     testImplementation(kotlin("test"))
 }
 
@@ -113,7 +114,7 @@ application {
 }
 ```
 
-> The coordinates work once 0.1.0 is released on Maven Central. Until then, run `./gradlew publishToMavenLocal` in this repository, add `mavenLocal()`, and use `io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0`.
+> The coordinates work once 1.0.0 is released on Maven Central. Until then, run `./gradlew publishToMavenLocal` in this repository, add `mavenLocal()`, and use `io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0`.
 
 `src/main/kotlin/mybot/MyBot.kt`
 
@@ -154,7 +155,7 @@ Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. 
   ██  ██      ██     ██ ████ ██     ██
   ██   ██   ██████    ███  ███    ██████
 
-  Discord bots, made simple.   v0.1.0 · Java 25
+  Discord bots, made simple.   v1.0.0 · Java 25
 
 INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
 INFO  kiwi.discord - Registered 28 command(s) globally
@@ -446,6 +447,7 @@ Run the example with `./gradlew :example:run`. `./gradlew build` puts the jars i
 | [Managing the server](https://kiwiwhale.github.io/kiwi/docs/actions) | Moderation, channels, webhooks |
 | [Cache and permissions](https://kiwiwhale.github.io/kiwi/docs/cache) | Servers, channels, members, permissions |
 | [Voice](https://kiwiwhale.github.io/kiwi/docs/voice) | Playing, recording, libdave setup |
+| [Worker bots](https://kiwiwhale.github.io/kiwi/docs/workers) | Several voice channels at once from one jar |
 | [Database](https://kiwiwhale.github.io/kiwi/docs/database) | Queries, transactions, migrations |
 | [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) | Testing without Discord |
 
