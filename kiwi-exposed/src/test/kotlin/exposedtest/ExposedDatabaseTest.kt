@@ -1,6 +1,11 @@
 package exposedtest
 
+import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.Configuration
+import io.github.kiwiwhale.kiwi.KiwiApplication
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.exposed.ExposedTable
+import io.github.kiwiwhale.kiwi.exposed.annotation.Table
 import io.github.kiwiwhale.kiwi.exposed.DatabaseType
 import io.github.kiwiwhale.kiwi.exposed.ExposedDatabase
 import io.github.kiwiwhale.kiwi.exposed.MemberEntity
@@ -14,7 +19,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -23,13 +27,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-object Notes : Table("note") {
+object Notes : ExposedTable("note") {
     val id = integer("id").autoIncrement()
     val text = varchar("text", 200)
 
     override val primaryKey = PrimaryKey(id)
 }
 
+@Table
 object Servers : SnowflakeTable("server") {
     val prefix = varchar("prefix", 10).default("!")
 }
@@ -49,6 +54,9 @@ class Wallet(id: EntityID<Long>) : MemberEntity(id, Wallets) {
 
     companion object : MemberEntityClass<Wallet>(Wallets)
 }
+
+@KiwiApplication
+class TableBot
 
 class ExposedDatabaseTest {
     private fun temporary() = Files.createTempDirectory("kiwi-exposed").resolve("sub/test.db").toString()
@@ -103,6 +111,19 @@ class ExposedDatabaseTest {
             database.create(Wallets)
             database.transaction { Wallet.getOrCreate("1", "2") { coins = 5 } }
             assertEquals(5, database.transaction { Wallet.findMember("1", "2")?.coins })
+        }
+    }
+
+    @Test
+    fun `creates @Table tables at startup`(): Unit = runBlocking {
+        val url = "jdbc:sqlite:${temporary()}"
+        val application = Application(TableBot::class, Configuration(mapOf("database.url" to url)))
+        application.startSuspending()
+        try {
+            val database = application.container.get<ExposedDatabase>()
+            assertEquals(0, database.transaction { Servers.selectAll().count() })
+        } finally {
+            application.stopSuspending()
         }
     }
 

@@ -6,6 +6,7 @@ import io.github.kiwiwhale.kiwi.AutoConfiguration
 /** Makes [ExposedDatabase] injectable when `database.url` or `database.type` is set. */
 class ExposedAutoConfiguration : AutoConfiguration {
     override suspend fun configure(application: Application) {
+        if (!application.isInstalled(TableSupport)) application.install(TableSupport)
         // One provided by the application or a test wins.
         if (application.container.find(ExposedDatabase::class) != null) return
         val settings = application.configuration
