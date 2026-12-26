@@ -54,13 +54,15 @@
 .composer .select { margin-left: auto; font-size: 0.85rem; }
 .composer .select ~ .send { margin-left: 0; }
 
+/* One choice per line, as Discord lists them, so long and short languages look the same. */
 .suggestions {
-  display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0.8rem 0.5rem; padding: 0.55rem;
-  border: 1px solid var(--kw-line); border-radius: 14px; background: var(--kw-field); list-style: none;
+  display: flex; flex-direction: column; gap: 1px; max-height: 13rem; overflow-y: auto; margin: 0 0.8rem 0.5rem;
+  padding: 0.35rem; border: 1px solid var(--kw-line); border-radius: 14px; background: var(--kw-field); list-style: none;
 }
+.suggestions li { margin: 0; }
 .suggestions button {
-  padding: 0.25rem 0.75rem; border: 0; border-radius: 999px; background: var(--kw-chat); color: inherit;
-  font: 600 0.85rem var(--ifm-font-family-base); cursor: pointer;
+  display: block; width: 100%; padding: 0.3rem 0.65rem; border: 0; border-radius: 9px; background: transparent;
+  color: inherit; font: 600 0.85rem var(--ifm-font-family-base); text-align: left; cursor: pointer;
 }
 .suggestions button:hover, .suggestions button:focus-visible { background: var(--kw-green); color: var(--kw-deep); }
 .yes { background: var(--kw-green); color: var(--kw-deep); }
@@ -89,7 +91,7 @@
 .modal label { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; font-size: 0.85rem; }
 .modal input { padding: 0.45rem 0.65rem; }
 .modal .send { align-self: flex-end; }
-.note { margin: 0; padding: 0 1.1rem 0.8rem; color: var(--kw-muted); font-size: 0.78rem; }
+.note { margin: 0; padding: 0.45rem 1.1rem; border-bottom: 1px solid var(--kw-line); color: var(--kw-muted); font-size: 0.78rem; }
 
 /* Wide screens: the examples become a channel list, with code and chat side by side. */
 @media (min-width: 997px) {

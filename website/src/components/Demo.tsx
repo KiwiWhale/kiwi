@@ -538,11 +538,6 @@ export default function Demo(): ReactNode {
         </div>
         <section className={styles.chat} aria-label={translate({ id: 'demo.chat', message: 'Chat preview' })}>
           <div className={styles.channel}># general</div>
-          <Scene
-            key={tab}
-            words={words(korean)}
-            run={(from, to) => setActive([from, to])}
-          />
           {tab === 'event' && (
             <p className={styles.note}>
               {translate({
@@ -551,6 +546,11 @@ export default function Demo(): ReactNode {
               })}
             </p>
           )}
+          <Scene
+            key={tab}
+            words={words(korean)}
+            run={(from, to) => setActive([from, to])}
+          />
         </section>
     </div>
   );
