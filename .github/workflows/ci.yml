@@ -20,7 +20,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       # The API tests compare kiwi's requests with Discord's own description of the API.
       - run: curl -fsSL -o "$RUNNER_TEMP/openapi.json" https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json
         continue-on-error: true
