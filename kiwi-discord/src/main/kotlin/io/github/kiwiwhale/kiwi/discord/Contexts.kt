@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord
 
+import io.github.kiwiwhale.kiwi.Translations
 import io.github.kiwiwhale.kiwi.KiwiException
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration
@@ -30,6 +31,10 @@ abstract class InteractionContext internal constructor(
     val guildId: String? get() = interaction.json.stringOrNull("guild_id")
     val channelId: String? get() = interaction.json.stringOrNull("channel_id")
     val locale: String get() = interaction.json.string("locale")
+
+    /** A text from the lang files in this user's language, with each `{name}` filled in. */
+    fun t(key: String, vararg values: Pair<String, Any?>): String =
+        client.translations.get(key, interaction.json.stringOrNull("locale"), *values)
 
     suspend fun reply(text: String, ephemeral: Boolean = false) = responder.reply(message {
         content = text
@@ -218,7 +223,11 @@ class AutocompleteContext internal constructor(
     val guildId: String?,
     val input: String,
     private val values: Map<String, String>,
+    val locale: String?,
+    private val translations: Translations,
 ) {
+    fun t(key: String, vararg values: Pair<String, Any?>): String = translations.get(key, locale, *values)
+
     /** Another option the user has already filled in. */
     fun option(name: String): String? = values[name]
 }

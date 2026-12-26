@@ -28,6 +28,10 @@ internal class Responder(
     private var state = State.NONE
     private var deferredEphemeral = false
 
+    /** How many messages or modals the user has been sent. Deferring doesn't count. */
+    var delivered = 0
+        private set
+
     /** Completes once Discord has an answer of any kind. */
     val answered = CompletableDeferred<Unit>()
 
@@ -51,6 +55,7 @@ internal class Responder(
                     throw KiwiException("The reply was already deferred publicly. Add @Ephemeral to the handler.")
                 }
                 rest.request("PATCH", original, message.editJson, message.files)
+                delivered++
                 state = State.REPLIED
                 original
             }
@@ -65,13 +70,17 @@ internal class Responder(
             callback(4, message.json.withFlags(message.ephemeral || ephemeralByDefault), message.files)
         } else {
             rest.request("PATCH", path, message.editJson, message.files)
+            delivered++
         }
         state = State.REPLIED
     }
 
     suspend fun update(message: OutgoingMessage) = exclusive {
         if (state == State.NONE) callback(7, message.editJson, message.files)
-        else rest.request("PATCH", original, message.editJson, message.files)
+        else {
+            rest.request("PATCH", original, message.editJson, message.files)
+            delivered++
+        }
         state = State.REPLIED
     }
 
@@ -118,12 +127,18 @@ internal class Responder(
         }
     }
 
-    suspend fun fail(text: String) = exclusive {
-        val json = message { content = text }.json
+    suspend fun fail(text: String) = fail(message { content = text })
+
+    /** Sends privately, even if the reply was deferred publicly. */
+    suspend fun fail(message: OutgoingMessage) = exclusive {
+        val json = message.json.withFlags(true)
         when (state) {
-            State.NONE -> callback(4, json.withFlags(true))
-            State.DEFERRED -> rest.request("PATCH", original, json)
-            else -> followUpNow(json.withFlags(true))
+            State.NONE -> callback(4, json, message.files)
+            State.DEFERRED -> {
+                rest.request("PATCH", original, message.editJson, message.files)
+                delivered++
+            }
+            else -> followUpNow(json, message.files)
         }
         state = State.REPLIED
     }
@@ -141,6 +156,7 @@ internal class Responder(
 
     private suspend fun followUpNow(json: JsonObject, files: List<Upload> = emptyList()): String {
         val sent = rest.request("POST", "/webhooks/$applicationId/$token", json, files) as? JsonObject
+        delivered++
         val id = sent?.stringOrNull("id") ?: return original
         return "/webhooks/$applicationId/$token/messages/$id"
     }
@@ -150,6 +166,8 @@ internal class Responder(
             put("type", type)
             if (data != null) put("data", data)
         }, files)
+        // Types 5 and 6 only acknowledge.
+        if (type != 5 && type != 6) delivered++
     }
 
     private fun JsonObject.withFlags(ephemeral: Boolean): JsonObject {

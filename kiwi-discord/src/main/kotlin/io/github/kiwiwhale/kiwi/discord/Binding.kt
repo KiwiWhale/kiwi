@@ -206,6 +206,29 @@ internal fun modalHandler(handler: Handler, id: String): Interactive<ModalContex
     }
 }
 
+internal class ErrorHandler(
+    val type: KClass<*>,
+    private val context: KClass<*>,
+    val name: String,
+    val handle: suspend (InteractionContext, Throwable) -> Any?,
+) {
+    fun accepts(context: InteractionContext, error: Throwable) =
+        type.isInstance(error) && this.context.isInstance(context)
+}
+
+internal fun errorHandler(handler: Handler): ErrorHandler {
+    handler.checkReturnType()
+    val errors = handler.parameters.filter { it.kClass.isSubclassOf(Throwable::class) }
+    val contexts = handler.parameters.filter { it.kClass.isSubclassOf(InteractionContext::class) }
+    if (errors.size != 1 || contexts.size > 1 || errors.size + contexts.size != handler.parameters.size) {
+        throw KiwiException("${handler.name}: parameters must be one exception and optionally the context")
+    }
+    val context = contexts.singleOrNull()
+    return ErrorHandler(errors.single().kClass, context?.kClass ?: InteractionContext::class, handler.name) { on, error ->
+        handler.call(listOfNotNull(errors.single() to error, context?.let { it to on }).toMap())
+    }
+}
+
 internal fun completer(handler: Handler): suspend (AutocompleteContext) -> List<Choice> {
     handler.parameters.forEach {
         if (it.kClass != AutocompleteContext::class && it.kClass != String::class) {

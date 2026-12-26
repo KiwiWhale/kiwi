@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.Translations
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -21,6 +22,8 @@ private const val DISCORD_EPOCH = 1_420_070_400_000
 
 /** REST actions. Inject it into any component. `reason` shows up in the server's audit log. */
 class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
+    internal lateinit var translations: Translations
+
     // Messages
 
     suspend fun send(channelId: String, text: String): Message = send(channelId, message { content = text })

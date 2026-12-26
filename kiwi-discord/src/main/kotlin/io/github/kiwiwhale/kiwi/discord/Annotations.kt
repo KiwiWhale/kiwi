@@ -36,6 +36,15 @@ annotation class Autocomplete(val command: String, val option: String)
 @Target(AnnotationTarget.FUNCTION)
 annotation class Subscribe
 
+/**
+ * Answers when a command, component or modal handler throws. Takes the exception and, if wanted,
+ * the context. The most specific exception type wins. A returned text, embed or message is
+ * sent privately.
+ */
+@HandlerAnnotation
+@Target(AnnotationTarget.FUNCTION)
+annotation class ExceptionHandler
+
 @Target(AnnotationTarget.VALUE_PARAMETER)
 annotation class Option(val description: String = "", val name: String = "")
 

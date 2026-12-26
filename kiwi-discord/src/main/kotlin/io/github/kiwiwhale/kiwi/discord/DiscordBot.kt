@@ -54,7 +54,8 @@ class DiscordBot internal constructor(
 
     private val log = Log("kiwi.discord")
     private val rest = RestClient(transport)
-    val client = DiscordClient(rest)
+    val client = DiscordClient(rest).also { it.translations = application.translations }
+    private val errorHandlers = ArrayList<ErrorHandler>()
 
     /** Servers, channels, roles and members as last reported by the gateway. */
     val cache = Cache(config.messageCacheSize)
@@ -221,6 +222,7 @@ class DiscordBot internal constructor(
                 is Modal -> modals.add(annotation.id, modalHandler(handler, annotation.id))
                 is Autocomplete -> completions += handler
                 is Subscribe -> subscriptions += subscription(handler)
+                is ExceptionHandler -> errorHandlers += errorHandler(handler)
             }
         }
         for (command in commands) {
@@ -239,6 +241,10 @@ class DiscordBot internal constructor(
             completers[target.command to target.option] = block
         }
         validateCommands(commands)
+        errorHandlers.groupBy { it.type }.values.firstOrNull { it.size > 1 }?.let { same ->
+            throw KiwiException("Two @ExceptionHandler functions for ${same[0].type.simpleName}: " +
+                same.joinToString { it.name })
+        }
     }
 
     private fun helpCommand() = CommandDefinition(
@@ -411,7 +417,7 @@ class DiscordBot internal constructor(
         val (name, options) = leafOptions(interaction.data)
         val definition = commands.firstOrNull { it.type == type && it.name == name }
         val responder = responder(interaction, definition?.guards?.ephemeral == true)
-        if (definition == null) return responder.fail(config.messages.unknown)
+        if (definition == null) return responder.fail(unknown(interaction))
         val context = CommandContext(
             interaction, responder, client, name, options.associateBy { it.string("name") },
         )
@@ -434,7 +440,7 @@ class DiscordBot internal constructor(
             // Buttons made by confirm and paginate belong to whoever ran the command.
             val owner = interaction.invokerId
             val foreign = id.startsWith("kiwi:") && owner != null && owner != interaction.user.id
-            return responder.fail(if (foreign) config.messages.notInvoker else config.messages.unknown)
+            return responder.fail(if (foreign) notInvoker(interaction) else unknown(interaction))
         }
         val (handler, path) = found
         val context = ComponentContext(interaction, responder, client, path)
@@ -446,7 +452,7 @@ class DiscordBot internal constructor(
     private suspend fun modalSubmit(interaction: Interaction) {
         val found = modals.find(interaction.data.string("custom_id"))
         val responder = responder(interaction, found?.first?.guards?.ephemeral == true)
-        if (found == null) return responder.fail(config.messages.unknown)
+        if (found == null) return responder.fail(unknown(interaction))
         val (handler, path) = found
         val answers = interaction.data.objects("components")
             .flatMap { row -> row.obj("component")?.let { listOf(it) } ?: row.objects("components") }
@@ -468,6 +474,7 @@ class DiscordBot internal constructor(
         val context = AutocompleteContext(
             interaction.user, interaction.json.stringOrNull("guild_id"), focused.string("value"),
             options.associate { it.string("name") to it.string("value") },
+            interaction.locale, application.translations,
         )
         val choices = block(context).take(25)
         responder(interaction, false).choices(buildJsonObject {
@@ -482,22 +489,41 @@ class DiscordBot internal constructor(
         })
     }
 
+    private val Interaction.locale: String? get() = json.stringOrNull("locale")
+
+    // A lang file wins over BotMessages, so each user can get their own language.
+    private fun text(interaction: Interaction, key: String, vararg values: Pair<String, Any?>): String? =
+        application.translations.find("kiwi.$key", interaction.locale, *values)
+
+    private fun unknown(interaction: Interaction) = text(interaction, "unknown") ?: config.messages.unknown
+
+    private fun notInvoker(interaction: Interaction) = text(interaction, "notInvoker") ?: config.messages.notInvoker
+
     private fun refusal(context: InteractionContext, key: String, guards: Guards): String? {
+        val interaction = context.interaction
         if ((guards.guildOnly || guards.permissions.isNotEmpty()) && context.guildId == null) {
-            return config.messages.guildOnly
+            return text(interaction, "guildOnly") ?: config.messages.guildOnly
         }
         val member = context.member
-        if (guards.permissions.any { member?.has(it) != true }) return config.messages.missingPermission
+        if (guards.permissions.any { member?.has(it) != true }) {
+            return text(interaction, "missingPermission") ?: config.messages.missingPermission
+        }
 
-        if (guards.ownerOnly && context.user.id !in config.owners) return config.messages.notOwner
+        if (guards.ownerOnly && context.user.id !in config.owners) {
+            return text(interaction, "notOwner") ?: config.messages.notOwner
+        }
         if (guards.botPermissions.isNotEmpty()) {
             val granted = context.interaction.json.stringOrNull("app_permissions")?.toLongOrNull() ?: 0
             val missing = guards.botPermissions.filter {
                 granted and Permission.ADMINISTRATOR.bit == 0L && granted and it.bit == 0L
             }
-            if (missing.isNotEmpty()) return config.messages.missingBotPermission(missing.joinToString { it.name })
+            if (missing.isNotEmpty()) {
+                val names = missing.joinToString { it.name }
+                return text(interaction, "missingBotPermission", "permissions" to names)
+                    ?: config.messages.missingBotPermission(names)
+            }
         }
-        if (guards.invokerOnly && context.interaction.invokerId != context.user.id) return config.messages.notInvoker
+        if (guards.invokerOnly && context.interaction.invokerId != context.user.id) return notInvoker(interaction)
 
         val cooldown = guards.cooldown ?: return null
         val now = System.nanoTime()
@@ -509,7 +535,9 @@ class DiscordBot internal constructor(
             } else now + cooldown.inWholeNanoseconds
         }
         if (cooldowns.size > 10_000) cooldowns.values.removeIf { it <= now }
-        return if (left > 0) config.messages.cooldown((left + 999_999_999) / 1_000_000_000) else null
+        if (left <= 0) return null
+        val wait = (left + 999_999_999) / 1_000_000_000
+        return text(interaction, "cooldown", "seconds" to wait) ?: config.messages.cooldown(wait)
     }
 
     private suspend fun execute(
@@ -535,22 +563,54 @@ class DiscordBot internal constructor(
                 val result = chain()
                 timer.cancel()
                 timer.join()
-                when (result) {
-                    is String -> responder.reply(message { content = result })
-                    is OutgoingMessage -> responder.reply(result)
-                    is Embed -> responder.reply(message { embed(result) })
-                }
+                toMessage(result)?.let { responder.reply(it) }
                 responder.finish(component)
             }
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
-            log.error("Interaction handler failed", e)
-            try {
-                errorListener?.invoke(context, e)
-                responder.fail(config.messages.error)
-            } catch (again: Exception) {
-                log.error("Could not report the failure", again)
-            }
+            recover(context, e)
         }
+    }
+
+    private fun toMessage(result: Any?): OutgoingMessage? = when (result) {
+        is String -> message { content = result }
+        is OutgoingMessage -> result
+        is Embed -> message { embed(result) }
+        else -> null
+    }
+
+    private suspend fun recover(context: InteractionContext, error: Exception) {
+        val handler = errorHandlers.filter { it.accepts(context, error) }.minByOrNull { distance(error, it.type) }
+        // An error someone wrote a handler for is expected, so it gets no stack trace.
+        if (handler == null) log.error("Interaction handler failed", error)
+        else log.warn("${handler.name} handles ${error::class.simpleName}: ${error.message}")
+
+        val responder = context.responder
+        val fallback = text(context.interaction, "error") ?: config.messages.error
+        try {
+            errorListener?.invoke(context, error)
+            if (handler == null) return responder.fail(fallback)
+            val before = responder.delivered
+            val answer = toMessage(handler.handle(context, error))
+            when {
+                answer != null -> responder.fail(answer)
+                responder.delivered == before -> responder.fail(fallback)
+            }
+        } catch (again: Exception) {
+            currentCoroutineContext().ensureActive()
+            log.error("Could not report the failure", again)
+            if (handler != null) runCatching { responder.fail(fallback) }
+        }
+    }
+
+    // Steps up the class hierarchy from the error to the handled type.
+    private fun distance(error: Throwable, type: KClass<*>): Int {
+        var current: Class<*> = error.javaClass
+        var steps = 0
+        while (current != type.java) {
+            current = current.superclass ?: return Int.MAX_VALUE
+            steps++
+        }
+        return steps
     }
 }
