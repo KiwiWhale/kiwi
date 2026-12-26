@@ -50,10 +50,37 @@ class Databases {
 }
 ```
 
+## 테이블 자동 생성
+
+`object`에 `@Table`을 붙이면 봇이 시작할 때 없는 테이블을 만듭니다. 외래 키로 참조하는 테이블이 먼저
+만들어집니다.
+
+```kotlin
+import io.github.kiwiwhale.kiwi.exposed.ExposedTable
+import io.github.kiwiwhale.kiwi.exposed.annotation.Table
+
+@Table
+object Guilds : SnowflakeTable("guilds")
+
+@Table
+object Logs : ExposedTable("logs") {
+    val text = varchar("text", 200)
+}
+```
+
+`@Table`을 import한 파일에서 `Table`은 어노테이션입니다. Exposed의 `Table` 클래스는 `ExposedTable`이라고
+쓰세요. `org.jetbrains.exposed.v1.core.Table`을 함께 import하면 컴파일되지 않습니다.
+
+- 애플리케이션 패키지(하위 포함) 안에 있어야 합니다. `@Profile`도 함께 쓸 수 있습니다.
+- 없는 테이블만 만듭니다. 이미 있는 테이블에 컬럼을 추가하거나 바꾸지는 않습니다.
+- `database.createTables=false`로 끌 수 있습니다.
+- 데이터베이스 설정이 없으면 시작이 실패합니다.
+
 ## DSL
 
 ```kotlin
-object Notes : Table("notes") {
+@Table
+object Notes : ExposedTable("notes") {
     val id = integer("id").autoIncrement()
     val userId = snowflake("user_id")
     val text = varchar("text", 200)
@@ -63,9 +90,6 @@ object Notes : Table("notes") {
 
 @Component
 class NoteCommands(private val database: ExposedDatabase) {
-    @OnStart
-    suspend fun createTables() = database.create(Notes)
-
     @Command("note", "메모 저장")
     suspend fun note(context: CommandContext, text: String): String {
         val count = database.transaction {
@@ -91,6 +115,7 @@ class NoteCommands(private val database: ExposedDatabase) {
 | `MemberTable` | `MemberEntity` | 서버의 멤버 | `guildId`, `userId`, `createdAt`, `updatedAt` |
 
 ```kotlin
+@Table
 object Wallets : MemberTable("wallets") {
     val coins = integer("coins").default(0)
 }
@@ -103,9 +128,6 @@ class Wallet(id: EntityID<Long>) : MemberEntity(id, Wallets) {
 
 @Component
 class Coins(private val database: ExposedDatabase) {
-    @OnStart
-    suspend fun createTables() = database.create(Wallets)
-
     @GuildOnly
     @Command("work", "코인 벌기")
     suspend fun work(context: CommandContext): String {

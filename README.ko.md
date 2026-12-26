@@ -82,7 +82,7 @@
 | 번역 | `context.t()`, `lang/ko.properties` |
 | 데이터 저장 | `Store` |
 | 데이터베이스 | `Database`, 트랜잭션, 마이그레이션 (`kiwi-data`) |
-| Exposed | HikariCP와 DSL·DAO: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
+| Exposed | HikariCP와 DSL·DAO, `@Table` 자동 생성: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
 | 음성 | 참가, 재생, 대기열, 녹음, 종단 간 암호화 (`kiwi-voice`) |
 | 워커 봇 | jar 하나로 봇 계정 여러 개, 음성 채널마다 하나 (`discord.workers`) |
 | 테스트 | `kiwiTest` `FakeDiscord` |

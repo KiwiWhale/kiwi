@@ -82,7 +82,7 @@
 | Translations | `context.t()`, `lang/ko.properties` |
 | Saved data | `Store` |
 | Database | `Database`, transactions, migrations (`kiwi-data`) |
-| Exposed | DSL and DAO with HikariCP: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
+| Exposed | DSL and DAO with HikariCP: SQLite, PostgreSQL, MySQL, MariaDB, H2, tables created by `@Table` (`kiwi-exposed`) |
 | Voice | join, play, queue, record, end-to-end encrypted (`kiwi-voice`) |
 | Worker bots | one jar, several bot accounts, one per voice channel (`discord.workers`) |
 | Testing | `kiwiTest` `FakeDiscord` |

@@ -6,6 +6,7 @@
 |---|---|---|
 | `@KiwiApplication` | class | Marks the application class. Its package is scanned |
 | `@Component` | class | Created by kiwi, with constructor injection |
+| `@Table` | object | `kiwi-exposed` creates the table at startup |
 | `@Primary` | class, function | Chosen when several components match one type |
 | `@Bean` | function | Its result becomes injectable |
 | `@Profile("dev")` | class, function | Loaded only under that profile, `"!dev"` for the others |

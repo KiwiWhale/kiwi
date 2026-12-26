@@ -50,10 +50,37 @@ class Databases {
 }
 ```
 
+## Automatic tables
+
+Put `@Table` on an `object` and the bot creates the table at startup if it is missing. Tables referenced by a
+foreign key are created first.
+
+```kotlin
+import io.github.kiwiwhale.kiwi.exposed.ExposedTable
+import io.github.kiwiwhale.kiwi.exposed.annotation.Table
+
+@Table
+object Guilds : SnowflakeTable("guilds")
+
+@Table
+object Logs : ExposedTable("logs") {
+    val text = varchar("text", 200)
+}
+```
+
+In a file that imports `@Table`, the name `Table` means the annotation. Write Exposed's `Table` class as
+`ExposedTable`. Importing `org.jetbrains.exposed.v1.core.Table` as well does not compile.
+
+- The object must be in your application's package or below it. `@Profile` works on it too.
+- Only missing tables are made. Columns are not added to or changed in existing ones.
+- `database.createTables=false` turns it off.
+- Without a database configured, the start fails.
+
 ## DSL
 
 ```kotlin
-object Notes : Table("notes") {
+@Table
+object Notes : ExposedTable("notes") {
     val id = integer("id").autoIncrement()
     val userId = snowflake("user_id")
     val text = varchar("text", 200)
@@ -63,9 +90,6 @@ object Notes : Table("notes") {
 
 @Component
 class NoteCommands(private val database: ExposedDatabase) {
-    @OnStart
-    suspend fun createTables() = database.create(Notes)
-
     @Command("note", "Save a note")
     suspend fun note(context: CommandContext, text: String): String {
         val count = database.transaction {
@@ -91,6 +115,7 @@ kiwi adds tables and entities for what bots usually save.
 | `MemberTable` | `MemberEntity` | member of a server | `guildId`, `userId`, `createdAt`, `updatedAt` |
 
 ```kotlin
+@Table
 object Wallets : MemberTable("wallets") {
     val coins = integer("coins").default(0)
 }
@@ -103,9 +128,6 @@ class Wallet(id: EntityID<Long>) : MemberEntity(id, Wallets) {
 
 @Component
 class Coins(private val database: ExposedDatabase) {
-    @OnStart
-    suspend fun createTables() = database.create(Wallets)
-
     @GuildOnly
     @Command("work", "Earn coins")
     suspend fun work(context: CommandContext): String {
