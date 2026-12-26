@@ -30,6 +30,16 @@ interface AudioSource : AutoCloseable {
             else FfmpegSource(listOf("-protocol_whitelist", "file,pipe", "-i", "file:${path.toAbsolutePath()}"))
         }
 
+        /** [file], starting at [start] and louder or quieter. 1.0 is unchanged. Needs ffmpeg for either. */
+        fun file(path: Path, start: Duration, volume: Double): AudioSource {
+            if (start == Duration.ZERO && volume == 1.0) return file(path)
+            if (!Files.isRegularFile(path)) throw KiwiException("No audio file at $path")
+            return FfmpegSource(
+                listOf("-protocol_whitelist", "file,pipe") + seek(start) + listOf("-i", "file:${path.toAbsolutePath()}"),
+                volume,
+            )
+        }
+
         /** An Ogg Opus stream. It is closed with the source. */
         fun ogg(input: InputStream): AudioSource = object : AudioSource {
             private val stream = BufferedInputStream(input)
@@ -44,16 +54,26 @@ interface AudioSource : AutoCloseable {
          * A stream on the web, read by ffmpeg. The bot's machine makes the request, so don't pass on
          * any address a user gives unless the bot may reach everything that machine can.
          */
-        fun url(address: String): AudioSource {
+        fun url(address: String): AudioSource = url(address, Duration.ZERO, 1.0)
+
+        /** [url], starting at [start] and louder or quieter. */
+        fun url(address: String, start: Duration, volume: Double): AudioSource {
             val scheme = runCatching { URI(address).scheme?.lowercase(Locale.ROOT) }.getOrNull()
             if (scheme != "http" && scheme != "https") throw KiwiException("Only http and https addresses can be played")
-            return FfmpegSource(listOf("-protocol_whitelist", "http,https,tcp,tls,crypto", "-i", address))
+            return FfmpegSource(
+                listOf("-protocol_whitelist", "http,https,tcp,tls,crypto") + seek(start) + listOf("-i", address),
+                volume,
+            )
         }
 
         /** A plain tone, handy to check that voice works. Needs ffmpeg. */
         fun tone(hertz: Int = 440, length: Duration): AudioSource = FfmpegSource(
             listOf("-f", "lavfi", "-i", "sine=frequency=$hertz:sample_rate=48000:duration=${length.inWholeMilliseconds / 1000.0}"),
         )
+
+        // Before -i, so ffmpeg jumps there without decoding what it skips.
+        private fun seek(start: Duration): List<String> =
+            if (start <= Duration.ZERO) emptyList() else listOf("-ss", (start.inWholeMilliseconds / 1000.0).toString())
 
         private fun isOggOpus(path: Path): Boolean = Files.newInputStream(path).use { input ->
             val head = input.readNBytes(64)
@@ -62,10 +82,11 @@ interface AudioSource : AutoCloseable {
     }
 }
 
-private class FfmpegSource(input: List<String>) : AudioSource {
+private class FfmpegSource(input: List<String>, volume: Double = 1.0) : AudioSource {
     private val process: Process = try {
         ProcessBuilder(
             listOf("ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin") + input +
+                (if (volume == 1.0) emptyList() else listOf("-af", "volume=$volume")) +
                 listOf("-vn", "-map_metadata", "-1", "-ac", "2", "-ar", "48000", "-c:a", "libopus", "-b:a", "96k",
                     "-frame_duration", "20", "-f", "ogg", "pipe:1"),
         ).redirectError(ProcessBuilder.Redirect.PIPE).start()

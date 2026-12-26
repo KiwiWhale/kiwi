@@ -8,8 +8,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -26,7 +26,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.BufferedOutputStream
-import java.nio.channels.ClosedChannelException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicInteger
@@ -62,6 +61,11 @@ class VoiceConnection internal constructor(
     private val waiting = AtomicInteger()
     private val paused = MutableStateFlow(false)
     private val playing = java.util.concurrent.ConcurrentLinkedQueue<Job>()
+
+    /** A queue with loop, shuffle, seek and volume, on top of [enqueue]. */
+    val player: MusicPlayer by lazy {
+        MusicPlayer(scope, ::enqueue, ::pause, ::resume, onIdle = ::leave)
+    }
 
     internal val connected = CompletableDeferred<Unit>()
 
