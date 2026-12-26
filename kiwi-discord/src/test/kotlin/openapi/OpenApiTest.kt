@@ -1,9 +1,11 @@
 package openapi
 
+import io.github.kiwiwhale.kiwi.discord.ChannelMove
 import io.github.kiwiwhale.kiwi.discord.ChannelType
 import io.github.kiwiwhale.kiwi.discord.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.Emoji
 import io.github.kiwiwhale.kiwi.discord.EventStatus
+import io.github.kiwiwhale.kiwi.discord.ForumTag
 import io.github.kiwiwhale.kiwi.discord.Message
 import io.github.kiwiwhale.kiwi.discord.MessageBuilder
 import io.github.kiwiwhale.kiwi.discord.MessageSearch
@@ -150,6 +152,8 @@ class OpenApiTest {
             type == List::class -> when (name) {
                 "overwrites" -> listOf(PermissionOverwrite(ID, false, 1, 2))
                 "records" -> emptyList<JsonObject>()
+                "moves" -> listOf(ChannelMove(ID, position = 1, parentId = ID, syncPermissions = true))
+                "tags" -> listOf(ForumTag(ID, "kiwi", emojiId = ID), ForumTag("", "new", emoji = "🎉"))
                 else -> listOf(ID, "1234567890123456788")
             }
             name == "matching" -> { _: Message -> true }

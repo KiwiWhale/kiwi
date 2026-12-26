@@ -45,7 +45,8 @@ data class ChannelUpdate(val channel: Channel, val old: Channel? = null) : Disco
 data class ChannelDelete(val channel: Channel) : DiscordEvent
 data class ChannelPinsUpdate(val channelId: String, val guildId: String?) : DiscordEvent
 /** A thread was created, or the bot was added to one. */
-data class ThreadCreate(val thread: Channel) : DiscordEvent
+/** [newlyCreated] is false when the bot was only added to an existing thread. */
+data class ThreadCreate(val thread: Channel, val newlyCreated: Boolean = false) : DiscordEvent
 data class ThreadUpdate(val thread: Channel, val old: Channel? = null) : DiscordEvent
 data class ThreadDelete(val id: String, val guildId: String, val parentId: String?) : DiscordEvent
 data class ThreadMembersUpdate(val threadId: String, val guildId: String, val added: List<String>, val removed: List<String>) : DiscordEvent
@@ -136,7 +137,7 @@ internal fun parseEvent(name: String, data: JsonObject, previous: Any? = null): 
     "CHANNEL_UPDATE" -> ChannelUpdate(parseChannel(data), previous as? Channel)
     "CHANNEL_DELETE" -> ChannelDelete(parseChannel(data))
     "CHANNEL_PINS_UPDATE" -> ChannelPinsUpdate(data.string("channel_id"), data.stringOrNull("guild_id"))
-    "THREAD_CREATE" -> ThreadCreate(parseChannel(data))
+    "THREAD_CREATE" -> ThreadCreate(parseChannel(data), data.flag("newly_created"))
     "THREAD_UPDATE" -> ThreadUpdate(parseChannel(data), previous as? Channel)
     "THREAD_DELETE" -> ThreadDelete(data.string("id"), data.string("guild_id"), data.stringOrNull("parent_id"))
     "THREAD_MEMBERS_UPDATE" -> ThreadMembersUpdate(data.string("id"), data.string("guild_id"), data.objects("added_members").map { it.string("user_id") }, data.strings("removed_member_ids"))

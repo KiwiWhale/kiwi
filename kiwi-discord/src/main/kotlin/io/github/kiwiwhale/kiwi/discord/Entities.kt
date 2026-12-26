@@ -124,7 +124,10 @@ data class Channel(
 }
 
 /** A label for posts in a forum. A [moderated] one needs MANAGE_THREADS to apply. */
-data class ForumTag(val id: String, val name: String, val moderated: Boolean = false, val emoji: String? = null)
+data class ForumTag(
+    val id: String, val name: String, val moderated: Boolean = false, val emoji: String? = null,
+    val emojiId: String? = null,
+)
 
 enum class ChannelType(internal val code: Int) {
     TEXT(0), DIRECT(1), VOICE(2), CATEGORY(4), ANNOUNCEMENT(5), ANNOUNCEMENT_THREAD(10), PUBLIC_THREAD(11),
@@ -336,7 +339,10 @@ internal fun parseChannel(json: JsonObject, guildId: String? = null) = Channel(
     locked = json.obj("thread_metadata")?.flag("locked") == true,
     autoArchiveMinutes = json.obj("thread_metadata")?.int("auto_archive_duration"),
     availableTags = json.objects("available_tags").map {
-        ForumTag(it.string("id"), it.string("name"), it.flag("moderated"), it.stringOrNull("emoji_name"))
+        ForumTag(
+            it.string("id"), it.string("name"), it.flag("moderated"), it.stringOrNull("emoji_name"),
+            it.stringOrNull("emoji_id")?.takeUnless { id -> id == "0" },
+        )
     },
     appliedTagIds = json.strings("applied_tags"),
 )

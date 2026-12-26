@@ -84,6 +84,7 @@ class DiscordBot internal constructor(
     private val subscriptions = ArrayList<Subscription>()
     private val interceptors = ArrayList<Interceptor>()
     private val clicks = Waiters<ComponentContext>()
+    private val submits = Waiters<ModalContext>()
     private val eventWaiters = Waiters<DiscordEvent>()
     private val gateways = CopyOnWriteArrayList<Gateway>()
     private val guilds = ConcurrentHashMap.newKeySet<String>()
@@ -293,6 +294,7 @@ class DiscordBot internal constructor(
                 is Modal -> modals.add(annotation.id, modalHandler(handler, annotation.id))
                 is Autocomplete -> completions += handler
                 is Subscribe -> subscriptions += subscription(handler)
+                is Post -> subscriptions += postSubscription(handler, annotation.forum.toList())
                 is ExceptionHandler -> recovery.handlers += errorHandler(handler)
                 is TextCommand -> textCommands += textCommand(handler, annotation.name)
             }
@@ -361,6 +363,23 @@ class DiscordBot internal constructor(
                 } else {
                     put("name", activity)
                 }
+            }
+        }
+    }
+
+    private fun postSubscription(handler: Handler, forums: List<String>): Subscription {
+        val parameter = handler.parameters.singleOrNull()
+        if (parameter == null || parameter.type.classifier != ThreadChannel::class) {
+            throw KiwiException("${handler.name}: @Post needs one ThreadChannel parameter")
+        }
+        return Subscription(ThreadCreate::class, handler.name) { event ->
+            val thread = (event as ThreadCreate).thread
+            val parent = thread.parentId
+            if (!event.newlyCreated || parent == null || thread.ownerId == cache.self?.id) return@Subscription
+            val forum = lookUp(parent)
+            if (forum.typed !is ForumChannel) return@Subscription
+            if (forums.isEmpty() || forum.id in forums || forum.name in forums) {
+                handler.call(mapOf(parameter to ThreadChannel(thread)))
             }
         }
     }
@@ -548,7 +567,7 @@ class DiscordBot internal constructor(
         eventWaiters.offerAll(event)
         streams.forEach { it.trySend(event) }
         subscriptions.filter { it.type.isInstance(event) }.forEach { subscription ->
-            launch {
+            launch(CurrentClient(client)) {
                 try {
                     subscription.block(event)
                 } catch (e: Exception) {
@@ -561,7 +580,7 @@ class DiscordBot internal constructor(
 
     /** Handles one INTERACTION_CREATE payload and returns when the handler has finished. */
     suspend fun handleInteraction(json: JsonObject) {
-        val interaction = Interaction(json, clicks)
+        val interaction = Interaction(json, clicks, submits)
         when (json.int("type")) {
             2 -> command(interaction)
             3 -> component(interaction)
@@ -596,6 +615,14 @@ class DiscordBot internal constructor(
         execute(context, "command:$type:$name", definition.guards, component = false) { definition.execute(context) }
     }
 
+    private fun answers(interaction: Interaction): Map<String, List<String>> = interaction.data.objects("components")
+        .flatMap { row -> row.obj("component")?.let { listOf(it) } ?: row.objects("components") }
+        .filter { "custom_id" in it }
+        .associate { field ->
+            val values = if ("values" in field) field.strings("values") else listOfNotNull(field.stringOrNull("value"))
+            field.string("custom_id") to values
+        }
+
     private suspend fun component(interaction: Interaction) {
         val id = interaction.data.string("custom_id")
         val waiting = responder(interaction, false)
@@ -622,18 +649,18 @@ class DiscordBot internal constructor(
     }
 
     private suspend fun modalSubmit(interaction: Interaction) {
+        val waiting = responder(interaction, false)
+        if (submits.offer(ModalContext(interaction, waiting, client, emptyMap(), answers(interaction)))) {
+            if (withTimeoutOrNull(config.autoDeferAfter) { waiting.answered.await() } == null) {
+                waiting.autoDefer(update = false)
+            }
+            return
+        }
         val found = modals.find(interaction.data.string("custom_id"))
         val responder = responder(interaction, found?.first?.guards?.ephemeral == true)
         if (found == null) return responder.fail(replies.unknown(interaction))
         val (handler, path) = found
-        val answers = interaction.data.objects("components")
-            .flatMap { row -> row.obj("component")?.let { listOf(it) } ?: row.objects("components") }
-            .filter { "custom_id" in it }
-            .associate { field ->
-                val values = if ("values" in field) field.strings("values") else listOfNotNull(field.stringOrNull("value"))
-                field.string("custom_id") to values
-            }
-        val context = ModalContext(interaction, responder, client, path, answers)
+        val context = ModalContext(interaction, responder, client, path, answers(interaction))
         execute(context, "modal:${System.identityHashCode(handler)}", handler.guards, component = false) {
             handler.execute(context)
         }

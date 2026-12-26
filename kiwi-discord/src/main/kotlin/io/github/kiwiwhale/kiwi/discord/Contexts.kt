@@ -7,7 +7,10 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-internal class Interaction(val json: JsonObject, val clicks: Waiters<ComponentContext> = Waiters()) {
+internal class Interaction(
+    val json: JsonObject, val clicks: Waiters<ComponentContext> = Waiters(),
+    val submits: Waiters<ModalContext> = Waiters(),
+) {
     val id: String = json.string("id")
     val data: JsonObject = json.obj("data") ?: JsonObject(emptyMap())
     private val memberJson = json.obj("member")
@@ -70,6 +73,41 @@ abstract class InteractionContext internal constructor(
             throw e
         }
         return pending.await(timeout)
+    }
+
+    /**
+     * Asks to pick one of [options], with buttons for up to five and a menu for up to 25.
+     * null when not answered in time.
+     */
+    suspend fun choose(
+        question: String, vararg options: String, timeout: Duration = 1.minutes, ephemeral: Boolean = false,
+    ): String? {
+        if (options.size !in 1..25) throw KiwiException("choose takes 1 to 25 options")
+        val id = "kiwi:${interaction.id}:choose"
+        val ids = if (options.size <= 5) options.indices.map { "$id:$it" }.toSet() else setOf(id)
+        val pending = expect(ids)
+        val path = try {
+            responder.send(message {
+                content = question
+                this.ephemeral = ephemeral
+                if (options.size <= 5) row {
+                    options.forEachIndexed { index, label -> button("$id:$index", label, ButtonStyle.SECONDARY) }
+                } else stringSelect(id) {
+                    options.forEachIndexed { index, label -> option(label, "$index") }
+                }
+            })
+        } catch (e: Throwable) {
+            pending.cancel()
+            throw e
+        }
+        val click = pending.await(timeout)
+        if (click == null) {
+            responder.edit(message { content = question }, path)
+            return null
+        }
+        val picked = options[(click.values.firstOrNull() ?: click.customId.substringAfterLast(':')).toInt()]
+        click.update { content = "$question **$picked**" }
+        return picked
     }
 
     /** Asks with two buttons. False when cancelled or not answered in time. */
@@ -138,6 +176,22 @@ abstract class InteractionContext internal constructor(
     }
 }
 
+private suspend fun awaitModalFrom(
+    interaction: Interaction, responder: Responder, title: String, timeout: Duration,
+    block: ModalBuilder.() -> Unit,
+): ModalContext? {
+    val id = "kiwi:${interaction.id}:modal"
+    val userId = interaction.user.id
+    val pending = interaction.submits.expect { it.customId == id && it.user.id == userId }
+    try {
+        responder.modal(modal(id, title, block))
+    } catch (e: Throwable) {
+        pending.cancel()
+        throw e
+    }
+    return pending.await(timeout)
+}
+
 class CommandContext internal constructor(
     interaction: Interaction, responder: Responder, client: DiscordClient,
     val commandName: String,
@@ -159,8 +213,18 @@ class CommandContext internal constructor(
         get() = interaction.data.stringOrNull("target_id")
             ?.let { interaction.resolved("messages", it) }?.let(::parseMessage)
 
+    /** The thread or forum post this was used in, or null somewhere else. */
+    suspend fun thread(): ThreadChannel? = channelId?.let { lookUp(it).typed as? ThreadChannel }
+
     suspend fun showModal(id: String, title: String, block: ModalBuilder.() -> Unit) =
         responder.modal(modal(id, title, block))
+
+    /**
+     * Shows a modal and waits for it, without a `@Modal` function. Reply with the returned context.
+     * null if it wasn't sent in time: Discord says nothing when someone closes a modal.
+     */
+    suspend fun awaitModal(title: String, timeout: Duration = 10.minutes, block: ModalBuilder.() -> Unit): ModalContext? =
+        awaitModalFrom(interaction, responder, title, timeout, block)
 }
 
 /** Button clicks and select menus. */
@@ -184,6 +248,13 @@ class ComponentContext internal constructor(
 
     suspend fun showModal(id: String, title: String, block: ModalBuilder.() -> Unit) =
         responder.modal(modal(id, title, block))
+
+    /**
+     * Shows a modal and waits for it, without a `@Modal` function. Reply with the returned context.
+     * null if it wasn't sent in time: Discord says nothing when someone closes a modal.
+     */
+    suspend fun awaitModal(title: String, timeout: Duration = 10.minutes, block: ModalBuilder.() -> Unit): ModalContext? =
+        awaitModalFrom(interaction, responder, title, timeout, block)
 }
 
 class ModalContext internal constructor(

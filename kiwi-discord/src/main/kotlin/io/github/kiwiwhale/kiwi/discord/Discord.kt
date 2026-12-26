@@ -105,7 +105,7 @@ class DiscordBackend(val transport: HttpTransport, val connectGateway: Boolean)
 object Discord : Plugin<DiscordConfig, DiscordBot> {
     override val handles = setOf(
         Command::class, UserCommand::class, MessageCommand::class, Button::class, Select::class,
-        Modal::class, Autocomplete::class, Subscribe::class, ExceptionHandler::class,
+        Modal::class, Autocomplete::class, Subscribe::class, Post::class, ExceptionHandler::class,
         TextCommand::class,
     )
 

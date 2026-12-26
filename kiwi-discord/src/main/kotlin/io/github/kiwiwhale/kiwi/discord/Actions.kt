@@ -101,6 +101,14 @@ suspend fun Member.setNickname(nick: String?, reason: String? = null) =
 suspend fun Member.moveTo(channelId: String?, reason: String? = null) =
     currentClient().moveMember(server(), user.id, channelId, reason)
 
+/** From the cache: false when the server or channel isn't in it. */
+suspend fun Member.can(permission: Permission, channel: Channel? = null): Boolean =
+    currentClient().cache?.permissions(server(), this, channel?.id)?.contains(permission) == true
+
+/** Whether the role order lets this member kick, ban or time out [target]. */
+suspend fun Member.canModerate(target: Member): Boolean =
+    currentClient().cache?.canModerate(server(), user.id, target.user.id) == true
+
 suspend fun User.directMessage(text: String): Message = currentClient().directMessage(id, text)
 
 suspend fun User.directMessage(message: OutgoingMessage): Message = currentClient().directMessage(id, message)

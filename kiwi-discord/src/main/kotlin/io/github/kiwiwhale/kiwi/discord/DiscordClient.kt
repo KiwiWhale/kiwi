@@ -378,12 +378,31 @@ class DiscordClient internal constructor(rest: RestClient) : ManageApi(rest) {
 
     suspend fun editThread(
         threadId: String, name: String? = null, archived: Boolean? = null, locked: Boolean? = null,
-        reason: String? = null,
+        reason: String? = null, tagIds: List<String>? = null, pinned: Boolean? = null,
     ) {
         call("PATCH", "/channels/$threadId", buildJsonObject {
             name?.let { put("name", it) }
             archived?.let { put("archived", it) }
             locked?.let { put("locked", it) }
+            tagIds?.let { ids -> putJsonArray("applied_tags") { ids.forEach { add(it) } } }
+            pinned?.let { put("flags", if (it) 2 else 0) }
+        }, reason)
+    }
+
+    /** Replaces a forum's tags. Keep the ids of the ones that stay, and leave the id of a new one empty. */
+    suspend fun setForumTags(forumId: String, tags: List<ForumTag>, reason: String? = null) {
+        call("PATCH", "/channels/$forumId", buildJsonObject {
+            putJsonArray("available_tags") {
+                tags.forEach { tag ->
+                    addJsonObject {
+                        if (tag.id.isNotEmpty()) put("id", tag.id)
+                        put("name", tag.name)
+                        put("moderated", tag.moderated)
+                        if (tag.emojiId != null) put("emoji_id", tag.emojiId)
+                        else tag.emoji?.let { put("emoji_name", it) }
+                    }
+                }
+            }
         }, reason)
     }
 
