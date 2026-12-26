@@ -1,4 +1,7 @@
 jdk:
   - openjdk21
+before_install:
+  # kiwi-voice needs JDK 22+. If this fails, the other modules still build on 21.
+  - sdk install java 25-tem && sdk use java 25-tem || true
 install:
   - chmod +x gradlew && ./gradlew publishToMavenLocal -x test
