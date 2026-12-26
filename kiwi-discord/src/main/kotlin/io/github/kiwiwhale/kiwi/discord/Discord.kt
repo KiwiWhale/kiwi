@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.Plugin
 import io.github.kiwiwhale.kiwi.Store
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
@@ -28,6 +29,9 @@ class BotMessages {
 @KiwiDsl
 class DiscordConfig {
     var token: String? = null
+
+    /** Tokens of extra bots that join voice channels for this one. See [Workers]. */
+    val workers: MutableList<String> = ArrayList()
 
     /** Registers commands to one server, where updates apply immediately. */
     var devGuild: String? = null
@@ -94,6 +98,8 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
             token = settings["discord.token"]
             devGuild = settings["discord.devGuild"]
             settings["discord.prefix"]?.let { prefix = it }
+            settings["discord.workers"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+                ?.let(workers::addAll)
             settings["discord.owners"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.let(owners::addAll)
             configure()
@@ -102,7 +108,22 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         val token = if (backend != null) "test-token" else config.token?.trim()?.ifEmpty { null }
             ?: settings.require("discord.token")
         val transport = backend?.transport ?: JdkTransport(config.apiUrl, token)
-        val bot = DiscordBot(application, config, token, transport, backend?.connectGateway ?: true)
+        val workerTokens = config.workers.map { it.trim() }.filter { it.isNotEmpty() }
+        if (workerTokens.toSet().size != workerTokens.size || (backend == null && token in workerTokens)) {
+            throw KiwiException("Every bot in discord.token and discord.workers needs its own token")
+        }
+        val workerBots = workerTokens.mapIndexed { index, workerToken ->
+            DiscordBot(
+                application, config.forWorker(),
+                if (backend != null) "test-token" else workerToken,
+                backend?.transport ?: JdkTransport(config.apiUrl, workerToken),
+                backend?.connectGateway ?: true,
+                workerNumber = index + 1,
+            )
+        }
+        if (workerBots.isNotEmpty()) config.intents.add(Intent.GUILD_VOICE_STATES)
+        val bot = DiscordBot(application, config, token, transport, backend?.connectGateway ?: true, workerBots = workerBots)
+        application.provide(Workers(bot))
         application.provide(bot)
         application.provide(bot.client)
         val guildSettings = GuildSettings(application.container.get<Store>())
@@ -110,6 +131,22 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         application.provide(guildSettings)
         return bot
     }
+}
+
+/** A worker only sits in voice channels: no commands, no messages. */
+private fun DiscordConfig.forWorker() = DiscordConfig().also { worker ->
+    worker.registerCommands = false
+    worker.intents.clear()
+    worker.intents.addAll(listOf(Intent.GUILDS, Intent.GUILD_VOICE_STATES))
+    worker.invitePermissions.addAll(listOf(Permission.CONNECT, Permission.SPEAK))
+    worker.activity = activity
+    worker.activityType = activityType
+    worker.status = status
+    worker.shards = shards
+    worker.compress = compress
+    worker.messageCacheSize = 0
+    worker.apiUrl = apiUrl
+    worker.gatewayUrl = gatewayUrl
 }
 
 fun Application.discord(block: DiscordBot.() -> Unit) = plugin(Discord).block()

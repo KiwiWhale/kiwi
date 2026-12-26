@@ -11,6 +11,8 @@ import io.github.kiwiwhale.kiwi.discord.DiscordBot
 import io.github.kiwiwhale.kiwi.discord.InteractionContext
 import io.github.kiwiwhale.kiwi.discord.VoiceServerUpdate
 import io.github.kiwiwhale.kiwi.discord.VoiceStateUpdate
+import io.github.kiwiwhale.kiwi.discord.Worker
+import io.github.kiwiwhale.kiwi.discord.Workers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -21,9 +23,16 @@ import java.util.concurrent.ConcurrentHashMap
  * Joins voice channels, plays audio and records. Inject it into a component. Needs Java 22 or
  * newer and Discord's libdave library (`kiwi.voice.libdave`, or `./lib`).
  */
-class Voice internal constructor(private val application: Application, private val libraryPath: String?) : PluginInstance {
+class Voice internal constructor(
+    private val application: Application,
+    private val libraryPath: String?,
+    private val bot: DiscordBot,
+) : PluginInstance {
     private val log = Log("kiwi.voice")
-    private val bot: DiscordBot = application.plugin(Discord)
+    private val workerVoices = HashMap<DiscordBot, Voice>()
+
+    /** Set when this bot is a worker, so leaving a channel frees it. */
+    private var worker: Worker? = null
     private val connections = ConcurrentHashMap<String, VoiceConnection>()
     private val locks = ConcurrentHashMap<String, Mutex>()
 
@@ -36,6 +45,18 @@ class Voice internal constructor(private val application: Application, private v
         bot.subscribe<VoiceServerUpdate> { serverChanged(it) }
     }
 
+    internal fun attach(workers: Workers) {
+        for (each in workers.all) {
+            val voice = if (each.bot === bot) this else Voice(application, libraryPath, each.bot)
+            voice.worker = each
+            if (voice !== this) workerVoices[each.bot] = voice
+        }
+    }
+
+    /** The same controls for one of the [Workers]. */
+    fun of(worker: Worker): Voice = if (worker.bot === bot) this
+    else workerVoices[worker.bot] ?: throw KiwiException("Unknown worker")
+
     fun connection(guildId: String): VoiceConnection? = connections[guildId]
 
     /** The voice channel someone is in. */
@@ -47,34 +68,43 @@ class Voice internal constructor(private val application: Application, private v
      */
     suspend fun join(guildId: String, channelId: String, deaf: Boolean = true): VoiceConnection =
         locks.getOrPut(guildId) { Mutex() }.withLock {
-            // Fails here, with a clear message, rather than after joining.
-            val lib = LibDave.load(libraryPath)
-            val existing = connections[guildId]
-            if (existing != null && !existing.isClosed && existing.deaf == deaf) {
-                if (existing.channelId != channelId) {
-                    existing.channelId = channelId
-                    bot.updateVoiceState(guildId, channelId, deaf = deaf)
-                }
-                return existing
-            }
-            existing?.let { close(it) }
-            val selfId = bot.cache.self?.id ?: throw KiwiException("Voice needs a gateway connection")
-            val connection = VoiceConnection(guildId, channelId, this, application.scope, selfId, lib, deaf)
-            connections[guildId] = connection
-            sessions.remove(guildId)
-            servers.remove(guildId)
-            var joined = false
             try {
-                bot.updateVoiceState(guildId, channelId, deaf = deaf)
-                withTimeoutOrNull(15_000) { connection.connected.await() }
-                    ?: throw KiwiException("Could not join voice. Check the bot's Connect permission for that channel")
-                joined = true
-            } finally {
-                if (!joined) kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { close(connection) }
+                connect(guildId, channelId, deaf)
+            } catch (e: Throwable) {
+                if (connections[guildId] == null) worker?.release(guildId)
+                throw e
             }
-            log.info("Joined voice channel $channelId")
-            connection
         }
+
+    private suspend fun connect(guildId: String, channelId: String, deaf: Boolean): VoiceConnection {
+        // Fails here, with a clear message, rather than after joining.
+        val lib = LibDave.load(libraryPath)
+        val existing = connections[guildId]
+        if (existing != null && !existing.isClosed && existing.deaf == deaf) {
+            if (existing.channelId != channelId) {
+                existing.channelId = channelId
+                bot.updateVoiceState(guildId, channelId, deaf = deaf)
+            }
+            return existing
+        }
+        existing?.let { close(it) }
+        val selfId = bot.cache.self?.id ?: throw KiwiException("Voice needs a gateway connection")
+        val connection = VoiceConnection(guildId, channelId, this, application.scope, selfId, lib, deaf)
+        connections[guildId] = connection
+        sessions.remove(guildId)
+        servers.remove(guildId)
+        var joined = false
+        try {
+            bot.updateVoiceState(guildId, channelId, deaf = deaf)
+            withTimeoutOrNull(15_000) { connection.connected.await() }
+                ?: throw KiwiException("Could not join voice. Check the bot's Connect permission for that channel")
+            joined = true
+        } finally {
+            if (!joined) kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { close(connection) }
+        }
+        log.info("Joined voice channel $channelId")
+        return connection
+    }
 
     /** Joins the channel of whoever ran the command, or returns null if they aren't in one. */
     suspend fun join(context: InteractionContext, deaf: Boolean = true): VoiceConnection? {
@@ -85,6 +115,7 @@ class Voice internal constructor(private val application: Application, private v
     suspend fun leave(guildId: String) {
         val connection = connections[guildId] ?: return
         close(connection)
+        worker?.release(guildId)
     }
 
     private suspend fun close(connection: VoiceConnection) {
@@ -99,6 +130,7 @@ class Voice internal constructor(private val application: Application, private v
     internal fun forget(connection: VoiceConnection) {
         if (connections.remove(connection.guildId, connection)) {
             connection.markClosed()
+            worker?.release(connection.guildId)
             application.scope.launch { connection.shutdown() }
         }
     }
@@ -140,6 +172,7 @@ class Voice internal constructor(private val application: Application, private v
     }
 
     override suspend fun stop() {
+        workerVoices.values.forEach { it.stop() }
         connections.values.toList().forEach {
             connections.remove(it.guildId)
             runCatching { bot.updateVoiceState(it.guildId, null) }
@@ -152,7 +185,8 @@ object VoiceConfig
 
 object VoiceSupport : Plugin<VoiceConfig, Voice> {
     override fun create(application: Application, configure: VoiceConfig.() -> Unit): Voice =
-        Voice(application, application.configuration["kiwi.voice.libdave"])
+        Voice(application, application.configuration["kiwi.voice.libdave"], application.plugin(Discord))
+            .also { it.attach(application.container.get<Workers>()) }
 }
 
 /** Makes [Voice] injectable when kiwi-voice is on the classpath. */

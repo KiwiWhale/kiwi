@@ -55,7 +55,7 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
         val request = HttpRequest.newBuilder(URI.create(baseUrl + call.path))
             .timeout(Duration.ofSeconds(if (call.files.isEmpty()) 30 else 120))
             .header("Authorization", "Bot $token")
-            .header("User-Agent", "DiscordBot (https://github.com/KiwiWhale/kiwi, 0.1.0)")
+            .header("User-Agent", "DiscordBot (https://github.com/KiwiWhale/kiwi, 1.0.0)")
             .header("Content-Type", type)
             .method(call.method, publisher)
             .apply {

@@ -50,6 +50,8 @@ class DiscordBot internal constructor(
     private val token: String,
     transport: HttpTransport,
     private val connectGateway: Boolean,
+    private val workerNumber: Int = 0,
+    internal val workerBots: List<DiscordBot> = emptyList(),
 ) : PluginInstance {
     private class Subscription(val type: KClass<*>, val name: String, val block: suspend (DiscordEvent) -> Unit)
 
@@ -204,12 +206,28 @@ class DiscordBot internal constructor(
             ?: throw KiwiException("Could not read the application id")
         client.applicationId = applicationId
         // Printed first: registering to a server fails until the bot has been invited to it.
-        if (connectGateway) log.info("Invite the bot: ${inviteUrl()}")
+        val who = if (workerNumber == 0) "the bot" else "worker $workerNumber"
+        if (connectGateway) log.info("Invite $who: ${inviteUrl()}")
         if (config.registerCommands) registerCommands()
         if (connectGateway) connect()
+        for (worker in workerBots) {
+            try {
+                worker.start(emptyList())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                workerBots.forEach { it.stop() }
+                stop()
+                throw KiwiException("Worker ${worker.workerNumber} could not start: ${e.message}", e)
+            }
+        }
     }
 
+    /** Without a gateway there is nothing to ask, so the answer is yes. */
+    internal fun isIn(guildId: String): Boolean = !connectGateway || guildId in guilds
+
     override suspend fun stop() {
+        workerBots.forEach { it.stop() }
         connections.forEach { it.cancel() }
         connections.joinAll()
         withTimeoutOrNull(5000) { jobs.children.toList().joinAll() }
@@ -344,7 +362,7 @@ class DiscordBot internal constructor(
                     throw e
                 } catch (e: Exception) {
                     log.error("Gateway stopped: ${e.message}")
-                    if (gateway.ready.isCompleted) application.scope.launch { application.stopSuspending() }
+                    if (gateway.ready.isCompleted && workerNumber == 0) application.scope.launch { application.stopSuspending() }
                 }
             }
             withTimeout(60_000) { gateway.ready.await() }
