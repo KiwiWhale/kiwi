@@ -38,9 +38,12 @@ class Moderation(private val client: DiscordClient) {
 | 제재 | `timeout` `removeTimeout` `kick` `ban` `unban` `bans` `banOf` `bulkBan` `pruneCount` `prune` `auditLog` |
 | 역할 | `roles` `createRole` `editRole` `moveRole` `deleteRole` |
 | 서버 | `guild` `editGuild` `leaveGuild` `vanityCode` `integrations` `deleteIntegration` |
-| 이모지, 스티커 | `emojis` `createEmoji` `renameEmoji` `deleteEmoji` `applicationEmojis` `createApplicationEmoji` `deleteApplicationEmoji` `stickers` `editSticker` `deleteSticker` |
+| 이모지, 스티커 | `emojis` `createEmoji` `renameEmoji` `deleteEmoji` `applicationEmojis` `createApplicationEmoji` `deleteApplicationEmoji` `stickers` `createSticker` `editSticker` `deleteSticker` |
 | 일정 | `scheduledEvents` `scheduledEvent` `createExternalEvent` `createVoiceEvent` `editEvent` `deleteEvent` `eventUsers` |
 | 자동 관리 | `autoModRules` `createKeywordRule` `setRuleEnabled` `deleteRule` |
 | 초대, 스테이지 | `invites` `invite` `createInvite` `deleteInvite` `stage` `startStage` `setStageTopic` `endStage` |
 | 웹훅 | `createWebhook` `webhooks` `send` `edit` `delete` `deleteWebhook` |
 | 봇, 유료 기능 | `me` `editMe` `application` `myGuildIds` `skus` `entitlements` `consumeEntitlement` `createTestEntitlement` `deleteTestEntitlement` |
+| 사운드보드 | `defaultSounds` `sounds` `createSound` `editSound` `deleteSound` `playSound` |
+| 서버 설정 | `templates` `template` `createTemplate` `syncTemplate` `deleteTemplate` `welcomeScreen` `editWelcomeScreen` `widget` `editWidget` `onboarding` `editOnboarding` `guildPreview` |
+| 음성 채널, 연결된 역할 | `voiceRegions` `setVoiceStatus` `setStageSpeaker` `roleConnectionMetadata` `setRoleConnectionMetadata` |

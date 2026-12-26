@@ -1,9 +1,7 @@
 # Limitations
 
-- No voice (playing or recording audio). Discord requires end-to-end encrypted voice, which needs native code.
-- Stickers can't be uploaded and soundboard sounds can't be managed
-- Rarely used endpoints have no helper; use `DiscordClient.request`
-- Messages are not cached
+- Voice needs Java 22 or newer and the libdave library. There is no video or screen sharing.
+- Voice plays Opus. Other formats need ffmpeg, and there is no volume or effect control.
+- Endpoints without a helper are called with `DiscordClient.request`
 - Cooldowns and the cache are not shared between processes
 - Shards run in one process
-- No gateway compression

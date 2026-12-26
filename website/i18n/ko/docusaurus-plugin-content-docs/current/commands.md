@@ -30,7 +30,7 @@ class Orders {
 
 - 파라미터 이름이 옵션 이름이 됩니다(`userName`은 `user_name`). `@Option(name = "...")`으로 바꿀 수 있습니다.
 - nullable이거나 기본값이 있으면 선택 옵션입니다.
-- 지원 타입: `String`, `Int`, `Long`, `Double`, `Boolean`, `User`, `Member`, `Role`, `Channel`, `Attachment`, enum.
+- 지원 타입: `String`, `Int`, `Long`, `Double`, `Boolean`, `User`, `Member`, `Role`, `Channel`, `Mentionable`, `Attachment`, enum.
 - `CommandContext` 파라미터를 추가하면 호출자, 서버, 답장 함수를 쓸 수 있습니다.
 
 ## DSL

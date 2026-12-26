@@ -29,6 +29,13 @@ class Info(private val bot: DiscordBot) {
 
 캐시에 없으면 null을 돌려줍니다.
 
+## 메시지
+
+게이트웨이가 알려 준 최근 메시지 1000개를 보관합니다. `message(id)`로 읽을 수 있고, 삭제되거나 수정된 메시지도
+`MessageDelete.message`, `MessageUpdate.old`, `MessageBulkDelete.messages`로 확인할 수 있습니다. 개수는
+`messageCacheSize`로 바꾸며 0이면 보관하지 않습니다. 다른 사람의 메시지 내용을 읽으려면 특권 인텐트
+`MESSAGE_CONTENT`가 필요합니다. `DiscordClient.fetchMessage`는 디스코드에 직접 요청합니다.
+
 ## 전체 멤버
 
 Discord는 시작할 때 멤버 일부만 보냅니다. `loadMembers`로 나머지를 가져오며, 특권 인텐트 `GUILD_MEMBERS`가

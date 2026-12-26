@@ -38,9 +38,12 @@ Anything else goes through `request`.
 | Moderation | `timeout` `removeTimeout` `kick` `ban` `unban` `bans` `banOf` `bulkBan` `pruneCount` `prune` `auditLog` |
 | Roles | `roles` `createRole` `editRole` `moveRole` `deleteRole` |
 | Server | `guild` `editGuild` `leaveGuild` `vanityCode` `integrations` `deleteIntegration` |
-| Emojis, stickers | `emojis` `createEmoji` `renameEmoji` `deleteEmoji` `applicationEmojis` `createApplicationEmoji` `deleteApplicationEmoji` `stickers` `editSticker` `deleteSticker` |
+| Emojis, stickers | `emojis` `createEmoji` `renameEmoji` `deleteEmoji` `applicationEmojis` `createApplicationEmoji` `deleteApplicationEmoji` `stickers` `createSticker` `editSticker` `deleteSticker` |
 | Events | `scheduledEvents` `scheduledEvent` `createExternalEvent` `createVoiceEvent` `editEvent` `deleteEvent` `eventUsers` |
 | AutoMod | `autoModRules` `createKeywordRule` `setRuleEnabled` `deleteRule` |
 | Invites, stages | `invites` `invite` `createInvite` `deleteInvite` `stage` `startStage` `setStageTopic` `endStage` |
 | Webhooks | `createWebhook` `webhooks` `send` `edit` `delete` `deleteWebhook` |
 | Bot, paid features | `me` `editMe` `application` `myGuildIds` `skus` `entitlements` `consumeEntitlement` `createTestEntitlement` `deleteTestEntitlement` |
+| Soundboard | `defaultSounds` `sounds` `createSound` `editSound` `deleteSound` `playSound` |
+| Setup | `templates` `template` `createTemplate` `syncTemplate` `deleteTemplate` `welcomeScreen` `editWelcomeScreen` `widget` `editWidget` `onboarding` `editOnboarding` `guildPreview` |
+| Voice channels, linked roles | `voiceRegions` `setVoiceStatus` `setStageSpeaker` `roleConnectionMetadata` `setRoleConnectionMetadata` |

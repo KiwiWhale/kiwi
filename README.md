@@ -73,9 +73,11 @@
 | Guards | `@RequirePermission` `@RequireBotPermission` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown` |
 | Cache and permissions | `bot.cache` `loadMembers` `permissions` `canModerate` |
 | Reach | `@Localized` `@UserInstall` `@ChannelTypes`, automatic sharding |
-| Events | `@Subscribe`, 58 typed events, intents added automatically |
-| Server management | `DiscordClient`: messages, channels, threads, roles, moderation, webhooks, emojis, events, AutoMod, invites |
+| Events | `@Subscribe`, 63 typed events, intents added automatically |
+| Server management | `DiscordClient`: messages, channels, threads, roles, moderation, webhooks, emojis, stickers, soundboard, events, AutoMod, invites |
 | Saved data | `Store` |
+| Database | `Database`, transactions, migrations (`kiwi-data`) |
+| Voice | join, play, queue, record, end-to-end encrypted (`kiwi-voice`) |
 | Testing | `kiwiTest` `FakeDiscord` |
 
 ## Quick start
@@ -139,14 +141,18 @@ Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. 
 <br>
 
 ```text
-  ╻┏ ╻╻ ╻╻
-  ┣┻┓┃┃╻┃┃   Discord bots, made simple.
-  ╹ ╹╹┗┻┛╹
+  ██   ██   ██████   ██      ██   ██████
+  ██  ██      ██     ██      ██     ██
+  █████       ██     ██  ██  ██     ██
+  ██  ██      ██     ██ ████ ██     ██
+  ██   ██   ██████    ███  ███    ██████
+
+  Discord bots, made simple.   v0.1.0 · Java 25
 
 INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
-INFO  kiwi.discord - Registered 19 command(s) globally
+INFO  kiwi.discord - Registered 28 command(s) globally
 INFO  example - Logged in as kiwi
-INFO  kiwi - ExampleBot started in 475 ms (10 components)
+INFO  kiwi - ExampleBot started in 475 ms (12 components)
 ```
 
 </details>
@@ -414,6 +420,8 @@ class BotTest {
 |---|---|
 | [`kiwi-core`](kiwi-core) | Application, dependency injection, configuration, scheduling, store |
 | [`kiwi-discord`](kiwi-discord) | Gateway, REST, commands, components, events |
+| [`kiwi-data`](kiwi-data) | Database and migrations |
+| [`kiwi-voice`](kiwi-voice) | Voice playback and recording, Java 22+ |
 | [`kiwi-test`](kiwi-test) | Tests against a fake Discord |
 | [`example`](example) | A complete bot |
 
@@ -429,11 +437,13 @@ Run the example with `./gradlew :example:run`. `./gradlew build` puts the jars i
 | [Asking and waiting](https://kiwiwhale.github.io/kiwi/docs/interactive) | Confirmations, pages, waiting |
 | [Managing the server](https://kiwiwhale.github.io/kiwi/docs/actions) | Moderation, channels, webhooks |
 | [Cache and permissions](https://kiwiwhale.github.io/kiwi/docs/cache) | Servers, channels, members, permissions |
+| [Voice](https://kiwiwhale.github.io/kiwi/docs/voice) | Playing, recording, libdave setup |
+| [Database](https://kiwiwhale.github.io/kiwi/docs/database) | Queries, transactions, migrations |
 | [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) | Testing without Discord |
 
 ## Not supported yet
 
-Voice, sticker uploads and a database module. Use `DiscordClient.request` for endpoints without a helper.
+Video and screen sharing, and shards spread over several processes. Use `DiscordClient.request` for endpoints without a helper.
 
 ## Contributing
 

@@ -73,9 +73,11 @@
 | 보호 장치 | `@RequirePermission` `@RequireBotPermission` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown` |
 | 캐시와 권한 | `bot.cache` `loadMembers` `permissions` `canModerate` |
 | 다국어와 확장 | `@Localized` `@UserInstall` `@ChannelTypes`, 자동 샤딩 |
-| 이벤트 | `@Subscribe`, 이벤트 58종, 인텐트 자동 추가 |
-| 서버 관리 | `DiscordClient`: 메시지, 채널, 스레드, 역할, 제재, 웹훅, 이모지, 일정, 자동 관리, 초대 |
+| 이벤트 | `@Subscribe`, 이벤트 63종, 인텐트 자동 추가 |
+| 서버 관리 | `DiscordClient`: 메시지, 채널, 스레드, 역할, 제재, 웹훅, 이모지, 스티커, 사운드보드, 일정, 자동 관리, 초대 |
 | 데이터 저장 | `Store` |
+| 데이터베이스 | `Database`, 트랜잭션, 마이그레이션 (`kiwi-data`) |
+| 음성 | 참가, 재생, 대기열, 녹음, 종단 간 암호화 (`kiwi-voice`) |
 | 테스트 | `kiwiTest` `FakeDiscord` |
 
 ## 빠른 시작
@@ -139,14 +141,18 @@ discord.devGuild=YOUR_SERVER_ID
 <br>
 
 ```text
-  ╻┏ ╻╻ ╻╻
-  ┣┻┓┃┃╻┃┃   Discord bots, made simple.
-  ╹ ╹╹┗┻┛╹
+  ██   ██   ██████   ██      ██   ██████
+  ██  ██      ██     ██      ██     ██
+  █████       ██     ██  ██  ██     ██
+  ██  ██      ██     ██ ████ ██     ██
+  ██   ██   ██████    ███  ███    ██████
+
+  Discord bots, made simple.   v0.1.0 · Java 25
 
 INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
-INFO  kiwi.discord - Registered 19 command(s) globally
+INFO  kiwi.discord - Registered 28 command(s) globally
 INFO  example - Logged in as kiwi
-INFO  kiwi - ExampleBot started in 475 ms (10 components)
+INFO  kiwi - ExampleBot started in 475 ms (12 components)
 ```
 
 </details>
@@ -414,6 +420,8 @@ class BotTest {
 |---|---|
 | [`kiwi-core`](kiwi-core) | 애플리케이션, 의존성 주입, 설정, 스케줄, 저장소 |
 | [`kiwi-discord`](kiwi-discord) | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
+| [`kiwi-data`](kiwi-data) | 데이터베이스와 마이그레이션 |
+| [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
 | [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
 | [`example`](example) | 전체 예제 봇 |
 
@@ -429,11 +437,13 @@ class BotTest {
 | [묻고 기다리기](https://kiwiwhale.github.io/kiwi/ko/docs/interactive) | 확인창, 페이지, 대기 |
 | [서버 관리](https://kiwiwhale.github.io/kiwi/ko/docs/actions) | 제재, 채널, 웹훅 |
 | [캐시와 권한](https://kiwiwhale.github.io/kiwi/ko/docs/cache) | 서버, 채널, 멤버, 권한 계산 |
+| [음성](https://kiwiwhale.github.io/kiwi/ko/docs/voice) | 재생, 녹음, libdave 설치 |
+| [데이터베이스](https://kiwiwhale.github.io/kiwi/ko/docs/database) | 조회, 트랜잭션, 마이그레이션 |
 | [테스트](https://kiwiwhale.github.io/kiwi/ko/docs/testing) | 디스코드 없이 테스트 |
 
 ## 아직 지원하지 않는 것
 
-음성, 스티커 업로드, 데이터베이스 모듈. 도우미가 없는 API는 `DiscordClient.request`를 사용하세요.
+영상·화면 공유, 여러 프로세스에 걸친 샤딩은 지원하지 않습니다. 도우미가 없는 API는 `DiscordClient.request`를 사용하세요.
 
 ## 기여
 

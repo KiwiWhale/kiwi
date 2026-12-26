@@ -30,7 +30,7 @@ class Orders {
 
 - Parameter names become option names (`userName` becomes `user_name`). Override with `@Option(name = "...")`.
 - A parameter is optional when it is nullable or has a default.
-- Types: `String`, `Int`, `Long`, `Double`, `Boolean`, `User`, `Member`, `Role`, `Channel`, `Attachment`, enums.
+- Types: `String`, `Int`, `Long`, `Double`, `Boolean`, `User`, `Member`, `Role`, `Channel`, `Mentionable`, `Attachment`, enums.
 - Add a `CommandContext` parameter to reach the caller, the server and reply functions.
 
 ## DSL

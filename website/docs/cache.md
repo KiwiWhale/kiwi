@@ -29,6 +29,13 @@ class Info(private val bot: DiscordBot) {
 
 A lookup returns null when the thing isn't cached.
 
+## Messages
+
+The last 1000 messages the gateway reported are kept, so `message(id)` works and deleted or edited messages can
+still be read: `MessageDelete.message`, `MessageUpdate.old`, `MessageBulkDelete.messages`. Change the number with
+`messageCacheSize`, or set 0 to keep none. Reading what others write needs the privileged `MESSAGE_CONTENT` intent.
+`DiscordClient.fetchMessage` asks Discord.
+
 ## All members
 
 Discord sends only a few members at startup. `loadMembers` fetches the rest and needs the privileged

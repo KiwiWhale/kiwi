@@ -2,12 +2,18 @@
 
 ## 0.1.0 (unreleased)
 
+- Voice (`kiwi-voice`): join, play, queue and record with Discord's end-to-end encryption
+- Database (`kiwi-data`): queries, transactions and migrations
+- Sticker uploads, soundboard, templates, onboarding, welcome screen, widget and linked roles
+- Message cache with previous content on edits and deletes, `Mentionable` options
+- Gateway compression
+- A banner that reads KIWI
 - Entity cache, member loading and permission calculation
 - Typed events for nearly every gateway dispatch, with previous values on updates
 - Server API: emojis, stickers, scheduled events, AutoMod, invites, stages, audit log, forum posts and more
 - Polls, component emojis, selects, files and checkboxes in modals
 - Command translations, user-installable commands, channel type filters, automatic sharding
-- English log levels on every system language and a new banner
+- English log levels on every system language
 - Core: dependency injection, configuration binding, lifecycle hooks, scheduling
 - Discord: own gateway and REST client with resume and rate limit handling
 - Slash, user and message commands, buttons, select menus, modals, autocomplete
