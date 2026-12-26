@@ -10,5 +10,5 @@ cp kiwi.properties.example kiwi.properties   # then put your token in it
 
 Never commit `kiwi.properties`.
 
-Until kiwi 0.1.0 is on Maven Central, run `./gradlew publishToMavenLocal` in the kiwi repository and remove the `//`
+Until kiwi 1.0.0 is on Maven Central, run `./gradlew publishToMavenLocal` in the kiwi repository and remove the `//`
 in front of `mavenLocal()` in `settings.gradle.kts`.

@@ -258,6 +258,17 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
         return answer?.let { Response(listOf(it)).content }
     }
 
+    /** Puts [user] in a voice channel, or takes them out with null, as Discord would report it. */
+    suspend fun joinVoice(channelId: String?, user: TestUser = TestUser()) {
+        remember(user)
+        bot.publish("VOICE_STATE_UPDATE", buildJsonObject {
+            put("guild_id", user.guildId)
+            put("user_id", user.id)
+            put("channel_id", channelId)
+            put("session_id", "test-voice")
+        })
+    }
+
     /** What the bot sent this user in direct messages, oldest first. */
     fun directMessages(userId: String): List<String> = discord.calls
         .filter { it.method == "POST" && it.path == "/channels/dm-$userId/messages" }

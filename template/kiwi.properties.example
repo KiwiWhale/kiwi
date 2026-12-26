@@ -1,3 +1,4 @@
 discord.token=YOUR_TOKEN
 # Commands appear in this server right away while you develop.
 discord.devGuild=YOUR_SERVER_ID
+# discord.workers=WORKER_1_TOKEN,WORKER_2_TOKEN

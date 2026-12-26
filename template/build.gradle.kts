@@ -3,7 +3,7 @@ plugins {
     application
 }
 
-val kiwi = "0.1.0"
+val kiwi = "1.0.0"
 
 dependencies {
     implementation("io.github.kiwiwhale.kiwi:kiwi-discord:$kiwi")
