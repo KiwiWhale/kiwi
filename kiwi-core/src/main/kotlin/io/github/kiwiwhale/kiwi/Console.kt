@@ -1,0 +1,83 @@
+package io.github.kiwiwhale.kiwi
+
+import java.nio.charset.Charset
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.logging.ConsoleHandler
+import java.util.logging.Formatter
+import java.util.logging.Handler
+import java.util.logging.Level
+import java.util.logging.LogRecord
+import java.util.logging.Logger
+
+private const val RESET = "\u001B[0m"
+private const val GREEN = "\u001B[38;5;149m"
+private const val GRAY = "\u001B[90m"
+private const val YELLOW = "\u001B[33m"
+private const val RED = "\u001B[31m"
+
+private val art = listOf("╻┏ ╻╻ ╻╻", "┣┻┓┃┃╻┃┃", "╹ ╹╹┗┻┛╹")
+
+internal fun colorsSupported(environment: Map<String, String> = System.getenv()): Boolean =
+    "NO_COLOR" !in environment && environment["TERM"].let { it != null && it != "dumb" }
+
+internal fun banner(color: Boolean, charset: Charset): String {
+    // Some Windows code pages lack these characters.
+    val lines = if (art.all(charset.newEncoder()::canEncode)) art else listOf("", "kiwi", "")
+    val (start, end, gray) = if (color) Triple(GREEN, RESET, GRAY) else Triple("", "", "")
+    return lines.mapIndexed { index, line ->
+        val tagline = if (index == 1) "   ${gray}Discord bots, made simple.$end" else ""
+        "  $start$line$end$tagline"
+    }.joinToString("\n", prefix = "\n", postfix = "\n")
+}
+
+/** Level names stay English whatever the system language is. */
+internal class LogFormatter(private val color: Boolean) : Formatter() {
+    private val time = DateTimeFormatter.ofPattern("HH:mm:ss")
+
+    override fun format(record: LogRecord): String {
+        val (level, tint) = when {
+            record.level.intValue() >= Level.SEVERE.intValue() -> "ERROR" to RED
+            record.level.intValue() >= Level.WARNING.intValue() -> "WARN " to YELLOW
+            record.level.intValue() >= Level.INFO.intValue() -> "INFO " to GREEN
+            else -> "DEBUG" to GRAY
+        }
+        val now = time.format(LocalTime.now())
+        val prefix = if (color) "$GRAY$now$RESET $tint$level$RESET ${GRAY}${record.loggerName}$RESET"
+        else "$now $level ${record.loggerName}"
+        val trace = record.thrown?.let { "\n" + it.stackTraceToString().trimEnd() }.orEmpty()
+        return "$prefix - ${formatMessage(record)}$trace\n"
+    }
+}
+
+private class StandardOutput(color: Boolean) : Handler() {
+    init {
+        formatter = LogFormatter(color)
+    }
+
+    override fun publish(record: LogRecord) {
+        if (isLoggable(record)) print(formatter.format(record))
+    }
+
+    override fun flush() = System.out.flush()
+
+    override fun close() = flush()
+}
+
+/** Replaces the JDK's default console output, unless the application configured logging itself. */
+internal fun useKiwiLogFormat() {
+    val custom = listOf("config.file", "config.class", "SimpleFormatter.format")
+    if (custom.any { System.getProperty("java.util.logging.$it") != null }) return
+    val root = Logger.getLogger("")
+    val console = root.handlers.filterIsInstance<ConsoleHandler>()
+    if (console.isEmpty()) return
+    console.forEach(root::removeHandler)
+    root.addHandler(StandardOutput(colorsSupported()))
+}
+
+internal fun printBanner() {
+    if (Configuration.load()["kiwi.banner"] == "false") return
+    val name = System.getProperty("stdout.encoding")
+    val charset = if (name == null) Charset.defaultCharset() else Charset.forName(name)
+    println(banner(colorsSupported(), charset))
+}

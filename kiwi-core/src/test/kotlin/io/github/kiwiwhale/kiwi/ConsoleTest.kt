@@ -1,0 +1,28 @@
+package io.github.kiwiwhale.kiwi
+
+import java.util.logging.Level
+import java.util.logging.LogRecord
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertTrue
+
+class ConsoleTest {
+    @Test
+    fun `log levels stay English on any system language`() {
+        val record = LogRecord(Level.INFO, "hello").apply { loggerName = "test" }
+        val before = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(java.util.Locale.KOREA)
+        try {
+            assertContains(LogFormatter(color = false).format(record), "INFO  test - hello")
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
+    }
+
+    @Test
+    fun `banner has no slashes`() {
+        val banner = banner(color = false, Charsets.UTF_8)
+        assertTrue('/' !in banner && '\\' !in banner)
+        assertContains(banner(color = false, Charsets.US_ASCII), "kiwi")
+    }
+}
