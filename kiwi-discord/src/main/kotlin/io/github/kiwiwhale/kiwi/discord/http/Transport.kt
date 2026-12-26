@@ -20,6 +20,8 @@ data class HttpCall(
     val body: String? = null,
     val files: List<Upload> = emptyList(),
     val reason: String? = null,
+    /** When set, the request is a plain form with one file instead of a JSON payload. */
+    val form: Map<String, String> = emptyMap(),
 )
 
 data class HttpReply(val status: Int, val body: String = "", val headers: Map<String, String> = emptyMap())
@@ -45,7 +47,7 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
     override suspend fun send(call: HttpCall): HttpReply {
         val boundary = "kiwi-" + UUID.randomUUID()
         val publisher = when {
-            call.files.isNotEmpty() -> multipart(boundary, call.body.orEmpty(), call.files)
+            call.files.isNotEmpty() -> multipart(boundary, call.body.orEmpty(), call.files, call.form)
             call.body != null -> HttpRequest.BodyPublishers.ofString(call.body)
             else -> HttpRequest.BodyPublishers.noBody()
         }
@@ -67,7 +69,16 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
         return HttpReply(response.statusCode(), response.body(), headers)
     }
 
-    private fun multipart(boundary: String, payload: String, files: List<Upload>): HttpRequest.BodyPublisher {
+    private fun contentType(filename: String) = when (filename.substringAfterLast('.').lowercase()) {
+        "png", "apng" -> "image/png"
+        "gif" -> "image/gif"
+        "json" -> "application/json"
+        else -> "application/octet-stream"
+    }
+
+    private fun multipart(
+        boundary: String, payload: String, files: List<Upload>, form: Map<String, String>,
+    ): HttpRequest.BodyPublisher {
         val parts = ArrayList<ByteArray>()
         fun part(disposition: String, type: String, content: ByteArray) {
             parts += ("--$boundary\r\nContent-Disposition: form-data; $disposition\r\n" +
@@ -75,9 +86,14 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
             parts += content
             parts += "\r\n".toByteArray()
         }
-        part("name=\"payload_json\"", "application/json", payload.toByteArray())
-        files.forEachIndexed { index, file ->
-            part("name=\"files[$index]\"; filename=\"${file.name}\"", "application/octet-stream", file.content)
+        if (form.isEmpty()) {
+            part("name=\"payload_json\"", "application/json", payload.toByteArray())
+            files.forEachIndexed { index, file ->
+                part("name=\"files[$index]\"; filename=\"${file.name}\"", "application/octet-stream", file.content)
+            }
+        } else {
+            form.forEach { (name, value) -> part("name=\"$name\"", "text/plain; charset=utf-8", value.toByteArray()) }
+            files.forEach { part("name=\"file\"; filename=\"${it.name}\"", contentType(it.name), it.content) }
         }
         parts += "--$boundary--\r\n".toByteArray()
         return HttpRequest.BodyPublishers.ofByteArrays(parts)

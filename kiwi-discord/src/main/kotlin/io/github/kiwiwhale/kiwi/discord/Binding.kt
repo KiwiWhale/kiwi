@@ -57,6 +57,7 @@ private fun valueKind(handler: Handler, parameter: KParameter): ValueKind = when
     Role::class -> ValueKind.ROLE
     Channel::class -> ValueKind.CHANNEL
     Attachment::class -> ValueKind.ATTACHMENT
+    Mentionable::class -> ValueKind.MENTIONABLE
     else -> if (parameter.kClass.java.isEnum) ValueKind.STRING else throw KiwiException(
         "${handler.name}: unsupported parameter type ${parameter.type}"
     )

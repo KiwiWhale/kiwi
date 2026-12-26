@@ -13,13 +13,13 @@ import kotlinx.serialization.json.putJsonObject
 import kotlin.time.Duration
 
 internal enum class OptionType(val code: Int) {
-    STRING(3), INTEGER(4), BOOLEAN(5), USER(6), CHANNEL(7), ROLE(8), NUMBER(10), ATTACHMENT(11),
+    STRING(3), INTEGER(4), BOOLEAN(5), USER(6), CHANNEL(7), ROLE(8), MENTIONABLE(9), NUMBER(10), ATTACHMENT(11),
 }
 
 internal enum class ValueKind(val type: OptionType) {
     STRING(OptionType.STRING), INT(OptionType.INTEGER), LONG(OptionType.INTEGER), NUMBER(OptionType.NUMBER),
     BOOLEAN(OptionType.BOOLEAN), USER(OptionType.USER), MEMBER(OptionType.USER), ROLE(OptionType.ROLE),
-    CHANNEL(OptionType.CHANNEL), ATTACHMENT(OptionType.ATTACHMENT),
+    CHANNEL(OptionType.CHANNEL), ATTACHMENT(OptionType.ATTACHMENT), MENTIONABLE(OptionType.MENTIONABLE),
 }
 
 /** A declared option. In the DSL it is also the key for reading the value. */

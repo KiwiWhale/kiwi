@@ -209,6 +209,117 @@ abstract class ServerApi internal constructor(internal val rest: RestClient) {
         call("DELETE", "/guilds/$guildId/stickers/$stickerId", reason = reason)
     }
 
+    /** [file] is PNG, APNG, GIF or Lottie JSON, at most 512 KiB. [tags] is the emoji it is filed under. */
+    suspend fun createSticker(
+        guildId: String, name: String, tags: String, file: Upload, description: String = "", reason: String? = null,
+    ): Sticker {
+        val form = mapOf("name" to name, "description" to description, "tags" to tags)
+        val reply = rest.request("POST", "/guilds/$guildId/stickers", files = listOf(file), reason = reason, form = form)
+        return parseSticker(reply as? JsonObject ?: throw KiwiException("Discord returned no sticker"))
+    }
+
+    // Soundboard
+
+    suspend fun defaultSounds(): List<SoundboardSound> = list("/soundboard-default-sounds").map(::parseSound)
+
+    suspend fun sounds(guildId: String): List<SoundboardSound> =
+        get("/guilds/$guildId/soundboard-sounds").objects("items").map(::parseSound)
+
+    /** [audio] is MP3 or Ogg, at most 512 KiB and 5.2 seconds. */
+    suspend fun createSound(
+        guildId: String, name: String, audio: ByteArray, volume: Double = 1.0, emoji: String? = null,
+        reason: String? = null,
+    ): SoundboardSound = parseSound(obj("POST", "/guilds/$guildId/soundboard-sounds", buildJsonObject {
+        put("name", name)
+        put("sound", audioData(audio))
+        put("volume", volume)
+        emoji?.let { put("emoji_name", it) }
+    }, reason))
+
+    suspend fun editSound(
+        guildId: String, soundId: String, name: String? = null, volume: Double? = null, reason: String? = null,
+    ) {
+        call("PATCH", "/guilds/$guildId/soundboard-sounds/$soundId", buildJsonObject {
+            name?.let { put("name", it) }
+            volume?.let { put("volume", it) }
+        }, reason)
+    }
+
+    suspend fun deleteSound(guildId: String, soundId: String, reason: String? = null) {
+        call("DELETE", "/guilds/$guildId/soundboard-sounds/$soundId", reason = reason)
+    }
+
+    /** Plays a sound in a voice channel the bot is connected to. */
+    suspend fun playSound(channelId: String, sound: SoundboardSound) {
+        call("POST", "/channels/$channelId/send-soundboard-sound", buildJsonObject {
+            put("sound_id", sound.id)
+            sound.guildId?.let { put("source_guild_id", it) }
+        })
+    }
+
+    // Templates
+
+    suspend fun templates(guildId: String): List<Template> = list("/guilds/$guildId/templates").map(::parseTemplate)
+
+    suspend fun template(code: String): Template = parseTemplate(get("/guilds/templates/$code"))
+
+    suspend fun createTemplate(guildId: String, name: String, description: String? = null): Template =
+        parseTemplate(obj("POST", "/guilds/$guildId/templates", buildJsonObject {
+            put("name", name)
+            description?.let { put("description", it) }
+        }))
+
+    suspend fun syncTemplate(guildId: String, code: String) = call("PUT", "/guilds/$guildId/templates/$code")
+
+    suspend fun deleteTemplate(guildId: String, code: String) = call("DELETE", "/guilds/$guildId/templates/$code")
+
+    // Welcome screen, widget, onboarding. These return Discord's JSON as it is.
+
+    suspend fun welcomeScreen(guildId: String): JsonObject = get("/guilds/$guildId/welcome-screen")
+
+    suspend fun editWelcomeScreen(guildId: String, settings: JsonObject, reason: String? = null) =
+        call("PATCH", "/guilds/$guildId/welcome-screen", settings, reason)
+
+    suspend fun widget(guildId: String): JsonObject = get("/guilds/$guildId/widget")
+
+    suspend fun editWidget(guildId: String, enabled: Boolean, channelId: String? = null, reason: String? = null) {
+        call("PATCH", "/guilds/$guildId/widget", buildJsonObject {
+            put("enabled", enabled)
+            channelId?.let { put("channel_id", it) }
+        }, reason)
+    }
+
+    suspend fun onboarding(guildId: String): JsonObject = get("/guilds/$guildId/onboarding")
+
+    suspend fun editOnboarding(guildId: String, settings: JsonObject, reason: String? = null) =
+        call("PUT", "/guilds/$guildId/onboarding", settings, reason)
+
+    suspend fun guildPreview(guildId: String): JsonObject = get("/guilds/$guildId/preview")
+
+    suspend fun roleConnectionMetadata(): List<JsonObject> =
+        list("/applications/$applicationId/role-connections/metadata")
+
+    suspend fun setRoleConnectionMetadata(records: List<JsonObject>) =
+        call("PUT", "/applications/$applicationId/role-connections/metadata", JsonArray(records))
+
+    // Users and voice channels
+
+    suspend fun voiceRegions(): List<VoiceRegion> = list("/voice/regions").map {
+        VoiceRegion(it.string("id"), it.string("name"), it.flag("optimal"))
+    }
+
+    /** The line shown under a voice channel's name. An empty text removes it. */
+    suspend fun setVoiceStatus(channelId: String, status: String) =
+        call("PUT", "/channels/$channelId/voice-status", buildJsonObject { put("status", status) })
+
+    /** Lets the bot, or [userId], speak in a stage channel or sends them back to the audience. */
+    suspend fun setStageSpeaker(guildId: String, channelId: String, speaker: Boolean, userId: String = "@me") {
+        call("PATCH", "/guilds/$guildId/voice-states/$userId", buildJsonObject {
+            put("channel_id", channelId)
+            put("suppress", !speaker)
+        })
+    }
+
     // Scheduled events
 
     suspend fun scheduledEvents(guildId: String): List<ScheduledEvent> =
@@ -418,6 +529,11 @@ abstract class ServerApi internal constructor(internal val rest: RestClient) {
     private fun emojiBody(name: String, image: ByteArray) = buildJsonObject {
         put("name", name)
         put("image", imageData(image))
+    }
+
+    private fun audioData(bytes: ByteArray): String {
+        val ogg = bytes.size >= 4 && String(bytes, 0, 4, Charsets.US_ASCII) == "OggS"
+        return "data:audio/${if (ogg) "ogg" else "mpeg"};base64," + Base64.getEncoder().encodeToString(bytes)
     }
 
     private fun imageData(bytes: ByteArray): String {

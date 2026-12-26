@@ -17,9 +17,14 @@ data class GuildJoin(val id: String, val name: String) : DiscordEvent
 data class GuildLeft(val id: String) : DiscordEvent
 data class GuildUpdate(val guild: Guild, val old: Guild? = null) : DiscordEvent
 data class MessageCreate(val message: Message) : DiscordEvent
-data class MessageUpdate(val message: Message) : DiscordEvent
-data class MessageDelete(val id: String, val channelId: String, val guildId: String?) : DiscordEvent
-data class MessageBulkDelete(val ids: List<String>, val channelId: String, val guildId: String?) : DiscordEvent
+/** [old] is the cached copy from before the edit, if the message was recent. */
+data class MessageUpdate(val message: Message, val old: Message? = null) : DiscordEvent
+data class MessageDelete(
+    val id: String, val channelId: String, val guildId: String?, val message: Message? = null,
+) : DiscordEvent
+data class MessageBulkDelete(
+    val ids: List<String>, val channelId: String, val guildId: String?, val messages: List<Message> = emptyList(),
+) : DiscordEvent
 data class ReactionAdd(val userId: String, val channelId: String, val messageId: String, val emoji: String) : DiscordEvent
 data class ReactionRemove(val userId: String, val channelId: String, val messageId: String, val emoji: String) : DiscordEvent
 data class ReactionRemoveAll(val channelId: String, val messageId: String) : DiscordEvent
@@ -59,7 +64,19 @@ data class VoiceStateUpdate(
     val userId: String,
     val channelId: String?,
     val oldChannelId: String? = null,
+    val sessionId: String = "",
 ) : DiscordEvent
+
+/** Where to connect for voice. [endpoint] is null while Discord moves the voice server. */
+data class VoiceServerUpdate(val guildId: String, val token: String, val endpoint: String?) : DiscordEvent
+
+data class VoiceChannelEffect(
+    val guildId: String, val channelId: String, val userId: String, val emoji: String?, val soundId: String?,
+) : DiscordEvent
+
+data class SoundCreate(val sound: SoundboardSound) : DiscordEvent
+data class SoundUpdate(val sound: SoundboardSound) : DiscordEvent
+data class SoundDelete(val soundId: String, val guildId: String) : DiscordEvent
 data class PresenceUpdate(val guildId: String, val presence: Presence, val old: Presence? = null) : DiscordEvent
 data class StageInstanceCreate(val stage: StageInstance) : DiscordEvent
 data class StageInstanceUpdate(val stage: StageInstance) : DiscordEvent
@@ -99,9 +116,9 @@ internal fun parseEvent(name: String, data: JsonObject, previous: Any? = null): 
     "GUILD_DELETE" -> if (data.flag("unavailable")) null else GuildLeft(data.string("id"))
     "GUILD_UPDATE" -> GuildUpdate(parseGuild(data), previous as? Guild)
     "MESSAGE_CREATE" -> MessageCreate(parseMessage(data))
-    "MESSAGE_UPDATE" -> MessageUpdate(parseMessage(data))
-    "MESSAGE_DELETE" -> MessageDelete(data.string("id"), data.string("channel_id"), data.stringOrNull("guild_id"))
-    "MESSAGE_DELETE_BULK" -> MessageBulkDelete(data.strings("ids"), data.string("channel_id"), data.stringOrNull("guild_id"))
+    "MESSAGE_UPDATE" -> MessageUpdate(parseMessage(data), previous as? Message)
+    "MESSAGE_DELETE" -> MessageDelete(data.string("id"), data.string("channel_id"), data.stringOrNull("guild_id"), previous as? Message)
+    "MESSAGE_DELETE_BULK" -> MessageBulkDelete(data.strings("ids"), data.string("channel_id"), data.stringOrNull("guild_id"), (previous as? List<*>).orEmpty().filterIsInstance<Message>())
     "MESSAGE_REACTION_ADD" -> ReactionAdd(data.string("user_id"), data.string("channel_id"), data.string("message_id"), data.emojiName())
     "MESSAGE_REACTION_REMOVE" -> ReactionRemove(data.string("user_id"), data.string("channel_id"), data.string("message_id"), data.emojiName())
     "MESSAGE_REACTION_REMOVE_ALL" -> ReactionRemoveAll(data.string("channel_id"), data.string("message_id"))
@@ -132,7 +149,12 @@ internal fun parseEvent(name: String, data: JsonObject, previous: Any? = null): 
     "WEBHOOKS_UPDATE" -> WebhooksUpdate(data.string("guild_id"), data.string("channel_id"))
     "INVITE_CREATE" -> InviteCreate(parseInvite(data))
     "INVITE_DELETE" -> InviteDelete(data.string("code"), data.string("channel_id"), data.stringOrNull("guild_id"))
-    "VOICE_STATE_UPDATE" -> VoiceStateUpdate(data.stringOrNull("guild_id"), data.string("user_id"), data.stringOrNull("channel_id"), (previous as? VoiceState)?.channelId)
+    "VOICE_STATE_UPDATE" -> VoiceStateUpdate(data.stringOrNull("guild_id"), data.string("user_id"), data.stringOrNull("channel_id"), (previous as? VoiceState)?.channelId, data.stringOrNull("session_id").orEmpty())
+    "VOICE_SERVER_UPDATE" -> VoiceServerUpdate(data.string("guild_id"), data.string("token"), data.stringOrNull("endpoint"))
+    "VOICE_CHANNEL_EFFECT_SEND" -> VoiceChannelEffect(data.string("guild_id"), data.string("channel_id"), data.string("user_id"), data.obj("emoji")?.stringOrNull("name"), data.stringOrNull("sound_id"))
+    "GUILD_SOUNDBOARD_SOUND_CREATE" -> SoundCreate(parseSound(data))
+    "GUILD_SOUNDBOARD_SOUND_UPDATE" -> SoundUpdate(parseSound(data))
+    "GUILD_SOUNDBOARD_SOUND_DELETE" -> SoundDelete(data.string("sound_id"), data.string("guild_id"))
     "PRESENCE_UPDATE" -> PresenceUpdate(data.string("guild_id"), parsePresence(data), previous as? Presence)
     "STAGE_INSTANCE_CREATE" -> StageInstanceCreate(parseStage(data))
     "STAGE_INSTANCE_UPDATE" -> StageInstanceUpdate(parseStage(data))
@@ -174,8 +196,10 @@ internal fun intentsFor(event: KClass<*>): Set<Intent> = when (event) {
         setOf(Intent.GUILD_WEBHOOKS)
     InviteCreate::class, InviteDelete::class ->
         setOf(Intent.GUILD_INVITES)
-    VoiceStateUpdate::class ->
+    VoiceStateUpdate::class, VoiceChannelEffect::class ->
         setOf(Intent.GUILD_VOICE_STATES)
+    SoundCreate::class, SoundUpdate::class, SoundDelete::class ->
+        setOf(Intent.GUILD_EXPRESSIONS)
     PresenceUpdate::class ->
         setOf(Intent.GUILD_PRESENCES)
     ScheduledEventCreate::class, ScheduledEventUpdate::class, ScheduledEventDelete::class, ScheduledEventUserAdd::class, ScheduledEventUserRemove::class ->

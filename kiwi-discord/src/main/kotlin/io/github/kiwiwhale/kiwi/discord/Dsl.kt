@@ -24,6 +24,8 @@ class CommandBuilder internal constructor(private val name: String, private val 
     fun member(name: String, description: String = ""): CommandOption<Member> = add(name, description, ValueKind.MEMBER)
     fun role(name: String, description: String = ""): CommandOption<Role> = add(name, description, ValueKind.ROLE)
     fun channel(name: String, description: String = ""): CommandOption<Channel> = add(name, description, ValueKind.CHANNEL)
+    fun mentionable(name: String, description: String = ""): CommandOption<Mentionable> =
+        add(name, description, ValueKind.MENTIONABLE)
     fun attachment(name: String, description: String = ""): CommandOption<Attachment> =
         add(name, description, ValueKind.ATTACHMENT)
 

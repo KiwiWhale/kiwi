@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Without the GUILD_MEMBERS intent only a few members are known; `bot.loadMembers` fetches them all.
  * Voice states need GUILD_VOICE_STATES, presences GUILD_PRESENCES.
  */
-class Cache internal constructor() {
+class Cache internal constructor(private val messageLimit: Int = 1000) {
     private class Server(@Volatile var guild: Guild) {
         val channels = ConcurrentHashMap<String, Channel>()
         val roles = ConcurrentHashMap<String, Role>()
@@ -27,6 +27,12 @@ class Cache internal constructor() {
 
     private val servers = ConcurrentHashMap<String, Server>()
     private val channelServers = ConcurrentHashMap<String, String>()
+
+    // Oldest first, so the one to drop is always at the head.
+    private val recent = LinkedHashMap<String, Message>()
+
+    /** A recently seen message. Its text is empty without the MESSAGE_CONTENT intent. */
+    fun message(messageId: String): Message? = synchronized(recent) { recent[messageId] }
 
     /** The bot itself, once connected. */
     @Volatile
@@ -121,6 +127,15 @@ class Cache internal constructor() {
                 self = parseUser(data.obj("user") ?: data)
                 return previous
             }
+            "MESSAGE_CREATE" -> remember(parseMessage(data))
+            "MESSAGE_UPDATE" -> synchronized(recent) {
+                val previous = recent[data.string("id")]
+                // Some updates only add an embed and leave the rest of the message out.
+                if (data.obj("author") != null) remember(parseMessage(data))
+                return previous
+            }
+            "MESSAGE_DELETE" -> return synchronized(recent) { recent.remove(data.string("id")) }
+            "MESSAGE_DELETE_BULK" -> return synchronized(recent) { data.strings("ids").mapNotNull(recent::remove) }
             "GUILD_CREATE" -> create(data)
             "GUILD_UPDATE" -> {
                 val target = servers[data.string("id")] ?: return null
@@ -177,6 +192,14 @@ class Cache internal constructor() {
             }
         }
         return null
+    }
+
+    private fun remember(message: Message) {
+        if (messageLimit <= 0) return
+        synchronized(recent) {
+            recent[message.id] = message
+            while (recent.size > messageLimit) recent.remove(recent.keys.first())
+        }
     }
 
     private fun Server.add(member: Member): Member? = members.put(member.user.id, member)

@@ -90,6 +90,12 @@ class Webhook(val id: String, internal val token: String) {
     }
 }
 
+/** The value of an option that accepts a user or a role. Exactly one of the two is set. */
+data class Mentionable(val user: User?, val role: Role?) {
+    val id: String get() = user?.id ?: role!!.id
+    val mention: String get() = if (role != null) "<@&$id>" else "<@$id>"
+}
+
 data class Attachment(val id: String, val filename: String, val url: String, val size: Int, val contentType: String?)
 
 data class Message(

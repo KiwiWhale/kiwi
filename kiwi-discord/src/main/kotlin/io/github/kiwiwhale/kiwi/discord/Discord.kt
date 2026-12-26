@@ -46,6 +46,12 @@ class DiscordConfig {
     /** 0 uses the number Discord recommends. */
     var shards: Int = 0
     var autoDeferAfter: Duration = 2.seconds
+
+    /** How many recent messages `bot.cache.message` remembers. 0 turns it off. */
+    var messageCacheSize: Int = 1000
+
+    /** Has Discord compress the gateway connection. */
+    var compress: Boolean = true
     var apiUrl: String = "https://discord.com/api/v10"
     var gatewayUrl: String? = null
     val messages: BotMessages = BotMessages()

@@ -28,12 +28,18 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.WebSocket
+import java.nio.ByteBuffer
 import java.time.Duration
 import java.util.concurrent.CompletionStage
+import java.util.zip.DataFormatException
+import java.util.zip.Inflater
 import kotlin.random.Random
+
+private val FLUSH = listOf<Byte>(0, 0, -1, -1)
 
 internal data class Identity(val token: String, val intents: Int, val shard: Int, val shards: Int)
 
@@ -42,6 +48,7 @@ internal class Gateway(
     private val identity: Identity,
     presence: JsonObject?,
     private val onDispatch: (String, JsonObject) -> Unit,
+    private val compress: Boolean = false,
 ) {
     private sealed interface Frame {
         data class Text(val payload: String) : Frame
@@ -111,7 +118,7 @@ internal class Gateway(
         val base = (if (sessionId != null) resumeUrl ?: url else url).trimEnd('/')
         val socket = client.newWebSocketBuilder()
             .connectTimeout(Duration.ofSeconds(15))
-            .buildAsync(URI.create("$base/?v=10&encoding=json"), listener(frames))
+            .buildAsync(URI.create("$base/?v=10&encoding=json" + if (compress) "&compress=zlib-stream" else ""), listener(frames))
             .await()
         var stopping = false
         try {
@@ -253,6 +260,38 @@ internal class Gateway(
 
     private fun listener(frames: Channel<Frame>) = object : WebSocket.Listener {
         private val buffer = StringBuilder()
+
+        // One zlib stream spans the whole connection; each message ends with a sync flush.
+        private val inflater = Inflater()
+        private val compressed = ByteArrayOutputStream()
+
+        override fun onBinary(webSocket: WebSocket, data: ByteBuffer, last: Boolean): CompletionStage<*>? {
+            val chunk = ByteArray(data.remaining()).also(data::get)
+            compressed.write(chunk)
+            val bytes = if (last) compressed.toByteArray() else null
+            if (bytes != null && bytes.takeLast(4) == FLUSH) {
+                compressed.reset()
+                frames.trySend(inflate(bytes))
+            }
+            webSocket.request(1)
+            return null
+        }
+
+        private fun inflate(bytes: ByteArray): Frame {
+            val out = ByteArrayOutputStream(bytes.size * 4)
+            val block = ByteArray(8192)
+            return try {
+                inflater.setInput(bytes)
+                while (true) {
+                    val count = inflater.inflate(block)
+                    if (count == 0) break
+                    out.write(block, 0, count)
+                }
+                Frame.Text(out.toString(Charsets.UTF_8))
+            } catch (e: DataFormatException) {
+                Frame.Closed(4000, "bad compressed data")
+            }
+        }
 
         override fun onText(webSocket: WebSocket, data: CharSequence, last: Boolean): CompletionStage<*>? {
             buffer.append(data)

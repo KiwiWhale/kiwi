@@ -16,6 +16,8 @@ internal fun optionValue(interaction: Interaction, kind: ValueKind, option: Json
         ValueKind.USER -> parseUser(resolved("users"))
         ValueKind.MEMBER -> parseMember(resolved("members"), resolved("users"))
         ValueKind.ROLE -> parseRole(resolved("roles"))
+        ValueKind.MENTIONABLE -> interaction.resolved("roles", raw)?.let { Mentionable(null, parseRole(it)) }
+            ?: Mentionable(parseUser(resolved("users")), null)
         ValueKind.CHANNEL -> parseChannel(resolved("channels"))
         ValueKind.ATTACHMENT -> parseAttachment(resolved("attachments"))
     }

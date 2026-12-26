@@ -57,7 +57,7 @@ class DiscordBot internal constructor(
     val client = DiscordClient(rest)
 
     /** Servers, channels, roles and members as last reported by the gateway. */
-    val cache = Cache()
+    val cache = Cache(config.messageCacheSize)
 
     private val commands = ArrayList<CommandDefinition>()
     private val buttons = Routes<Interactive<ComponentContext>>("Button")
@@ -99,8 +99,7 @@ class DiscordBot internal constructor(
         val done = CompletableDeferred<Unit>()
         memberRequests[nonce] = done
         try {
-            val shard = ((guildId.toLong() shr 22) % gateways.size).toInt()
-            gateways[shard].send(8, buildJsonObject {
+            shardOf(guildId).send(8, buildJsonObject {
                 put("guild_id", guildId)
                 put("query", "")
                 put("limit", 0)
@@ -112,6 +111,22 @@ class DiscordBot internal constructor(
         }
         return cache.members(guildId)
     }
+
+    /**
+     * Joins, moves to or (with a null [channelId]) leaves a voice channel.
+     * The audio itself is the job of the kiwi-voice module.
+     */
+    suspend fun updateVoiceState(guildId: String, channelId: String?, mute: Boolean = false, deaf: Boolean = false) {
+        if (gateways.isEmpty()) throw KiwiException("Voice needs a gateway connection")
+        shardOf(guildId).send(4, buildJsonObject {
+            put("guild_id", guildId)
+            put("channel_id", channelId)
+            put("self_mute", mute)
+            put("self_deaf", deaf)
+        })
+    }
+
+    private fun shardOf(guildId: String): Gateway = gateways[((guildId.toLong() shr 22) % gateways.size).toInt()]
 
     /** Changes the status shown under the bot's name. Don't call it more than a few times a minute. */
     suspend fun presence(activity: String, type: ActivityType = ActivityType.PLAYING, status: Status = Status.ONLINE) {
@@ -289,7 +304,7 @@ class DiscordBot internal constructor(
             val identity = Identity(token, intents, shard, shards)
             val presence = if (config.activity == null && config.status == Status.ONLINE) null
             else presenceJson(config.activity, config.activityType, config.status)
-            val gateway = Gateway(url, identity, presence, ::receive)
+            val gateway = Gateway(url, identity, presence, ::receive, config.compress)
             gateways += gateway
             connections += application.scope.launch {
                 try {

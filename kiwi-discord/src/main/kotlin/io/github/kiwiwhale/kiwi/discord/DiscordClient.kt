@@ -46,6 +46,9 @@ class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
         parseMessage(get("/channels/$channelId/messages/$messageId"))
 
     /** Newest first. */
+    suspend fun fetchMessage(channelId: String, messageId: String): Message =
+        parseMessage(get("/channels/$channelId/messages/$messageId"))
+
     suspend fun history(channelId: String, limit: Int = 50, before: String? = null): List<Message> {
         if (limit !in 1..100) throw KiwiException("history limit must be 1-100")
         val query = "limit=$limit" + if (before == null) "" else "&before=$before"

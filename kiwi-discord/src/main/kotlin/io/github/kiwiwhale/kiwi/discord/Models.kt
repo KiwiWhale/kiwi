@@ -26,6 +26,15 @@ data class Emoji(val name: String, val id: String? = null, val animated: Boolean
 
 data class Sticker(val id: String, val name: String, val tags: String, val description: String? = null)
 
+/** A soundboard sound. [guildId] is null for Discord's built-in ones. */
+data class SoundboardSound(
+    val id: String, val name: String, val volume: Double, val guildId: String?, val emoji: String?,
+)
+
+data class Template(val code: String, val name: String, val description: String?, val usageCount: Int)
+
+data class VoiceRegion(val id: String, val name: String, val optimal: Boolean)
+
 enum class EventStatus(internal val code: Int) { SCHEDULED(1), ACTIVE(2), COMPLETED(3), CANCELED(4) }
 
 /** An event in the server's event list. [location] is set for events outside Discord. */
@@ -117,6 +126,15 @@ internal fun parseEmoji(json: JsonObject) = Emoji(json.string("name"), json.stri
 
 internal fun parseSticker(json: JsonObject) =
     Sticker(json.string("id"), json.string("name"), json.string("tags"), json.stringOrNull("description"))
+
+internal fun parseSound(json: JsonObject) = SoundboardSound(
+    json.string("sound_id"), json.string("name"), json.stringOrNull("volume")?.toDoubleOrNull() ?: 1.0,
+    json.stringOrNull("guild_id"), json.stringOrNull("emoji_name"),
+)
+
+internal fun parseTemplate(json: JsonObject) = Template(
+    json.string("code"), json.string("name"), json.stringOrNull("description"), json.int("usage_count") ?: 0,
+)
 
 internal fun parseScheduledEvent(json: JsonObject) = ScheduledEvent(
     json.string("id"), json.string("guild_id"), json.string("name"), json.stringOrNull("description"),
