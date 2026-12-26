@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0
+## 1.0.0 (2026-12-27)
 
 - `@Table`: `kiwi-exposed` creates missing tables at startup.
 - Worker bots: `discord.workers` runs extra bots from the same jar, one per voice channel (`Workers`, `voice.of(worker)`, `joinVoice` in the test kit).
