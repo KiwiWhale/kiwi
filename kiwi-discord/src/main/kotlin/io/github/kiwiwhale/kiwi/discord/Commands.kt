@@ -60,6 +60,7 @@ internal class Guards(
     val roles: Set<String> = emptySet(),
     /** Annotations marked with `@Guard`. */
     val custom: List<Annotation> = emptyList(),
+    val confirm: Confirm? = null,
 )
 
 internal class CommandDefinition(

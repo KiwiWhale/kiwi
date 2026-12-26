@@ -4,9 +4,19 @@ import io.github.kiwiwhale.kiwi.KiwiException
 import kotlinx.serialization.json.JsonObject
 import java.time.Instant
 
-data class User(val id: String, val username: String, val globalName: String? = null, val bot: Boolean = false) {
+data class User(
+    val id: String,
+    val username: String,
+    val globalName: String? = null,
+    val bot: Boolean = false,
+    /** The image hash, see [avatarUrl]. */
+    val avatar: String? = null,
+) {
     val displayName: String get() = globalName ?: username
     val mention: String get() = "<@$id>"
+    val createdAt: Instant get() = snowflakeTime(id)
+
+    fun avatarUrl(size: Int = 1024): String = avatar?.let { image("avatars/$id", it, size) } ?: defaultAvatar(id)
 }
 
 data class Member(
@@ -17,9 +27,15 @@ data class Member(
     val permissions: Long = 0,
     val joinedAt: Instant? = null,
     val timedOutUntil: Instant? = null,
+    /** An avatar for this server only. */
+    val avatar: String? = null,
 ) {
     val displayName: String get() = nick ?: user.displayName
     val mention: String get() = user.mention
+
+    /** The server avatar if there is one, otherwise the account's. */
+    fun avatarUrl(guildId: String, size: Int = 1024): String =
+        avatar?.let { image("guilds/$guildId/users/${user.id}/avatars", it, size) } ?: user.avatarUrl(size)
 
     fun has(permission: Permission): Boolean =
         permissions and Permission.ADMINISTRATOR.bit != 0L || permissions and permission.bit != 0L
@@ -53,8 +69,15 @@ data class Channel(
     val position: Int = 0,
     val nsfw: Boolean = false,
     val overwrites: List<PermissionOverwrite> = emptyList(),
+    val flags: Int = 0,
 ) {
     val mention: String get() = "<#$id>"
+
+    /**
+     * The bot can't see this channel. The gateway still mentions it, but only [id], [type],
+     * [position] and [parentId] are real.
+     */
+    val isHidden: Boolean get() = flags and (1 shl 17) != 0
     val isThread: Boolean get() = type in 10..12
 }
 
@@ -72,7 +95,9 @@ data class Guild(
     val description: String? = null,
     val icon: String? = null,
     val boostCount: Int = 0,
-)
+) {
+    fun iconUrl(size: Int = 1024): String? = icon?.let { image("icons/$id", it, size) }
+}
 
 /** Anyone holding the token can post, so treat the URL like a password. */
 class Webhook(val id: String, internal val token: String) {
@@ -114,6 +139,11 @@ data class Message(
     val poll: Poll? = null,
 ) {
     fun mentions(userId: String): Boolean = mentions.any { it.id == userId }
+
+    val createdAt: Instant get() = snowflakeTime(id)
+
+    /** The link that jumps to this message. */
+    val url: String get() = "https://discord.com/channels/${guildId ?: "@me"}/$channelId/$id"
 }
 
 enum class Permission(shift: Int) {
@@ -150,7 +180,10 @@ enum class Intent(shift: Int, val privileged: Boolean = false) {
 }
 
 internal fun parseUser(json: JsonObject) =
-    User(json.string("id"), json.string("username"), json.stringOrNull("global_name"), json.flag("bot"))
+    User(
+        json.string("id"), json.string("username"), json.stringOrNull("global_name"), json.flag("bot"),
+        json.stringOrNull("avatar"),
+    )
 
 internal fun parseMember(json: JsonObject, user: JsonObject? = json.obj("user")) = Member(
     user = user?.let(::parseUser) ?: User("", ""),
@@ -159,6 +192,7 @@ internal fun parseMember(json: JsonObject, user: JsonObject? = json.obj("user"))
     permissions = json.long("permissions"),
     joinedAt = json.instant("joined_at"),
     timedOutUntil = json.instant("communication_disabled_until"),
+    avatar = json.stringOrNull("avatar"),
 )
 
 internal fun parseRole(json: JsonObject) = Role(
@@ -182,6 +216,7 @@ internal fun parseChannel(json: JsonObject, guildId: String? = null) = Channel(
     overwrites = json.objects("permission_overwrites").map {
         PermissionOverwrite(it.string("id"), member = it.int("type") == 1, it.long("allow"), it.long("deny"))
     },
+    flags = json.int("flags") ?: 0,
 )
 
 internal fun parseAttachment(json: JsonObject) = Attachment(

@@ -6,6 +6,10 @@ import kotlin.reflect.KClass
 @Target(AnnotationTarget.FUNCTION)
 annotation class RequireRole(vararg val value: String)
 
+/** Asks the caller with buttons before a command runs, and does nothing unless they agree. */
+@Target(AnnotationTarget.FUNCTION)
+annotation class Confirm(val question: String, val yes: String = "Confirm", val no: String = "Cancel")
+
 /** Turns an annotation of yours into a rule for handlers, decided by [check], which is a `@Component`. */
 @Target(AnnotationTarget.ANNOTATION_CLASS)
 annotation class Guard(val check: KClass<out GuardCheck<*>>)

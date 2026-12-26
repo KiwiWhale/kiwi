@@ -37,6 +37,9 @@ class DiscordConfig {
     var devGuild: String? = null
     var registerCommands: Boolean = true
 
+    /** Skips registering global commands that haven't changed. Needs a store that is kept between runs. */
+    var registerOnlyChanges: Boolean = true
+
     /** What `@TextCommand` messages start with. */
     var prefix: String = "!"
     val intents: MutableSet<Intent> = linkedSetOf(Intent.GUILDS, Intent.DIRECT_MESSAGES)
@@ -57,7 +60,21 @@ class DiscordConfig {
     var autoDeferAfter: Duration = 2.seconds
 
     /** How many recent messages `bot.cache.message` remembers. 0 turns it off. */
-    var messageCacheSize: Int = 1000
+    var messageCacheSize: Int
+        get() = cacheSettings.messages
+        set(value) {
+            cacheSettings.messages = value
+        }
+
+    internal val cacheSettings = CacheConfig()
+
+    /** Chooses what `bot.cache` keeps. */
+    fun cache(block: CacheConfig.() -> Unit) {
+        cacheSettings.block()
+    }
+
+    /** Fetches every member of each server after connecting. Needs the GUILD_MEMBERS intent. */
+    var loadMembersAtStartup: Boolean = false
 
     /** Has Discord compress the gateway connection. */
     var compress: Boolean = true

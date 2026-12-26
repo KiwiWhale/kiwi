@@ -1,7 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord
 
-import io.github.kiwiwhale.kiwi.Translations
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.Translations
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes

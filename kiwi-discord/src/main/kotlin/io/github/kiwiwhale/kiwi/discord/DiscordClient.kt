@@ -4,6 +4,12 @@ import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.Translations
 import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.flow.toList
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -17,15 +23,13 @@ import kotlinx.serialization.json.putJsonObject
 import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.toJavaDuration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.toJavaDuration
 
-private const val DISCORD_EPOCH = 1_420_070_400_000
-
-/** REST actions. Inject it into any component. `reason` shows up in the server's audit log. */
 private val CANNOT_MESSAGE = Regex("\"code\"\\s*:\\s*50007\\b")
 
-class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
+/** REST actions. Inject it into any component. `reason` shows up in the server's audit log. */
+class DiscordClient internal constructor(rest: RestClient) : ManageApi(rest) {
     internal lateinit var translations: Translations
 
     @PublishedApi
@@ -57,10 +61,10 @@ class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
     suspend fun message(channelId: String, messageId: String): Message =
         parseMessage(get("/channels/$channelId/messages/$messageId"))
 
-    /** Newest first. */
-    suspend fun fetchMessage(channelId: String, messageId: String): Message =
-        parseMessage(get("/channels/$channelId/messages/$messageId"))
+    @Deprecated("The same as message", ReplaceWith("message(channelId, messageId)"))
+    suspend fun fetchMessage(channelId: String, messageId: String): Message = message(channelId, messageId)
 
+    /** Newest first. [historyFlow] goes further back than 100. */
     suspend fun history(channelId: String, limit: Int = 50, before: String? = null): List<Message> {
         if (limit !in 1..100) throw KiwiException("history limit must be 1-100")
         val query = "limit=$limit" + if (before == null) "" else "&before=$before"
@@ -75,19 +79,32 @@ class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
         rest.request("DELETE", "/channels/$channelId/messages/$messageId")
     }
 
-    /** Deletes up to [count] recent messages and returns how many. Messages older than two weeks are skipped. */
-    suspend fun purge(channelId: String, count: Int): Int {
-        val oldest = System.currentTimeMillis() - 14.days.inWholeMilliseconds + 60_000
-        val ids = history(channelId, count).map { it.id }
-            .filter { id -> id.toLongOrNull()?.let { (it shr 22) + DISCORD_EPOCH > oldest } == true }
-        when (ids.size) {
-            0 -> Unit
-            1 -> delete(channelId, ids.single())
-            else -> rest.request("POST", "/channels/$channelId/messages/bulk-delete", buildJsonObject {
-                putJsonArray("messages") { ids.forEach { add(it) } }
-            })
+    /** Every message of a channel from the newest back, fetched as the flow is collected. */
+    fun historyFlow(channelId: String, before: String? = null): Flow<Message> = paged(before) { cursor ->
+        val page = history(channelId, 100, cursor)
+        page to page.lastOrNull()?.id.takeIf { page.size == 100 }
+    }
+
+    /**
+     * Deletes up to [count] recent messages that match, and returns how many.
+     * Messages older than two weeks are left, as Discord won't bulk delete them.
+     */
+    suspend fun purge(channelId: String, count: Int, matching: (Message) -> Boolean = { true }): Int {
+        if (count < 1) throw KiwiException("purge needs a count of at least 1")
+        val oldest = Instant.now().minus(14.days.toJavaDuration()).plusSeconds(60)
+        val ids = historyFlow(channelId).takeWhile { it.createdAt > oldest }.filter(matching).take(count)
+            .map { it.id }.toList()
+        ids.chunked(100).forEach {
+            if (it.size == 1) delete(channelId, it.single()) else bulkDelete(channelId, it)
         }
         return ids.size
+    }
+
+    /** Everyone who reacted with [emoji]. */
+    fun reactionUsersFlow(channelId: String, messageId: String, emoji: String): Flow<User> = paged(null) { after ->
+        val path = "/channels/$channelId/messages/$messageId/reactions/${reaction(emoji)}"
+        val page = list(path + query("limit" to 100, "after" to after)).map(::parseUser)
+        page to page.lastOrNull()?.id.takeIf { page.size == 100 }
     }
 
     suspend fun pin(channelId: String, messageId: String) {

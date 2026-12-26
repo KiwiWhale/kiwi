@@ -3,7 +3,6 @@ package io.github.kiwiwhale.kiwi.test
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.Configuration
 import io.github.kiwiwhale.kiwi.Store
-import io.github.kiwiwhale.kiwi.setupKiwi
 import io.github.kiwiwhale.kiwi.discord.Channel
 import io.github.kiwiwhale.kiwi.discord.Discord
 import io.github.kiwiwhale.kiwi.discord.DiscordBackend
@@ -15,6 +14,7 @@ import io.github.kiwiwhale.kiwi.discord.Role
 import io.github.kiwiwhale.kiwi.discord.http.HttpCall
 import io.github.kiwiwhale.kiwi.discord.http.HttpReply
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
+import io.github.kiwiwhale.kiwi.setupKiwi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout

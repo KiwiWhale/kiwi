@@ -1,0 +1,21 @@
+package io.github.kiwiwhale.kiwi.discord
+
+import io.github.kiwiwhale.kiwi.Translations
+
+/** What a handler returned, as the message to answer with. */
+internal fun toMessage(result: Any?): OutgoingMessage? = when (result) {
+    is String -> message { content = result }
+    is OutgoingMessage -> result
+    is Embed -> message { embed(result) }
+    else -> null
+}
+
+/** The texts kiwi itself shows. A lang file wins over [BotMessages], so each user can get their own language. */
+internal class Replies(private val translations: Translations, val messages: BotMessages) {
+    fun find(interaction: Interaction?, key: String, vararg values: Pair<String, Any?>): String? =
+        translations.find("kiwi.$key", interaction?.json?.stringOrNull("locale"), *values)
+
+    fun unknown(interaction: Interaction) = find(interaction, "unknown") ?: messages.unknown
+
+    fun notInvoker(interaction: Interaction) = find(interaction, "notInvoker") ?: messages.notInvoker
+}

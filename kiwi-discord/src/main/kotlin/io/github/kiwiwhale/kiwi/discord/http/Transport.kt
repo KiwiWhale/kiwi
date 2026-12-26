@@ -1,7 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.http
 
 import io.github.kiwiwhale.kiwi.discord.Upload
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.future.await
 import java.net.URI
 import java.net.URLEncoder
 import java.net.http.HttpClient
@@ -9,10 +9,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.UUID
-import java.util.concurrent.CompletableFuture
-import java.util.concurrent.CompletionException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 data class HttpCall(
     val method: String,
@@ -28,14 +24,6 @@ data class HttpReply(val status: Int, val body: String = "", val headers: Map<St
 
 fun interface HttpTransport {
     suspend fun send(call: HttpCall): HttpReply
-}
-
-internal suspend fun <T> CompletableFuture<T>.await(): T = suspendCancellableCoroutine { continuation ->
-    whenComplete { value, error ->
-        if (error == null) continuation.resume(value)
-        else continuation.resumeWithException((error as? CompletionException)?.cause ?: error)
-    }
-    continuation.invokeOnCancellation { cancel(true) }
 }
 
 internal class JdkTransport(private val baseUrl: String, private val token: String) : HttpTransport {
@@ -55,7 +43,7 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
         val request = HttpRequest.newBuilder(URI.create(baseUrl + call.path))
             .timeout(Duration.ofSeconds(if (call.files.isEmpty()) 30 else 120))
             .header("Authorization", "Bot $token")
-            .header("User-Agent", "DiscordBot (https://github.com/KiwiWhale/kiwi, 1.0.0)")
+            .header("User-Agent", "DiscordBot (https://github.com/KiwiWhale/kiwi, 1.1.0)")
             .header("Content-Type", type)
             .method(call.method, publisher)
             .apply {

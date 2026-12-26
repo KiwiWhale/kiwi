@@ -2,7 +2,7 @@ package io.github.kiwiwhale.kiwi.discord.gateway
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.Log
-import io.github.kiwiwhale.kiwi.discord.http.await
+import io.github.kiwiwhale.kiwi.discord.RateWindow
 import io.github.kiwiwhale.kiwi.discord.int
 import io.github.kiwiwhale.kiwi.discord.obj
 import io.github.kiwiwhale.kiwi.discord.string
@@ -13,6 +13,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -41,6 +42,9 @@ import kotlin.random.Random
 
 private val FLUSH = listOf<Byte>(0, 0, -1, -1)
 
+// Discord closes a connection that sends more than 120 commands a minute. The rest is for heartbeats.
+private fun commandWindow() = RateWindow(permits = 110, windowMillis = 60_000)
+
 internal data class Identity(val token: String, val intents: Int, val shard: Int, val shards: Int)
 
 internal class Gateway(
@@ -49,6 +53,8 @@ internal class Gateway(
     presence: JsonObject?,
     private val onDispatch: (String, JsonObject) -> Unit,
     private val compress: Boolean = false,
+    private val identifyGate: IdentifyGate = IdentifyGate(),
+    private val timing: GatewayTiming = GatewayTiming(),
 ) {
     private sealed interface Frame {
         data class Text(val payload: String) : Frame
@@ -58,6 +64,7 @@ internal class Gateway(
     private val log = Log("kiwi.discord.gateway")
     private val client = HttpClient.newHttpClient()
     private val sending = Mutex()
+    private var limiter = commandWindow()
 
     private var sessionId: String? = null
     private var resumeUrl: String? = null
@@ -104,7 +111,7 @@ internal class Gateway(
                     log.warn("Gateway connection failed: ${e.message}")
                 }
                 failures++
-                val backoff = minOf(60_000L, 1000L shl minOf(failures - 1, 6))
+                val backoff = minOf(timing.maxBackoffMillis, timing.backoffMillis shl minOf(failures - 1, 6))
                 delay(backoff / 2 + Random.nextLong(backoff / 2 + 1))
             }
         } catch (e: Throwable) {
@@ -121,6 +128,8 @@ internal class Gateway(
             .buildAsync(URI.create("$base/?v=10&encoding=json" + if (compress) "&compress=zlib-stream" else ""), listener(frames))
             .await()
         var stopping = false
+        // The limit is per connection.
+        limiter = commandWindow()
         try {
             session(socket, frames)
         } catch (e: CancellationException) {
@@ -137,7 +146,7 @@ internal class Gateway(
 
     private suspend fun session(socket: WebSocket, frames: Channel<Frame>) = coroutineScope {
         var acknowledged = true
-        val first = withTimeoutOrNull(30_000) { frames.receive() } ?: return@coroutineScope
+        val first = withTimeoutOrNull(timing.helloTimeoutMillis) { frames.receive() } ?: return@coroutineScope
         val hello = (first as? Frame.Text)?.let { Json.parseToJsonElement(it.payload) as JsonObject }
         if (hello == null || hello.int("op") != 10) {
             if (first is Frame.Closed) closed(first)
@@ -182,7 +191,7 @@ internal class Gateway(
                 if (op == 7) break
                 if (op == 9) {
                     if (payload.stringOrNull("d") != "true") reset()
-                    delay(Random.nextLong(1000, 5000))
+                    delay(timing.invalidSessionMillis.random())
                     break
                 }
             }
@@ -214,7 +223,8 @@ internal class Gateway(
             else -> null
         }
         if (fatal != null) throw KiwiException("$fatal (close code ${frame.code})")
-        if (frame.code == 4007 || frame.code == 4009) reset()
+        // Not authenticated, bad sequence or timed out: the session can't be resumed.
+        if (frame.code == 4003 || frame.code == 4007 || frame.code == 4009) reset()
         log.warn("Gateway closed (${frame.code} ${frame.reason}), reconnecting")
     }
 
@@ -229,7 +239,12 @@ internal class Gateway(
         send(socket, 1, sequence?.let { JsonPrimitive(it) } ?: JsonNull)
     }
 
-    private suspend fun identify(socket: WebSocket) = send(socket, 2, buildJsonObject {
+    private suspend fun identify(socket: WebSocket) {
+        identifyGate.pass(identity.shard)
+        send(socket, 2, identifyPayload())
+    }
+
+    private fun identifyPayload() = buildJsonObject {
         put("token", identity.token)
         put("intents", identity.intents)
         putJsonObject("properties") {
@@ -242,7 +257,7 @@ internal class Gateway(
             add(identity.shards)
         }
         presence?.let { put("presence", it) }
-    })
+    }
 
     private suspend fun resume(socket: WebSocket) = send(socket, 6, buildJsonObject {
         put("token", identity.token)
@@ -255,6 +270,8 @@ internal class Gateway(
             put("op", op)
             put("d", data)
         }.toString()
+        // Heartbeats never wait: a late one looks like a dead connection.
+        if (op != 1) limiter.acquire()
         sending.withLock { socket.sendText(payload, true).await() }
     }
 

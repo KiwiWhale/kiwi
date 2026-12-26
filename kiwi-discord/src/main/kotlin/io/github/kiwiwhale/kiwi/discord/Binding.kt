@@ -26,6 +26,7 @@ internal fun Handler.guards(): Guards {
         ownerOnly = annotations.any { it is OwnerOnly },
         roles = annotations.filterIsInstance<RequireRole>().firstOrNull()?.value?.toSet().orEmpty(),
         custom = annotations.filter { it.annotationClass.hasAnnotation<Guard>() },
+        confirm = annotations.filterIsInstance<Confirm>().firstOrNull(),
     )
 }
 

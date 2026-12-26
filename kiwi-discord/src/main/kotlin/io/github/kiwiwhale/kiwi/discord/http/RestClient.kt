@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.http
 
 import io.github.kiwiwhale.kiwi.Log
+import io.github.kiwiwhale.kiwi.discord.RateWindow
 import io.github.kiwiwhale.kiwi.discord.Upload
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -24,6 +25,12 @@ internal class RestClient(private val transport: HttpTransport) {
     private val log = Log("kiwi.discord.rest")
     private val buckets = ConcurrentHashMap<String, Bucket>()
 
+    // Routes that Discord says share a limit share a bucket.
+    private val shared = ConcurrentHashMap<String, String>()
+
+    // Discord allows a bot 50 requests a second over all routes.
+    private val overall = RateWindow(permits = 50, windowMillis = 1_000)
+
     @Volatile
     private var globalBlockedUntil = 0L
 
@@ -34,7 +41,8 @@ internal class RestClient(private val transport: HttpTransport) {
         val call = HttpCall(method, path, body?.toString(), files, reason, form)
         // Interaction routes carry one-time tokens, so they are not worth tracking per bucket.
         if (path.startsWith("/interactions/") || path.startsWith("/webhooks/")) return execute(call, null)
-        val bucket = buckets.getOrPut(routeKey(method, path)) { Bucket() }
+        val route = routeKey(method, path)
+        val bucket = buckets.getOrPut(shared[route] ?: route) { Bucket() }
         return bucket.mutex.withLock { execute(call, bucket) }
     }
 
@@ -45,6 +53,7 @@ internal class RestClient(private val transport: HttpTransport) {
         while (true) {
             attempt++
             waitUntil(maxOf(bucket?.blockedUntil ?: 0, globalBlockedUntil))
+            if (bucket != null) overall.acquire()
             val reply = try {
                 transport.send(call)
             } catch (e: IOException) {
@@ -53,6 +62,7 @@ internal class RestClient(private val transport: HttpTransport) {
                 continue
             }
 
+            if (bucket != null) reply.headers["x-ratelimit-bucket"]?.let { share(call, it, bucket) }
             if (bucket != null && reply.headers["x-ratelimit-remaining"] == "0") {
                 bucket.blockedUntil = after(reply.headers["x-ratelimit-reset-after"]?.toDoubleOrNull() ?: 1.0)
             }
@@ -71,6 +81,14 @@ internal class RestClient(private val transport: HttpTransport) {
                 else -> throw DiscordHttpException(reply.status, route, reply.body)
             }
         }
+    }
+
+    // The same hash counts separately for each channel or server.
+    private fun share(call: HttpCall, hash: String, bucket: Bucket) {
+        val major = MAJOR.find(call.path)?.value.orEmpty()
+        val key = "$hash:$major"
+        buckets.putIfAbsent(key, bucket)
+        shared[routeKey(call.method, call.path)] = key
     }
 
     private fun after(seconds: Double) = System.nanoTime() + (seconds * 1_000_000_000).toLong()
@@ -93,5 +111,6 @@ internal class RestClient(private val transport: HttpTransport) {
 
     private companion object {
         const val MAX_ATTEMPTS = 5
+        val MAJOR = Regex("/(?:channels|guilds)/\\d+")
     }
 }
