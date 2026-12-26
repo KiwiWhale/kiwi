@@ -10,6 +10,9 @@ interface Plugin<C : Any, P : PluginInstance> {
 }
 
 interface PluginInstance {
+    /** Runs once the components exist, before any plugin starts. */
+    suspend fun prepare() {}
+
     suspend fun start(handlers: List<Handler>) {}
 
     suspend fun stop() {}

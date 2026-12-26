@@ -52,6 +52,11 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     fun <C : Any, P : PluginInstance> plugin(plugin: Plugin<C, P>): P =
         plugins[plugin] as P? ?: throw KiwiException("Install ${plugin::class.simpleName} first")
 
+    /** Classes under the application's package that carry [annotation] and match the profile. */
+    fun annotated(annotation: KClass<out Annotation>): List<KClass<*>> =
+        scan(root) { it.isAnnotationPresent(annotation.java) }
+            .filter { type -> type.findAnnotation<Profile>()?.let { configuration.matches(*it.value) } != false }
+
     fun provide(instance: Any) = container.provide(instance)
 
     suspend fun startSuspending() {
@@ -75,6 +80,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         stopHandlers = handlers.filter { it.annotation is OnStop }
         events.register(handlers.filter { it.annotation is EventListener })
 
+        plugins.values.forEach { it.prepare() }
         plugins.forEach { (plugin, instance) ->
             started.add(instance)
             instance.start(handlers.filter { it.annotation.annotationClass in plugin.handles })

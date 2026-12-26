@@ -4,7 +4,12 @@ import java.io.File
 import java.net.JarURLConnection
 import kotlin.reflect.KClass
 
-internal fun scanComponents(root: KClass<*>): List<KClass<*>> {
+internal fun scanComponents(root: KClass<*>): List<KClass<*>> = scan(root) {
+    it.isAnnotationPresent(Component::class.java) || it.isAnnotationPresent(Config::class.java)
+}
+
+/** Every class in the package of [root], or below it, that [wanted] accepts. */
+internal fun scan(root: KClass<*>, wanted: (Class<*>) -> Boolean): List<KClass<*>> {
     val loader = root.java.classLoader
     val path = root.java.packageName.replace('.', '/')
     if (path.isEmpty()) throw KiwiException("${root.simpleName} must be inside a package")
@@ -33,7 +38,7 @@ internal fun scanComponents(root: KClass<*>): List<KClass<*>> {
         .distinct()
         .sorted()
         .map { Class.forName(it, false, loader) }
-        .filter { it.isAnnotationPresent(Component::class.java) || it.isAnnotationPresent(Config::class.java) }
+        .filter(wanted)
         .map { it.kotlin }
         .toList()
 }
