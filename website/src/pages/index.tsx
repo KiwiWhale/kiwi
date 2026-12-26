@@ -7,7 +7,7 @@ import Demo from '../components/Demo';
 import WalkingKiwi from '../components/WalkingKiwi';
 import styles from './index.module.css';
 
-const version = '1.0.0';
+const version = '1.1.0';
 
 // The lettering is the one from the banner, static/img/banner.svg.
 const wordmark = 'M98.08 176V75.2h18.144v55.728h2.592l23.616-26.352h23.616l-32.976 34.56L167.2 176h-23.328l-25.056-28.368h-2.592V176Zm78.2 0v-71.424h18.144V176Zm9.072-79.776q-4.896 0-8.28-3.168t-3.384-8.352 3.384-8.352 8.28-3.168q5.04 0 8.352 3.168t3.312 8.352-3.312 8.352-8.352 3.168M217.34 176l-10.08-71.424h18l6.336 59.184h2.592l9.216-59.184h29.088l9.216 59.184h2.592l6.336-59.184h18L298.556 176H268.46l-9.216-59.184h-2.592L247.436 176Zm104.14 0v-71.424h18.144V176Zm9.072-79.776q-4.896 0-8.28-3.168t-3.384-8.352 3.384-8.352 8.28-3.168q5.04 0 8.352 3.168t3.312 8.352-3.312 8.352-8.352 3.168';
@@ -21,6 +21,18 @@ function features(): Feature[] {
       text: translate({ id: 'home.cmd.text', message: 'Parameters become options. Autocomplete, permissions and cooldowns are one annotation away.' }),
       code: `@Command("ping")
 fun ping() = "pong"`,
+    },
+    {
+      title: translate({ id: 'home.confirm.title', message: 'Asks before it acts' }),
+      text: translate({ id: 'home.confirm.text', message: 'One annotation puts confirm and cancel buttons in front of a command.' }),
+      code: `@Confirm("Really delete?")
+fun wipe() = "Gone."`,
+    },
+    {
+      title: translate({ id: 'home.music.title', message: 'Music' }),
+      text: translate({ id: 'home.music.text', message: 'A queue player built in, or a Lavalink server.' }),
+      code: `player.play(track)
+player.loop = LoopMode.QUEUE`,
     },
     {
       title: translate({ id: 'home.di.title', message: 'Dependency injection' }),
@@ -74,6 +86,7 @@ function modules(): Module[] {
     { name: 'kiwi-data', needs: 'Java 21', to: '/docs/database', text: translate({ id: 'mod.data', message: 'Queries, transactions and migrations over JDBC.' }) },
     { name: 'kiwi-exposed', needs: 'Java 21', to: '/docs/exposed', text: translate({ id: 'mod.exposed', message: 'Exposed DSL and DAO with a HikariCP pool.' }) },
     { name: 'kiwi-voice', needs: 'Java 22, libdave', to: '/docs/voice', text: translate({ id: 'mod.voice', message: 'Play and record with end-to-end encryption.' }) },
+    { name: 'kiwi-lavalink', needs: 'Lavalink 4', to: '/docs/music', text: translate({ id: 'mod.lavalink', message: 'Music through a Lavalink server.' }) },
     { name: 'kiwi-test', needs: 'Java 21', to: '/docs/testing', test: true, text: translate({ id: 'mod.test', message: 'Run your handlers without connecting to Discord.' }) },
   ];
 }

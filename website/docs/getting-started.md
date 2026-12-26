@@ -10,12 +10,10 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.1.0")
 }
 ```
-
-The coordinates work once 1.0.0 is released on Maven Central.
 
 ## 2. Write the bot
 
@@ -38,12 +36,12 @@ class Commands {
 
 ## 3. Configure and run
 
-```properties title="kiwi.properties"
-discord.token=YOUR_TOKEN
-discord.devGuild=YOUR_SERVER_ID
+```bash title=".env"
+DISCORD_TOKEN=YOUR_TOKEN
+DISCORD_DEV_GUILD=YOUR_SERVER_ID
 ```
 
-Keep this file out of version control, or use the `DISCORD_TOKEN` environment variable instead. Invite the bot with
+Keep this file out of version control. Invite the bot with
 the `bot` and `applications.commands` scopes, run it, and type `/ping`.
 
 ## Starter template

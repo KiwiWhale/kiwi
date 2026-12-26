@@ -1,7 +1,14 @@
 # 설정
 
-환경 변수, `./kiwi.properties`, 클래스패스의 `kiwi.properties` 순서로 우선합니다. `game.maxSides`의 환경 변수 이름은
-`GAME_MAX_SIDES`입니다.
+값은 환경 변수, `./.env`, `./kiwi.properties`, 클래스패스의 `kiwi.properties` 순서로 읽습니다. 토큰은 `.env`에,
+나머지는 `kiwi.properties`에 두세요. `game.maxSides`는 `GAME_MAX_SIDES`가 됩니다.
+
+```bash title=".env"
+DISCORD_TOKEN=YOUR_TOKEN
+DISCORD_DEV_GUILD=YOUR_SERVER_ID
+```
+
+`.env`에서는 환경 변수처럼 씁니다. `discord.devGuild`는 `DISCORD_DEV_GUILD`입니다. git에 올리지 마세요.
 
 ```kotlin
 @Config("game")

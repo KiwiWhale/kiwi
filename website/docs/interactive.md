@@ -42,3 +42,12 @@ val answer = bot.awaitEvent<MessageCreate> { it.message.channelId == channelId }
 
 Inject `DiscordBot` for `bot`. Waiting adds no intents, so enable them yourself (`intents += Intent.GUILD_MESSAGES`).
 Waits are lost when the bot restarts; use `@Button` for buttons that must keep working.
+
+## Messages, reactions and streams
+
+```kotlin
+val answer = bot.awaitMessage(channelId, userId) ?: return "Too slow."
+val reaction = bot.awaitReaction(messageId)
+
+bot.events<MessageCreate>().filter { it.message.channelId == channelId }.take(3).collect { }
+```

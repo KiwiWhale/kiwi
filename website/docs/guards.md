@@ -81,3 +81,14 @@ class Extras {
 
 Return the message to show, or `null` to let the call through. Your annotation can have values, which the check reads
 from `annotation`.
+
+## Asking before it runs
+
+```kotlin
+@Command("wipe", "Delete everything")
+@Confirm("Really delete everything?", yes = "Delete")
+fun wipe() = "Gone."
+```
+
+The other checks run first. Only the caller can answer, and the function runs only if they agree; after a minute with
+no answer it does not. It works on slash, user and message commands.

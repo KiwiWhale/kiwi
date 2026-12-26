@@ -93,3 +93,8 @@ class Weather {
 - `@UserInstall`은 사용자가 자기 계정에도 명령어를 설치할 수 있게 합니다. 전역 명령어에만 적용되므로
   `discord.devGuild`를 비우고, Developer Portal에서 사용자 설치를 켜세요.
 - `@ChannelTypes`는 `Channel` 옵션에서 고를 수 있는 채널 종류를 제한합니다.
+
+## 재시작
+
+전역 명령어는 지난 실행과 달라졌을 때만 디스코드에 보냅니다. 이전 상태는 저장소에 기억합니다. 다른 프로그램이 명령어를
+바꿨다면 `registerOnlyChanges = false`로 매번 보낼 수 있습니다.

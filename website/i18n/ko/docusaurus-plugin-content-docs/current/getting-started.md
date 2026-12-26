@@ -10,12 +10,10 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.1.0")
 }
 ```
-
-이 좌표는 1.0.0이 Maven Central에 배포된 뒤부터 사용할 수 있습니다.
 
 ## 2. 봇 작성
 
@@ -38,12 +36,12 @@ class Commands {
 
 ## 3. 설정하고 실행
 
-```properties title="kiwi.properties"
-discord.token=YOUR_TOKEN
-discord.devGuild=YOUR_SERVER_ID
+```bash title=".env"
+DISCORD_TOKEN=YOUR_TOKEN
+DISCORD_DEV_GUILD=YOUR_SERVER_ID
 ```
 
-이 파일은 버전 관리에서 제외하거나, 대신 `DISCORD_TOKEN` 환경 변수를 사용하세요. `bot`, `applications.commands`
+이 파일은 git에 올리지 마세요. `bot`, `applications.commands`
 스코프로 봇을 초대하고 실행한 뒤 `/ping`을 입력합니다.
 
 ## 시작 템플릿

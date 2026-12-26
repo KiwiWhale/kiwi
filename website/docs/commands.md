@@ -93,3 +93,8 @@ class Weather {
 - `@UserInstall` also lets people add the command to their account. It applies to global commands, so leave
   `discord.devGuild` empty, and enable user installs in the Developer Portal.
 - `@ChannelTypes` limits the channels a `Channel` option offers.
+
+## Restarts
+
+Global commands are sent to Discord only when they differ from the last run, which kiwi remembers in its store. Set
+`registerOnlyChanges = false` to send them every time, for example after another program changed them.

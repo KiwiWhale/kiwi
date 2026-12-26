@@ -1,19 +1,33 @@
-.demo { overflow: hidden; border: 1px solid rgba(155, 211, 63, 0.35); border-radius: 20px; box-shadow: 0 32px 64px -32px rgba(3, 20, 24, 0.55); background: var(--kw-code); }
-
-.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.6rem; background: #081c20; border-bottom: 1px solid #2b5159; }
-.tab {
-  padding: 0.45rem 0.95rem; border: 0; border-radius: 999px; background: transparent; color: #b9d2c9;
-  font: 700 0.9rem var(--ifm-font-family-base); cursor: pointer;
+/* Mobile first: a row of examples, then what the user sees, then the code behind it. */
+.demo {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'tabs' 'chat' 'code';
+  overflow: hidden; border: 1px solid rgba(155, 211, 63, 0.35); border-radius: 20px;
+  box-shadow: 0 32px 64px -32px rgba(3, 20, 24, 0.55); background: var(--kw-code);
 }
+
+.tabs {
+  grid-area: tabs; position: relative; display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.6rem;
+  background: #081c20; scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; padding: 0.5rem 0.9rem; border: 0; border-radius: 10px; background: rgba(244, 251, 228, 0.06);
+  color: #b9d2c9; font: 700 0.85rem var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
+  scroll-snap-align: center;
+}
+.tab::before { content: '#'; margin-right: 0.4rem; opacity: 0.55; }
 .tab:hover { color: var(--kw-cream); }
+.tab:focus-visible { outline: 2px solid var(--kw-green); outline-offset: -2px; }
 .tab[aria-selected='true'] { background: var(--kw-green); color: var(--kw-deep); }
 
-.panels { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-.code { min-width: 0; }
-.code > div { margin: 0; height: 100%; border-radius: 0; box-shadow: none; }
-.code pre { font-size: 0.82rem; }
+.code { grid-area: code; display: flex; flex-direction: column; min-width: 0; }
+.code > div { display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; }
+.code > div > div:last-child { flex: 1; min-height: 0; overflow: auto; }
+.code pre { font-size: 0.68rem; line-height: 1.65; }
+/* Wrapped rather than cut off: nothing should hide behind a sideways scroll on a phone. */
+.code pre code { box-sizing: border-box; width: 100%; min-width: 0; padding: 0.8rem 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.chat { display: flex; flex-direction: column; min-width: 0; min-height: 420px; background: var(--kw-chat); }
+.chat { grid-area: chat; display: flex; flex-direction: column; min-width: 0; min-height: 260px; background: var(--kw-chat); }
 .channel { padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--kw-line); font-weight: 800; }
 .log { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 1rem; margin: 0; padding: 1rem 1.1rem; list-style: none; }
 .message { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0.7rem; overflow-wrap: anywhere; }
@@ -77,11 +91,17 @@
 .modal .send { align-self: flex-end; }
 .note { margin: 0; padding: 0 1.1rem 0.8rem; color: var(--kw-muted); font-size: 0.78rem; }
 
-@media (max-width: 960px) {
-  .panels { grid-template-columns: minmax(0, 1fr); }
-  .chat { order: -1; min-height: 340px; }
-}
-@media (max-width: 600px) {
-  .tabs { gap: 0; }
-  .tab { padding: 0.45rem 0.6rem; font-size: 0.82rem; }
+/* Wide screens: the examples become a channel list, with code and chat side by side. */
+@media (min-width: 997px) {
+  .demo {
+    grid-template-columns: 11.5rem minmax(0, 1.55fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
+    grid-template-rows: 27.5rem;
+  }
+  .tabs { flex-direction: column; gap: 0.1rem; overflow: hidden auto; padding: 0.7rem 0.6rem; border-right: 1px solid #2b5159; }
+  .tab { padding: 0.45rem 0.7rem; background: transparent; text-align: left; font-size: 0.88rem; }
+  .tab:hover { background: rgba(244, 251, 228, 0.07); }
+  .tab[aria-selected='true'], .tab[aria-selected='true']:hover { background: var(--kw-green); }
+  .code pre { font-size: 0.78rem; }
+  .chat { min-height: 0; overflow: hidden; }
+  .log { min-height: 0; overflow: hidden; }
 }

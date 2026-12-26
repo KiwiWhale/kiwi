@@ -1,6 +1,14 @@
 # Configuration
 
-Values are read from environment variables, then `./kiwi.properties`, then `kiwi.properties` on the classpath.
+Values are read from environment variables, then `./.env`, then `./kiwi.properties`, then `kiwi.properties` on the
+classpath. Keep tokens in `.env` and everything else in `kiwi.properties`:
+
+```bash title=".env"
+DISCORD_TOKEN=YOUR_TOKEN
+DISCORD_DEV_GUILD=YOUR_SERVER_ID
+```
+
+In `.env` a key is written like an environment variable: `discord.devGuild` is `DISCORD_DEV_GUILD`. Never commit it.
 `game.maxSides` becomes `GAME_MAX_SIDES`.
 
 ```kotlin

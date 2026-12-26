@@ -24,9 +24,10 @@
 
 .features { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
 .features article { display: flex; flex-direction: column; grid-column: span 2; padding: 0.6rem 0.6rem 1.25rem; border-radius: 20px; background: var(--kw-chat); }
-.features article:nth-child(-n + 2) { grid-column: span 3; }
+.features article:nth-child(-n + 4) { grid-column: span 3; }
 .features article > div { margin: 0 0 1.1rem; box-shadow: none; }
 .features pre { min-height: 4.6rem; font-size: 0.82rem; }
+.features pre code, .build pre code { width: 100%; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; box-sizing: border-box; }
 .features h3 { margin: 0 0.75rem 0.35rem; font-size: 1.25rem; }
 .features p { margin: 0 0.75rem; word-break: keep-all; }
 
@@ -50,7 +51,7 @@
 .build p { margin: 0.75rem 0.25rem 0; color: #b9d2c9; font-size: 0.85rem; word-break: keep-all; }
 
 @media (max-width: 996px) {
-  .features article, .features article:nth-child(-n + 2) { grid-column: span 3; }
+  .features article, .features article:nth-child(-n + 4) { grid-column: span 3; }
   .setup { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 768px) {
@@ -60,5 +61,5 @@
   .wordmark { width: 230px; }
 }
 @media (max-width: 640px) {
-  .features article, .features article:nth-child(-n + 2) { grid-column: span 6; }
+  .features article, .features article:nth-child(-n + 4) { grid-column: span 6; }
 }

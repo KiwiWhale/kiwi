@@ -29,3 +29,8 @@ The file is not audio that ffmpeg understands, or the download is incomplete. Ch
 ## The voice module is missing
 
 `kiwi-voice` is only part of the build on Java 22 or newer. Check `java -version`.
+
+## `Switch these on before the bot can connect`
+
+The bot asks for a privileged intent that is off in the Developer Portal. Open the address in the message and turn on
+the switches it names.

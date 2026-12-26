@@ -59,6 +59,21 @@
   "mod.test": {
     "message": "디스코드에 접속하지 않고 핸들러를 실행합니다."
   },
+  "home.confirm.title": {
+    "message": "실행 전에 확인"
+  },
+  "home.confirm.text": {
+    "message": "어노테이션 하나면 명령어 앞에 확인·취소 버튼이 생깁니다."
+  },
+  "home.music.title": {
+    "message": "음악"
+  },
+  "home.music.text": {
+    "message": "내장 대기열 플레이어나 Lavalink 서버를 씁니다."
+  },
+  "mod.lavalink": {
+    "message": "Lavalink 서버로 음악을 재생합니다."
+  },
   "demo.command": {
     "message": "슬래시 명령어"
   },
@@ -70,6 +85,9 @@
   },
   "demo.event": {
     "message": "이벤트"
+  },
+  "demo.examples": {
+    "message": "예제"
   },
   "demo.chat": {
     "message": "채팅 미리보기"

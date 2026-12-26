@@ -68,3 +68,7 @@ html[data-theme='dark'] {
 .theme-code-block [class*='codeBlockTitle'] { background: var(--kw-code); color: #b9d2c9; border-bottom: 1px solid #2b5159; font-family: var(--ifm-font-family-monospace); }
 
 .footer--dark { --ifm-footer-background-color: #12343b; --ifm-footer-color: #cfe0d6; --ifm-footer-link-color: #f4fbe4; }
+
+/* Korean breaks between words, and a wide table scrolls instead of squeezing a column to one letter. */
+.markdown table { word-break: keep-all; }
+.markdown table th:first-child, .markdown table td:first-child { min-width: 7.5rem; }

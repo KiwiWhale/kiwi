@@ -34,7 +34,7 @@ A lookup returns null when the thing isn't cached.
 The last 1000 messages the gateway reported are kept, so `message(id)` works and deleted or edited messages can
 still be read: `MessageDelete.message`, `MessageUpdate.old`, `MessageBulkDelete.messages`. Change the number with
 `messageCacheSize`, or set 0 to keep none. Reading what others write needs the privileged `MESSAGE_CONTENT` intent.
-`DiscordClient.fetchMessage` asks Discord.
+`DiscordClient.message` asks Discord.
 
 ## All members
 
@@ -72,3 +72,23 @@ class Renames(private val client: DiscordClient) {
     }
 }
 ```
+
+## What is kept
+
+```kotlin
+kiwi<MyBot> {
+    cache {
+        members = MemberCachePolicy.VOICE or MemberCachePolicy.OWNER
+        presences = false
+        messages = 0
+    }
+}
+```
+
+The bot itself is always kept.
+
+## Hidden channels
+
+Discord sends channels the bot may not view with their real name and settings removed. `channel()` and `channels()`
+leave them out, `hiddenChannels()` lists them (only the id, type, position and category mean anything), and
+`Channel.isHidden` tells them apart.

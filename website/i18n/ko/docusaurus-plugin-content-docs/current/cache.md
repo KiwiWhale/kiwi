@@ -34,7 +34,7 @@ class Info(private val bot: DiscordBot) {
 게이트웨이가 알려 준 최근 메시지 1000개를 보관합니다. `message(id)`로 읽을 수 있고, 삭제되거나 수정된 메시지도
 `MessageDelete.message`, `MessageUpdate.old`, `MessageBulkDelete.messages`로 확인할 수 있습니다. 개수는
 `messageCacheSize`로 바꾸며 0이면 보관하지 않습니다. 다른 사람의 메시지 내용을 읽으려면 특권 인텐트
-`MESSAGE_CONTENT`가 필요합니다. `DiscordClient.fetchMessage`는 디스코드에 직접 요청합니다.
+`MESSAGE_CONTENT`가 필요합니다. `DiscordClient.message`는 디스코드에 직접 요청합니다.
 
 ## 전체 멤버
 
@@ -72,3 +72,23 @@ class Renames(private val client: DiscordClient) {
     }
 }
 ```
+
+## 무엇을 보관할지
+
+```kotlin
+kiwi<MyBot> {
+    cache {
+        members = MemberCachePolicy.VOICE or MemberCachePolicy.OWNER
+        presences = false
+        messages = 0
+    }
+}
+```
+
+봇 자신은 항상 보관합니다.
+
+## 가려진 채널
+
+디스코드는 봇이 볼 수 없는 채널을 이름과 설정을 지운 채 보냅니다. `channel()`과 `channels()`는 이런 채널을
+제외하고, `hiddenChannels()`로 따로 볼 수 있습니다(id, 종류, 위치, 카테고리만 의미가 있습니다).
+`Channel.isHidden`으로 구분합니다.

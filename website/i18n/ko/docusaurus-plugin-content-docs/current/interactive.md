@@ -43,3 +43,12 @@ val answer = bot.awaitEvent<MessageCreate> { it.message.channelId == channelId }
 `bot`은 `DiscordBot`을 주입받으면 됩니다. 기다리기만 해서는 인텐트가 추가되지 않으니 직접 켜세요
 (`intents += Intent.GUILD_MESSAGES`). 봇을 다시 시작하면 대기 중인 것은 사라집니다. 계속 동작해야 하는 버튼은
 `@Button`을 쓰세요.
+
+## 메시지, 반응, 스트림
+
+```kotlin
+val answer = bot.awaitMessage(channelId, userId) ?: return "시간이 지났습니다."
+val reaction = bot.awaitReaction(messageId)
+
+bot.events<MessageCreate>().filter { it.message.channelId == channelId }.take(3).collect { }
+```

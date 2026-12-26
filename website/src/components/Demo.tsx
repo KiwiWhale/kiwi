@@ -2,7 +2,7 @@ import { translate } from '@docusaurus/Translate';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import CodeBlock from '@theme/CodeBlock';
-import { type FormEvent, type ReactNode, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import styles from './Demo.module.css';
 import { type DemoId, samples, words } from './samples';
 
@@ -484,7 +484,17 @@ export default function Demo(): ReactNode {
   const [tab, setTab] = useState<DemoId>('command');
   const [active, setActive] = useState<[string, string]>(initial.command);
 
+  const rail = useRef<HTMLDivElement>(null);
   const { file, code } = samples(korean)[tab];
+
+  // On a narrow screen the examples are one scrolling row: keep the chosen one in view without moving the page.
+  useEffect(() => {
+    const row = rail.current;
+    const chosen = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (row && chosen) {
+      row.scrollTo({ left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2, behavior: 'smooth' });
+    }
+  }, [tab]);
   const Scene = scenes[tab];
   const tabs: [DemoId, string][] = [
     ['command', translate({ id: 'demo.command', message: 'Slash command' })],
@@ -501,7 +511,11 @@ export default function Demo(): ReactNode {
 
   return (
     <div className={styles.demo}>
-      <div className={styles.tabs} role="tablist">
+      <div
+        ref={rail}
+        className={styles.tabs}
+        role="tablist"
+        aria-label={translate({ id: 'demo.examples', message: 'Examples' })}>
         {tabs.map(([id, label]) => (
           <button
             key={id}
@@ -517,7 +531,6 @@ export default function Demo(): ReactNode {
           </button>
         ))}
       </div>
-      <div className={styles.panels}>
         <div className={styles.code}>
           <CodeBlock language="kotlin" title={file} metastring={lines(code, active)}>
             {code}
@@ -539,7 +552,6 @@ export default function Demo(): ReactNode {
             </p>
           )}
         </section>
-      </div>
     </div>
   );
 }
