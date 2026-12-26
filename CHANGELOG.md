@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0
+
+- `.env` files, and a message that says where to put a missing setting
+- The example and the template build one runnable jar (`shadowJar`)
+- Startup check that names the privileged intent switches that are off
+- `@Confirm` on commands
+- Unchanged global commands are not registered again (`registerOnlyChanges`)
+- Music: queue player in `kiwi-voice`, and the new `kiwi-lavalink` module
+- Message search, thread search and `Flow` versions of long lists, `purge` beyond 100 messages
+- `bot.events<E>()`, `awaitMessage`, `awaitReaction`
+- Cache settings with `MemberCachePolicy`, `loadMembersAtStartup`
+- Hidden channels are kept apart (`hiddenChannels`, `Channel.isHidden`)
+- More of the REST API: application commands, emojis, stickers, entitlements, webhooks and more
+- Shared rate limit buckets, the global limit, the gateway command limit and identify spacing for shards
+- `AudioSource.file` and `url` take a start position and volume
+- `DiscordClient.fetchMessage` is deprecated in favour of `message`
+- `User`, `Member` and `Channel` have new properties: recompile code built against 1.0.0
+
 ## 1.0.0 (2026-12-27)
 
 - `@Table`: `kiwi-exposed` creates missing tables at startup.

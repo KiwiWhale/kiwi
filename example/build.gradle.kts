@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 plugins {
     application
+    alias(libs.plugins.shadow)
 }
 
 val voice = findProject(":kiwi-voice") != null
@@ -38,4 +39,18 @@ application {
 
 tasks.named<JavaExec>("run") {
     workingDir = rootDir
+}
+
+// One jar with everything in it, for `java -jar`.
+tasks.shadowJar {
+    destinationDirectory.set(rootProject.layout.projectDirectory.dir("target"))
+    // Modules have service files of the same name: merge them, or all but one would be lost.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    mergeServiceFiles()
+    filesNotMatching("META-INF/services/**") { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+    manifest.attributes("Implementation-Version" to project.version, "Enable-Native-Access" to "ALL-UNNAMED")
+}
+
+tasks.assemble {
+    dependsOn(tasks.shadowJar)
 }

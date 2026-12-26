@@ -1,6 +1,4 @@
-discord.token=
-discord.devGuild=
-discord.owners=
+# Ordinary settings. Tokens belong in .env.
 game.maxSides=100
 database.url=jdbc:sqlite:data/bot.db
 # kiwi.voice.libdave=lib/libdave.dylib

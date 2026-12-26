@@ -10,7 +10,6 @@ plugins {
 
 dependencyResolutionManagement {
     repositories {
-        // mavenLocal() // until kiwi 1.0.0 is on Maven Central
         mavenCentral()
     }
 }

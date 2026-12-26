@@ -21,7 +21,12 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
       - uses: gradle/actions/setup-gradle@v4
+      # The API tests compare kiwi's requests with Discord's own description of the API.
+      - run: curl -fsSL -o "$RUNNER_TEMP/openapi.json" https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json
+        continue-on-error: true
       - run: chmod +x gradlew && ./gradlew build
+        env:
+          KIWI_OPENAPI: ${{ runner.temp }}/openapi.json
 
   docs:
     runs-on: ubuntu-latest

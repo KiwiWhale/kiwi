@@ -16,9 +16,10 @@
 
 <p align="center">
   <a href="https://kiwiwhale.github.io/kiwi/">Documentation</a> ·
+  <a href="#why-kiwi">Why kiwi</a> ·
+  <a href="#compare">Compare</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#components">Components</a> ·
-  <a href="#more-examples">More examples</a> ·
+  <a href="#music">Music</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -26,38 +27,155 @@
 
 ---
 
-**kiwi** is a Spring-style Kotlin framework for Discord bots. Write classes, add annotations, and let the framework create, connect and register them.
+**kiwi** is a coroutine-native Kotlin framework for Discord bots. A command is a function: its parameters are the options, its return value is the reply, and the framework creates, connects and registers the rest.
 
-<table>
-<tr>
-<td width="33%" valign="top">
-<h3 align="center">Annotations</h3>
-<p align="center">Commands, buttons and events are plain functions with an annotation.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">One line to start</h3>
-<p align="center"><code>kiwi&lt;MyBot&gt;()</code> scans, wires, registers and connects.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">Every component</h3>
-<p align="center">Buttons, select menus, modals and Components V2 layouts.</p>
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-<h3 align="center">Own client</h3>
-<p align="center">Its own gateway and REST client. No JDA or Kord underneath.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">Safe by default</h3>
-<p align="center">Nobody is pinged by accident and errors never reach users.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">Testable</h3>
-<p align="center">Run the whole bot in a test, without a token or network.</p>
-</td>
-</tr>
-</table>
+```kotlin
+@Component
+class Commands(private val store: Store) {
+    @Command("work", "Earn coins")
+    @Cooldown(seconds = 60)
+    fun work(context: CommandContext) = "${store.increment("coins.${context.user.id}", 10)} coins"
+}
+```
+
+## Why kiwi
+
+The parts you would otherwise build yourself are already there.
+
+### It tells you what is wrong before Discord drops you
+
+A privileged intent that is switched off normally shows up as close code 4014. kiwi checks before connecting and names the switch:
+
+```text
+Switch these on before the bot can connect:
+  - Server Members Intent (for GUILD_MEMBERS)
+https://discord.com/developers/applications/<your id>/bot  ->  Privileged Gateway Intents
+```
+
+### One annotation asks "are you sure?"
+
+```kotlin
+@Command("wipe", "Delete everything")
+@Confirm("Really delete everything?", yes = "Delete")
+fun wipe() = "Gone."
+```
+
+Only the caller can press the buttons, and the function runs only if they agree.
+
+### The whole bot runs in a unit test
+
+```kotlin
+@Test
+fun ping() = kiwiTest<MyBot> {
+    assertEquals("pong", slash("ping").content)
+}
+```
+
+No token, no network: slash commands, buttons, modals and events against a fake Discord.
+
+### And the rest
+
+- **Restarts skip registration** when the global commands have not changed.
+- **Requests are checked against Discord's OpenAPI description** in kiwi's own tests.
+- **Music, database and translations** are modules of the same project, wired by dependency injection.
+- **Safe by default:** nobody is pinged by accident, and exception text never reaches users.
+
+## Compare
+
+Checked on 27 December 2026 against kiwi 1.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1 and [JDA](https://github.com/discord-jda/JDA) 6.8.0.
+
+| | kiwi | Kord | JDA |
+|---|---|---|---|
+| Written in | Kotlin | Kotlin | Java |
+| License | Apache-2.0 | MIT | Apache-2.0 |
+| Runs on | JVM 21+ | JVM and JS | Java 8+ |
+| Coroutines | built in | built in | with jda-ktx |
+| Command framework | built in: annotations or DSL | with Kord Extensions | builders and listeners |
+| Dependency injection and config | built in | — | — |
+| Test kit with a fake Discord | built in | — | — |
+| Voice | `kiwi-voice`, Java 22+ | experimental | with a DAVE library |
+| Music queue | built in, or `kiwi-lavalink` | — | third-party libraries |
+| Hidden (obfuscated) channels | yes | snapshot builds | yes, since 6.7.0 |
+| Message search | yes | — | yes, since 6.5.0 |
+| Track record | new | established | the longest and widest |
+
+"—" means the project does not list it as its own feature; a separate library may cover it.
+
+**Pick something else when** you need Java 8 to 20 or years of production use and answers online (JDA), or Kotlin on JavaScript and close access to the raw API (Kord). kiwi is young, has a small community, has not been proven on very large bots, and runs its shards in one process.
+
+## Quick start
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.5.0"
+    application
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.1.0")
+    testImplementation(kotlin("test"))
+}
+
+application {
+    mainClass.set("mybot.MyBotKt")
+}
+```
+
+`src/main/kotlin/mybot/MyBot.kt`
+
+```kotlin
+package mybot
+
+@KiwiApplication
+class MyBot
+
+fun main() = kiwi<MyBot>()
+
+@Component
+class Commands {
+    @Command("ping", "Check that the bot is alive")
+    fun ping() = "pong"
+}
+```
+
+`.env`
+
+```bash
+DISCORD_TOKEN=YOUR_TOKEN
+DISCORD_DEV_GUILD=YOUR_SERVER_ID
+```
+
+Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. If it stops with `Cannot register commands`, the bot is not in that server yet: invite it and run again. Keep `.env` out of git. Other settings go in `kiwi.properties`.
+
+> Registration **replaces** the application's command list with the commands in your code.
+
+<details>
+<summary><b>Startup log of the example bot</b></summary>
+<br>
+
+```text
+  ██   ██   ██████   ██      ██   ██████
+  ██  ██      ██     ██      ██     ██
+  █████       ██     ██  ██  ██     ██
+  ██  ██      ██     ██ ████ ██     ██
+  ██   ██   ██████    ███  ███    ██████
+
+  Discord bots, made simple.   v1.1.0 · Java 25
+
+INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
+INFO  kiwi.discord - Registered 28 command(s) globally
+INFO  example - Logged in as kiwi
+INFO  kiwi - ExampleBot started in 475 ms (12 components)
+```
+
+</details>
 
 ## Features
 
@@ -85,85 +203,14 @@
 | Exposed | DSL and DAO with HikariCP: SQLite, PostgreSQL, MySQL, MariaDB, H2, tables created by `@Table` (`kiwi-exposed`) |
 | Voice | join, play, queue, record, end-to-end encrypted (`kiwi-voice`) |
 | Worker bots | one jar, several bot accounts, one per voice channel (`discord.workers`) |
+| Confirmation | `@Confirm` on a command |
+| Music | `connection.player`, `Lavalink` (`kiwi-voice`, `kiwi-lavalink`) |
+| Search and history | `searchMessages`, `historyFlow`, `purge`, `membersFlow` |
+| Waiting and streams | `awaitMessage`, `awaitReaction`, `bot.events<E>()` as a `Flow` |
+| Cache policy and hidden channels | `cache { }`, `MemberCachePolicy`, `cache.hiddenChannels` |
 | Testing | `kiwiTest` `FakeDiscord` |
 
 To start a bot, copy the [`template`](template) folder.
-
-## Quick start
-
-`build.gradle.kts`
-
-```kotlin
-plugins {
-    kotlin("jvm") version "2.5.0"
-    application
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
-    testImplementation(kotlin("test"))
-}
-
-application {
-    mainClass.set("mybot.MyBotKt")
-}
-```
-
-> The coordinates work once 1.0.0 is released on Maven Central. Until then, run `./gradlew publishToMavenLocal` in this repository, add `mavenLocal()`, and use `io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0`.
-
-`src/main/kotlin/mybot/MyBot.kt`
-
-```kotlin
-package mybot
-
-@KiwiApplication
-class MyBot
-
-fun main() = kiwi<MyBot>()
-
-@Component
-class Commands {
-    @Command("ping", "Check that the bot is alive")
-    fun ping() = "pong"
-}
-```
-
-`kiwi.properties`
-
-```properties
-discord.token=YOUR_TOKEN
-discord.devGuild=YOUR_SERVER_ID
-```
-
-Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. If it stops with `Cannot register commands`, the bot is not in that server yet: invite it and run again. Keep `kiwi.properties` out of git, or use the `DISCORD_TOKEN` environment variable.
-
-> Registration **replaces** the application's command list with the commands in your code.
-
-<details>
-<summary><b>Startup log of the example bot</b></summary>
-<br>
-
-```text
-  ██   ██   ██████   ██      ██   ██████
-  ██  ██      ██     ██      ██     ██
-  █████       ██     ██  ██  ██     ██
-  ██  ██      ██     ██ ████ ██     ██
-  ██   ██   ██████    ███  ███    ██████
-
-  Discord bots, made simple.   v1.0.0 · Java 25
-
-INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
-INFO  kiwi.discord - Registered 28 command(s) globally
-INFO  example - Logged in as kiwi
-INFO  kiwi - ExampleBot started in 475 ms (12 components)
-```
-
-</details>
 
 ## Components
 
@@ -422,6 +469,41 @@ class BotTest {
 
 </details>
 
+## Music
+
+`kiwi-voice` plays through the bot itself (Java 22+, ffmpeg and libdave):
+
+```kotlin
+@Component
+class Music(private val voice: Voice) {
+    @GuildOnly
+    @Command("play", "Play a local file")
+    suspend fun play(context: CommandContext): String {
+        val connection = voice.join(context) ?: return "Join a voice channel first."
+        connection.player.play(Track.file(Path.of("sounds/song.mp3")))
+        return "Queued."
+    }
+}
+```
+
+`kiwi-lavalink` hands the work to a [Lavalink](https://lavalink.dev) server:
+
+```kotlin
+@Component
+class Radio(private val lavalink: Lavalink) {
+    @GuildOnly
+    @Command("radio", "Play from a link or a search")
+    suspend fun radio(context: CommandContext, query: String): String {
+        val player = lavalink.join(context) ?: return "Join a voice channel first."
+        val track = lavalink.load("ytsearch:$query").first ?: return "Nothing found."
+        player.play(track)
+        return "Queued ${track.title}."
+    }
+}
+```
+
+Both have a queue, skip, pause, seek, volume, loop and player events. YouTube search needs the source plugin on your Lavalink server. Use one of the two in a server, not both.
+
 ## Modules
 
 | Module | Role |
@@ -431,10 +513,11 @@ class BotTest {
 | [`kiwi-data`](kiwi-data) | Database and migrations |
 | [`kiwi-exposed`](kiwi-exposed) | Exposed DSL and DAO with HikariCP |
 | [`kiwi-voice`](kiwi-voice) | Voice playback and recording, Java 22+ |
+| [`kiwi-lavalink`](kiwi-lavalink) | Music through a Lavalink server |
 | [`kiwi-test`](kiwi-test) | Tests against a fake Discord |
 | [`example`](example) | A complete bot |
 
-Run the example with `./gradlew :example:run`. `./gradlew build` puts the jars in `target/`.
+Run the example with `./gradlew :example:run`, or build one runnable jar with `./gradlew :example:shadowJar` and start it with `java -jar target/example-1.1.0-all.jar`. `./gradlew build` puts the jars in `target/`.
 
 ## Documentation
 

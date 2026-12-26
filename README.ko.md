@@ -16,9 +16,10 @@
 
 <p align="center">
   <a href="https://kiwiwhale.github.io/kiwi/ko/">문서</a> ·
+  <a href="#왜-kiwi인가">왜 kiwi인가</a> ·
+  <a href="#비교">비교</a> ·
   <a href="#빠른-시작">빠른 시작</a> ·
-  <a href="#컴포넌트">컴포넌트</a> ·
-  <a href="#더-많은-예제">더 많은 예제</a> ·
+  <a href="#음악">음악</a> ·
   <a href="CHANGELOG.md">변경 기록</a>
 </p>
 
@@ -26,38 +27,155 @@
 
 ---
 
-**kiwi**는 디스코드 봇을 위한 Spring 스타일 Kotlin 프레임워크입니다. 클래스를 쓰고 어노테이션을 붙이면 프레임워크가 만들고, 연결하고, 등록합니다.
+**kiwi**는 코루틴 네이티브 Kotlin 디스코드 봇 프레임워크입니다. 명령어는 그냥 함수입니다. 매개변수가 옵션이 되고, 반환값이 답장이 되고, 나머지 생성·연결·등록은 프레임워크가 합니다.
 
-<table>
-<tr>
-<td width="33%" valign="top">
-<h3 align="center">어노테이션</h3>
-<p align="center">명령어, 버튼, 이벤트는 어노테이션을 붙인 평범한 함수입니다.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">한 줄로 시작</h3>
-<p align="center"><code>kiwi&lt;MyBot&gt;()</code> 하나로 스캔, 주입, 등록, 연결까지 합니다.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">모든 컴포넌트</h3>
-<p align="center">버튼, 선택 메뉴, 모달, Components V2 레이아웃.</p>
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-<h3 align="center">자체 클라이언트</h3>
-<p align="center">게이트웨이와 REST를 직접 구현했습니다. JDA, Kord를 쓰지 않습니다.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">기본이 안전</h3>
-<p align="center">실수로 멘션이 가지 않고, 내부 오류가 사용자에게 보이지 않습니다.</p>
-</td>
-<td width="33%" valign="top">
-<h3 align="center">쉬운 테스트</h3>
-<p align="center">토큰과 네트워크 없이 봇 전체를 테스트합니다.</p>
-</td>
-</tr>
-</table>
+```kotlin
+@Component
+class Commands(private val store: Store) {
+    @Command("work", "코인 벌기")
+    @Cooldown(seconds = 60)
+    fun work(context: CommandContext) = "${store.increment("coins.${context.user.id}", 10)} 코인"
+}
+```
+
+## 왜 kiwi인가
+
+직접 만들어야 했던 부분이 이미 들어 있습니다.
+
+### 디스코드가 끊기 전에 원인을 알려 줍니다
+
+특권 인텐트를 켜지 않으면 보통 종료 코드 4014만 보입니다. kiwi는 연결 전에 확인하고 어떤 스위치를 켜야 하는지 알려 줍니다.
+
+```text
+Switch these on before the bot can connect:
+  - Server Members Intent (for GUILD_MEMBERS)
+https://discord.com/developers/applications/<your id>/bot  ->  Privileged Gateway Intents
+```
+
+### 어노테이션 하나로 "정말 할까요?"
+
+```kotlin
+@Command("wipe", "전부 삭제")
+@Confirm("정말 전부 삭제할까요?", yes = "삭제", no = "취소")
+fun wipe() = "삭제했습니다."
+```
+
+명령어를 실행한 사람만 버튼을 누를 수 있고, 동의했을 때만 함수가 실행됩니다.
+
+### 봇 전체를 단위 테스트로 돌립니다
+
+```kotlin
+@Test
+fun ping() = kiwiTest<MyBot> {
+    assertEquals("pong", slash("ping").content)
+}
+```
+
+토큰도 네트워크도 필요 없습니다. 슬래시 명령어, 버튼, 모달, 이벤트를 가짜 디스코드에서 검사합니다.
+
+### 그 밖에
+
+- 전역 명령어가 바뀌지 않았으면 **재시작할 때 다시 등록하지 않습니다.**
+- kiwi 자체 테스트가 **요청을 디스코드 OpenAPI 명세와 대조**합니다.
+- **음악, 데이터베이스, 번역**이 같은 프로젝트의 모듈이며 의존성 주입으로 연결됩니다.
+- **기본이 안전합니다.** 실수로 누군가를 멘션하지 않고, 예외 메시지가 사용자에게 노출되지 않습니다.
+
+## 비교
+
+2026년 12월 27일에 kiwi 1.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0 기준으로 확인했습니다.
+
+| | kiwi | Kord | JDA |
+|---|---|---|---|
+| 작성 언어 | Kotlin | Kotlin | Java |
+| 라이선스 | Apache-2.0 | MIT | Apache-2.0 |
+| 실행 환경 | JVM 21+ | JVM, JS | Java 8+ |
+| 코루틴 | 내장 | 내장 | jda-ktx 추가 |
+| 명령어 프레임워크 | 내장: 어노테이션 또는 DSL | Kord Extensions 추가 | 빌더와 리스너 |
+| 의존성 주입·설정 | 내장 | — | — |
+| 가짜 디스코드 테스트 도구 | 내장 | — | — |
+| 음성 | `kiwi-voice`, Java 22+ | 실험 단계 | DAVE 라이브러리 추가 |
+| 음악 대기열 | 내장 또는 `kiwi-lavalink` | — | 외부 라이브러리 |
+| 가려진(난독화) 채널 | 지원 | 스냅샷 빌드 | 6.7.0부터 지원 |
+| 메시지 검색 | 지원 | — | 6.5.0부터 지원 |
+| 검증된 기간 | 신생 | 안정적 | 가장 길고 넓음 |
+
+"—"는 해당 프로젝트가 자체 기능으로 안내하지 않는다는 뜻입니다. 별도 라이브러리가 있을 수 있습니다.
+
+**다른 것을 고르는 편이 나은 경우:** Java 8~20이 필요하거나, 오랜 실사용 검증과 많은 질문·답변 자료가 중요하면 JDA, JavaScript에서 도는 Kotlin이나 원본 API에 가까운 접근이 필요하면 Kord입니다. kiwi는 신생 프로젝트라 커뮤니티가 작고, 대형 봇에서 검증되지 않았으며, 샤드는 한 프로세스에서만 돌립니다.
+
+## 빠른 시작
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.5.0"
+    application
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.1.0")
+    testImplementation(kotlin("test"))
+}
+
+application {
+    mainClass.set("mybot.MyBotKt")
+}
+```
+
+`src/main/kotlin/mybot/MyBot.kt`
+
+```kotlin
+package mybot
+
+@KiwiApplication
+class MyBot
+
+fun main() = kiwi<MyBot>()
+
+@Component
+class Commands {
+    @Command("ping", "봇이 살아 있는지 확인")
+    fun ping() = "pong"
+}
+```
+
+`.env`
+
+```bash
+DISCORD_TOKEN=YOUR_TOKEN
+DISCORD_DEV_GUILD=YOUR_SERVER_ID
+```
+
+`./gradlew run`으로 실행하고, 로그에 나온 초대 링크를 연 다음 `/ping`을 입력합니다. `Cannot register commands`로 멈추면 봇이 아직 그 서버에 없는 것이니, 초대한 뒤 다시 실행하세요. `.env`는 git에 올리지 마세요. 다른 설정은 `kiwi.properties`에 씁니다.
+
+> 명령어 등록은 애플리케이션의 명령어 목록을 코드에 있는 것으로 **교체**합니다.
+
+<details>
+<summary><b>예제 봇의 시작 로그</b></summary>
+<br>
+
+```text
+  ██   ██   ██████   ██      ██   ██████
+  ██  ██      ██     ██      ██     ██
+  █████       ██     ██  ██  ██     ██
+  ██  ██      ██     ██ ████ ██     ██
+  ██   ██   ██████    ███  ███    ██████
+
+  Discord bots, made simple.   v1.1.0 · Java 25
+
+INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
+INFO  kiwi.discord - Registered 28 command(s) globally
+INFO  example - Logged in as kiwi
+INFO  kiwi - ExampleBot started in 475 ms (12 components)
+```
+
+</details>
 
 ## 기능
 
@@ -85,85 +203,14 @@
 | Exposed | HikariCP와 DSL·DAO, `@Table` 자동 생성: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
 | 음성 | 참가, 재생, 대기열, 녹음, 종단 간 암호화 (`kiwi-voice`) |
 | 워커 봇 | jar 하나로 봇 계정 여러 개, 음성 채널마다 하나 (`discord.workers`) |
+| 실행 확인 | 명령어에 `@Confirm` |
+| 음악 | `connection.player`, `Lavalink` (`kiwi-voice`, `kiwi-lavalink`) |
+| 검색과 기록 | `searchMessages`, `historyFlow`, `purge`, `membersFlow` |
+| 대기와 스트림 | `awaitMessage`, `awaitReaction`, `Flow`로 받는 `bot.events<E>()` |
+| 캐시 정책과 가려진 채널 | `cache { }`, `MemberCachePolicy`, `cache.hiddenChannels` |
 | 테스트 | `kiwiTest` `FakeDiscord` |
 
 봇을 시작하려면 [`template`](template) 폴더를 복사하세요.
-
-## 빠른 시작
-
-`build.gradle.kts`
-
-```kotlin
-plugins {
-    kotlin("jvm") version "2.5.0"
-    application
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
-    testImplementation(kotlin("test"))
-}
-
-application {
-    mainClass.set("mybot.MyBotKt")
-}
-```
-
-> 위 좌표는 1.0.0이 Maven Central에 배포된 뒤부터 동작합니다. 그 전에는 이 저장소에서 `./gradlew publishToMavenLocal`을 실행하고, `mavenLocal()`을 추가한 뒤 `io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0`을 사용하세요.
-
-`src/main/kotlin/mybot/MyBot.kt`
-
-```kotlin
-package mybot
-
-@KiwiApplication
-class MyBot
-
-fun main() = kiwi<MyBot>()
-
-@Component
-class Commands {
-    @Command("ping", "봇이 살아 있는지 확인")
-    fun ping() = "pong"
-}
-```
-
-`kiwi.properties`
-
-```properties
-discord.token=YOUR_TOKEN
-discord.devGuild=YOUR_SERVER_ID
-```
-
-`./gradlew run`으로 실행하고, 로그에 나온 초대 링크를 연 다음 `/ping`을 입력합니다. `Cannot register commands`로 멈추면 봇이 아직 그 서버에 없는 것이니, 초대한 뒤 다시 실행하세요. `kiwi.properties`는 git에 올리지 말고, 원하면 `DISCORD_TOKEN` 환경 변수를 쓰세요.
-
-> 명령어 등록은 애플리케이션의 명령어 목록을 코드에 있는 것으로 **교체**합니다.
-
-<details>
-<summary><b>예제 봇의 시작 로그</b></summary>
-<br>
-
-```text
-  ██   ██   ██████   ██      ██   ██████
-  ██  ██      ██     ██      ██     ██
-  █████       ██     ██  ██  ██     ██
-  ██  ██      ██     ██ ████ ██     ██
-  ██   ██   ██████    ███  ███    ██████
-
-  Discord bots, made simple.   v1.0.0 · Java 25
-
-INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
-INFO  kiwi.discord - Registered 28 command(s) globally
-INFO  example - Logged in as kiwi
-INFO  kiwi - ExampleBot started in 475 ms (12 components)
-```
-
-</details>
 
 ## 컴포넌트
 
@@ -422,6 +469,41 @@ class BotTest {
 
 </details>
 
+## 음악
+
+`kiwi-voice`는 봇이 직접 재생합니다 (Java 22+, ffmpeg, libdave 필요).
+
+```kotlin
+@Component
+class Music(private val voice: Voice) {
+    @GuildOnly
+    @Command("play", "로컬 파일 재생")
+    suspend fun play(context: CommandContext): String {
+        val connection = voice.join(context) ?: return "먼저 음성 채널에 들어가 주세요."
+        connection.player.play(Track.file(Path.of("sounds/song.mp3")))
+        return "대기열에 넣었습니다."
+    }
+}
+```
+
+`kiwi-lavalink`는 [Lavalink](https://lavalink.dev) 서버에 맡깁니다.
+
+```kotlin
+@Component
+class Radio(private val lavalink: Lavalink) {
+    @GuildOnly
+    @Command("radio", "링크나 검색어로 재생")
+    suspend fun radio(context: CommandContext, query: String): String {
+        val player = lavalink.join(context) ?: return "먼저 음성 채널에 들어가 주세요."
+        val track = lavalink.load("ytsearch:$query").first ?: return "찾지 못했습니다."
+        player.play(track)
+        return "${track.title}을(를) 넣었습니다."
+    }
+}
+```
+
+둘 다 대기열, 건너뛰기, 일시정지, 탐색, 음량, 반복, 재생 이벤트를 지원합니다. 유튜브 검색은 Lavalink 서버에 소스 플러그인이 필요합니다. 한 서버에서는 둘 중 하나만 쓰세요.
+
 ## 모듈
 
 | 모듈 | 역할 |
@@ -431,10 +513,11 @@ class BotTest {
 | [`kiwi-data`](kiwi-data) | 데이터베이스와 마이그레이션 |
 | [`kiwi-exposed`](kiwi-exposed) | HikariCP와 Exposed DSL·DAO |
 | [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
+| [`kiwi-lavalink`](kiwi-lavalink) | Lavalink 서버를 통한 음악 |
 | [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
 | [`example`](example) | 전체 예제 봇 |
 
-예제는 `./gradlew :example:run`으로 실행합니다. `./gradlew build`를 하면 jar가 `target/`에 생깁니다.
+예제는 `./gradlew :example:run`으로 실행합니다. `./gradlew build`를 하면 jar가 `target/`에 생깁니다. 실행 가능한 jar 하나로 만들려면 `./gradlew :example:shadowJar` 뒤에 `java -jar target/example-1.1.0-all.jar`로 실행합니다.
 
 ## 문서
 

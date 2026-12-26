@@ -3,12 +3,16 @@
 A starting point for a bot made with [kiwi](https://github.com/KiwiWhale/kiwi). Copy this folder and rename it.
 
 ```bash
-cp kiwi.properties.example kiwi.properties   # then put your token in it
+cp .env.example .env      # then put your token in it
 ./gradlew run
-./gradlew test                               # needs no token
+./gradlew test            # needs no token
 ```
 
-Never commit `kiwi.properties`.
+To run it elsewhere, build one jar with everything in it and start it next to your `.env`:
 
-Until kiwi 1.0.0 is on Maven Central, run `./gradlew publishToMavenLocal` in the kiwi repository and remove the `//`
-in front of `mavenLocal()` in `settings.gradle.kts`.
+```bash
+./gradlew shadowJar
+java -jar build/libs/*-all.jar
+```
+
+Never commit `.env`. Other settings can go in `kiwi.properties` (see `kiwi.properties.example`).

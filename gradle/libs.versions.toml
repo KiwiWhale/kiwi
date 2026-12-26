@@ -16,3 +16,4 @@ hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 maven-publish = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
+shadow = { id = "com.gradleup.shadow", version = "9.6.1" }

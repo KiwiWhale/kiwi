@@ -34,7 +34,7 @@ Never commit the key or the token.
 
 1. Set `version` in `build.gradle.kts`, the version in the READMEs and guides, and update `CHANGELOG.md`.
 2. Run `./gradlew build`, commit and push.
-3. Push a tag that matches the version: `git tag v1.0.0 && git push origin v1.0.0`
+3. Push a tag that matches the version: `git tag v1.1.0 && git push origin v1.1.0`
 4. When the `Release` workflow has finished, open the deployment on the Central Portal and press **Publish**.
 
 A published version cannot be changed or deleted.
