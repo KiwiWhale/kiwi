@@ -16,19 +16,24 @@ private const val GRAY = "\u001B[90m"
 private const val YELLOW = "\u001B[33m"
 private const val RED = "\u001B[31m"
 
-private val art = listOf("╻┏ ╻╻ ╻╻", "┣┻┓┃┃╻┃┃", "╹ ╹╹┗┻┛╹")
+private val art = listOf(
+    "██   ██   ██████   ██      ██   ██████",
+    "██  ██      ██     ██      ██     ██",
+    "█████       ██     ██  ██  ██     ██",
+    "██  ██      ██     ██ ████ ██     ██",
+    "██   ██   ██████    ███  ███    ██████",
+)
 
 internal fun colorsSupported(environment: Map<String, String> = System.getenv()): Boolean =
     "NO_COLOR" !in environment && environment["TERM"].let { it != null && it != "dumb" }
 
-internal fun banner(color: Boolean, charset: Charset): String {
-    // Some Windows code pages lack these characters.
-    val lines = if (art.all(charset.newEncoder()::canEncode)) art else listOf("", "kiwi", "")
-    val (start, end, gray) = if (color) Triple(GREEN, RESET, GRAY) else Triple("", "", "")
-    return lines.mapIndexed { index, line ->
-        val tagline = if (index == 1) "   ${gray}Discord bots, made simple.$end" else ""
-        "  $start$line$end$tagline"
-    }.joinToString("\n", prefix = "\n", postfix = "\n")
+internal fun banner(color: Boolean, charset: Charset, version: String? = null, java: Int = Runtime.version().feature()): String {
+    // Some Windows code pages lack the block character.
+    val lines = if (art.all(charset.newEncoder()::canEncode)) art else listOf("KIWI")
+    val (green, gray, end) = if (color) Triple(GREEN, GRAY, RESET) else Triple("", "", "")
+    val logo = lines.joinToString("\n") { "  $green$it$end" }
+    val details = listOfNotNull(version?.let { "v$it" }, "Java $java").joinToString(" · ")
+    return "\n$logo\n\n  Discord bots, made simple.   $gray$details$end\n"
 }
 
 /** Level names stay English whatever the system language is. */
@@ -79,5 +84,7 @@ internal fun printBanner() {
     if (Configuration.load()["kiwi.banner"] == "false") return
     val name = System.getProperty("stdout.encoding")
     val charset = if (name == null) Charset.defaultCharset() else Charset.forName(name)
-    println(banner(colorsSupported(), charset))
+    // Read from the jar, so it is absent when running from class directories.
+    val version = Application::class.java.`package`?.implementationVersion
+    println(banner(colorsSupported(), charset, version))
 }

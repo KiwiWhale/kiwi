@@ -2,20 +2,31 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 plugins {
+    base
     alias(libs.plugins.kotlin.jvm) apply false
 }
 
 allprojects {
     group = "io.github.kiwiwhale.kiwi"
     version = "0.1.0"
+}
 
-    // Everything that gets built lands in target/ at the root, one folder per module.
-    val target = rootProject.layout.projectDirectory.dir("target")
-    layout.buildDirectory.set(if (this == rootProject) target else target.dir(name))
+// target/ holds the built jars and nothing else.
+val jars = layout.projectDirectory.dir("target")
+
+tasks.named<Delete>("clean") {
+    delete(jars)
 }
 
 subprojects {
     apply(plugin = "org.jetbrains.kotlin.jvm")
+
+    layout.buildDirectory.set(rootProject.layout.buildDirectory.dir(name))
+
+    tasks.named<Jar>("jar") {
+        destinationDirectory.set(jars)
+        manifest.attributes("Implementation-Version" to project.version)
+    }
 
     extensions.configure<KotlinJvmProjectExtension> {
         compilerOptions {

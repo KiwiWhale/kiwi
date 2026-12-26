@@ -20,9 +20,10 @@ class ConsoleTest {
     }
 
     @Test
-    fun `banner has no slashes`() {
-        val banner = banner(color = false, Charsets.UTF_8)
+    fun `banner spells KIWI without slashes`() {
+        val banner = banner(color = false, Charsets.UTF_8, version = "1.2.3", java = 25)
         assertTrue('/' !in banner && '\\' !in banner)
-        assertContains(banner(color = false, Charsets.US_ASCII), "kiwi")
+        assertContains(banner, "v1.2.3 · Java 25")
+        assertContains(banner(color = false, Charsets.US_ASCII), "KIWI")
     }
 }

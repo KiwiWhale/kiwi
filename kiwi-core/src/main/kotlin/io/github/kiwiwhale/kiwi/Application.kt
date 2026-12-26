@@ -7,6 +7,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Path
+import java.util.ServiceLoader
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.reflect.KClass
 import kotlin.reflect.KVisibility
@@ -19,6 +20,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     private val started = ArrayList<PluginInstance>()
     private var stopHandlers: List<Handler> = emptyList()
     private val stopped = AtomicBoolean()
+    private val resources = ArrayList<AutoCloseable>()
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val container = Container(configuration)
@@ -34,6 +36,13 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         return plugin.create(this, configure).also { plugins[plugin] = it }
     }
 
+    fun isInstalled(plugin: Plugin<*, *>): Boolean = plugin in plugins
+
+    /** Closes [resource] after every plugin has stopped, so running handlers can still use it. */
+    fun closeOnStop(resource: AutoCloseable) {
+        resources.add(resource)
+    }
+
     @Suppress("UNCHECKED_CAST")
     fun <C : Any, P : PluginInstance> plugin(plugin: Plugin<C, P>): P =
         plugins[plugin] as P? ?: throw KiwiException("Install ${plugin::class.simpleName} first")
@@ -42,6 +51,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
 
     suspend fun startSuspending() {
         val began = System.nanoTime()
+        ServiceLoader.load(AutoConfiguration::class.java, root.java.classLoader).forEach { it.configure(this) }
         container.register(*scanComponents(root).toTypedArray())
         val components = container.createAll()
         val handlers = findHandlers(components)
@@ -69,6 +79,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         if (!stopped.compareAndSet(false, true)) return
         stopHandlers.forEach { safely(it.name) { it.call() } }
         started.asReversed().forEach { safely("plugin") { it.stop() } }
+        resources.asReversed().forEach { safely("resource") { it.close() } }
         scope.cancel()
     }
 
