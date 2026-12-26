@@ -1,0 +1,139 @@
+package io.github.kiwiwhale.kiwi.discord
+
+import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.http.RestClient
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+private const val EPHEMERAL_FLAG = 64
+
+/** Picks the right endpoint for each reply depending on what was already sent. */
+internal class Responder(
+    private val rest: RestClient,
+    private val applicationId: String,
+    private val interactionId: String,
+    private val token: String,
+    val ephemeralByDefault: Boolean,
+) {
+    private enum class State { NONE, DEFERRED, DEFERRED_UPDATE, REPLIED }
+
+    private val mutex = Mutex()
+    private var state = State.NONE
+    private var deferredEphemeral = false
+
+    private val original get() = "/webhooks/$applicationId/$token/messages/@original"
+
+    suspend fun reply(message: OutgoingMessage) = exclusive {
+        val ephemeral = message.ephemeral || ephemeralByDefault
+        when (state) {
+            State.NONE -> {
+                callback(4, message.json.withFlags(ephemeral), message.files)
+                state = State.REPLIED
+            }
+            State.DEFERRED -> {
+                if (ephemeral && !deferredEphemeral) {
+                    throw KiwiException("The reply was already deferred publicly. Add @Ephemeral to the handler.")
+                }
+                rest.request("PATCH", original, message.json, message.files)
+                state = State.REPLIED
+            }
+            State.DEFERRED_UPDATE, State.REPLIED -> followUpNow(message.json.withFlags(ephemeral), message.files)
+        }
+    }
+
+    suspend fun followUp(message: OutgoingMessage) = reply(message)
+
+    suspend fun update(message: OutgoingMessage) = exclusive {
+        if (state == State.NONE) callback(7, message.json, message.files)
+        else rest.request("PATCH", original, message.json, message.files)
+        state = State.REPLIED
+    }
+
+    suspend fun defer(ephemeral: Boolean) = exclusive {
+        if (state == State.NONE) deferNow(ephemeral)
+    }
+
+    suspend fun deferUpdate() = exclusive {
+        if (state == State.NONE) deferUpdateNow()
+    }
+
+    suspend fun autoDefer(update: Boolean) = exclusive {
+        if (state != State.NONE) return@exclusive
+        if (update) deferUpdateNow() else deferNow(ephemeralByDefault)
+    }
+
+    suspend fun modal(modal: ModalData) = exclusive {
+        if (state != State.NONE) {
+            throw KiwiException("A modal must be the first response. Show it before any reply, defer or slow work.")
+        }
+        callback(9, modal.json)
+        state = State.REPLIED
+    }
+
+    suspend fun choices(json: JsonObject) = exclusive {
+        callback(8, json)
+        state = State.REPLIED
+    }
+
+    suspend fun delete() = exclusive { rest.request("DELETE", original) }
+
+    /** Acknowledges handlers that returned without answering. */
+    suspend fun finish(component: Boolean) = exclusive {
+        when {
+            state == State.NONE && component -> deferUpdateNow()
+            state == State.NONE -> {
+                callback(4, message { content = "✅" }.json.withFlags(true))
+                state = State.REPLIED
+            }
+            state == State.DEFERRED -> {
+                rest.request("PATCH", original, message { content = "✅" }.json)
+                state = State.REPLIED
+            }
+        }
+    }
+
+    suspend fun fail(text: String) = exclusive {
+        val json = message { content = text }.json
+        when (state) {
+            State.NONE -> callback(4, json.withFlags(true))
+            State.DEFERRED -> rest.request("PATCH", original, json)
+            else -> followUpNow(json.withFlags(true))
+        }
+        state = State.REPLIED
+    }
+
+    private suspend fun deferNow(ephemeral: Boolean) {
+        callback(5, JsonObject(emptyMap()).withFlags(ephemeral))
+        state = State.DEFERRED
+        deferredEphemeral = ephemeral
+    }
+
+    private suspend fun deferUpdateNow() {
+        callback(6, null)
+        state = State.DEFERRED_UPDATE
+    }
+
+    private suspend fun followUpNow(json: JsonObject, files: List<Upload> = emptyList()) {
+        rest.request("POST", "/webhooks/$applicationId/$token", json, files)
+    }
+
+    private suspend fun callback(type: Int, data: JsonObject?, files: List<Upload> = emptyList()) {
+        rest.request("POST", "/interactions/$interactionId/$token/callback", buildJsonObject {
+            put("type", type)
+            if (data != null) put("data", data)
+        }, files)
+    }
+
+    private fun JsonObject.withFlags(ephemeral: Boolean): JsonObject =
+        if (ephemeral) JsonObject(this + ("flags" to JsonPrimitive(EPHEMERAL_FLAG))) else this
+
+    // A cancelled request may still have reached Discord, so a response is never abandoned halfway.
+    private suspend fun exclusive(block: suspend () -> Unit): Unit =
+        mutex.withLock { withContext(NonCancellable) { block() } }
+}

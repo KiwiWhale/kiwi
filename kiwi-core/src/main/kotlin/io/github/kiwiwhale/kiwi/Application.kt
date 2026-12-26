@@ -1,0 +1,94 @@
+package io.github.kiwiwhale.kiwi
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.reflect.KClass
+import kotlin.reflect.KVisibility
+import kotlin.reflect.full.hasAnnotation
+import kotlin.reflect.full.memberFunctions
+
+class Application(val root: KClass<*>, val configuration: Configuration = Configuration.load()) {
+    private val log = Log("kiwi")
+    private val plugins = LinkedHashMap<Plugin<*, *>, PluginInstance>()
+    private val started = ArrayList<PluginInstance>()
+    private var stopHandlers: List<Handler> = emptyList()
+    private val stopped = AtomicBoolean()
+
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val container = Container(configuration)
+
+    init {
+        container.provide(configuration)
+        container.provide(this)
+    }
+
+    fun <C : Any, P : PluginInstance> install(plugin: Plugin<C, P>, configure: C.() -> Unit = {}): P {
+        if (plugin in plugins) throw KiwiException("${plugin::class.simpleName} is already installed")
+        return plugin.create(this, configure).also { plugins[plugin] = it }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun <C : Any, P : PluginInstance> plugin(plugin: Plugin<C, P>): P =
+        plugins[plugin] as P? ?: throw KiwiException("Install ${plugin::class.simpleName} first")
+
+    fun provide(instance: Any) = container.provide(instance)
+
+    suspend fun startSuspending() {
+        container.register(*scanComponents(root).toTypedArray())
+        val handlers = findHandlers(container.createAll())
+
+        val supported = plugins.keys.flatMap { it.handles }.toSet() + OnStart::class + OnStop::class
+        handlers.firstOrNull { it.annotation.annotationClass !in supported }?.let {
+            throw KiwiException("Install a plugin for @${it.annotation.annotationClass.simpleName} used by ${it.name}")
+        }
+        handlers.filter { it.annotation is OnStart || it.annotation is OnStop }.forEach {
+            if (it.parameters.isNotEmpty()) throw KiwiException("${it.name} must not take parameters")
+        }
+        stopHandlers = handlers.filter { it.annotation is OnStop }
+
+        plugins.forEach { (plugin, instance) ->
+            started.add(instance)
+            instance.start(handlers.filter { it.annotation.annotationClass in plugin.handles })
+        }
+        handlers.filter { it.annotation is OnStart }.forEach { it.call() }
+        log.info("${root.simpleName} started")
+    }
+
+    suspend fun stopSuspending() {
+        if (!stopped.compareAndSet(false, true)) return
+        stopHandlers.forEach { safely(it.name) { it.call() } }
+        started.asReversed().forEach { safely("plugin") { it.stop() } }
+        scope.cancel()
+    }
+
+    fun stop() = runBlocking { stopSuspending() }
+
+    fun await() = runBlocking { scope.coroutineContext.job.join() }
+
+    private suspend fun safely(name: String, block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            log.error("Failed to stop $name", e)
+        }
+    }
+
+    private fun findHandlers(components: List<Any>): List<Handler> =
+        components.flatMap { instance ->
+            instance::class.memberFunctions.sortedBy { it.name }.flatMap { function ->
+                function.annotations
+                    .filter { it.annotationClass.hasAnnotation<HandlerAnnotation>() }
+                    .map { annotation ->
+                        if (function.visibility != KVisibility.PUBLIC) {
+                            throw KiwiException("${instance::class.simpleName}.${function.name} must be public")
+                        }
+                        Handler(instance, function, annotation)
+                    }
+            }
+        }
+}

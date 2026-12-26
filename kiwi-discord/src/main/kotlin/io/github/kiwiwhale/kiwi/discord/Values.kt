@@ -1,0 +1,22 @@
+package io.github.kiwiwhale.kiwi.discord
+
+import io.github.kiwiwhale.kiwi.KiwiException
+import kotlinx.serialization.json.JsonObject
+
+internal fun optionValue(interaction: Interaction, kind: ValueKind, option: JsonObject): Any {
+    val raw = option.string("value")
+    fun resolved(map: String) =
+        interaction.resolved(map, raw) ?: throw KiwiException("Discord did not include $map/$raw")
+    return when (kind) {
+        ValueKind.STRING -> raw
+        ValueKind.INT -> raw.toInt()
+        ValueKind.LONG -> raw.toLong()
+        ValueKind.NUMBER -> raw.toDouble()
+        ValueKind.BOOLEAN -> raw.toBooleanStrict()
+        ValueKind.USER -> parseUser(resolved("users"))
+        ValueKind.MEMBER -> parseMember(resolved("members"), resolved("users"))
+        ValueKind.ROLE -> parseRole(resolved("roles"))
+        ValueKind.CHANNEL -> parseChannel(resolved("channels"))
+        ValueKind.ATTACHMENT -> parseAttachment(resolved("attachments"))
+    }
+}

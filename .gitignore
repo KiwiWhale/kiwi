@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.kotlin/
+kiwi.properties
+.env
+website/node_modules/
+website/build/
+website/.docusaurus/

@@ -1,0 +1,23 @@
+name: Bug report
+description: Something does not work (한국어로 작성해도 됩니다)
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Never paste your bot token.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Code to reproduce
+      render: kotlin
+  - type: textarea
+    attributes:
+      label: Log
+      render: text
+  - type: input
+    attributes:
+      label: kiwi and JDK version
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+# 설정
+
+환경 변수, `./kiwi.properties`, 클래스패스의 `kiwi.properties` 순서로 우선합니다. `game.maxSides`의 환경 변수 이름은
+`GAME_MAX_SIDES`입니다.
+
+```kotlin
+@Config("game")
+data class GameConfig(val maxSides: Int = 100, val admins: List<String> = emptyList())
+
+@Component
+class Dice(private val config: GameConfig)
+```
+
+지원 타입은 `String`, `Int`, `Long`, `Double`, `Boolean`, `Duration`, enum과 이들의 `List`, `Set`입니다. 목록은 쉼표로
+구분합니다. 필수 값이 없으면 시작이 중단됩니다.
+
+| 디스코드 키 | 의미 |
+|---|---|
+| `discord.token` | 봇 토큰 |
+| `discord.devGuild` | 이 서버에만 명령어 등록 |
+
+나머지는 `kiwi<MyBot> { }` 블록에서 설정합니다: `intents`, `activity`, `shards`, `registerCommands`, `autoDeferAfter`,
+`messages`.
