@@ -13,3 +13,5 @@ website/build/
 website/.docusaurus/
 /lib/
 /sounds/
+
+.DS_Store
