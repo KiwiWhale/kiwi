@@ -10,12 +10,12 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
 }
 ```
 
-The coordinates work once 0.1.0 is released on Maven Central.
+The coordinates work once 1.0.0 is released on Maven Central.
 
 ## 2. Write the bot
 

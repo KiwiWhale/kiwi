@@ -10,12 +10,12 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.0.0")
 }
 ```
 
-이 좌표는 0.1.0이 Maven Central에 배포된 뒤부터 사용할 수 있습니다.
+이 좌표는 1.0.0이 Maven Central에 배포된 뒤부터 사용할 수 있습니다.
 
 ## 2. 봇 작성
 

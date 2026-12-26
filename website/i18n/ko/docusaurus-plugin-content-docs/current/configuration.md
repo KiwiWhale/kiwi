@@ -19,6 +19,7 @@ class Dice(private val config: GameConfig)
 | `discord.token` | 봇 토큰 |
 | `discord.devGuild` | 이 서버에만 명령어 등록 |
 | `discord.owners` | 쉼표로 구분한 소유자 id |
+| `discord.workers` | [워커 봇](workers) 토큰, 쉼표로 구분 |
 | `discord.prefix` | 텍스트 명령어의 접두사, 기본값 `!` |
 | `kiwi.store` | 저장 파일 경로 |
 | `kiwi.banner` | `false`면 시작 배너 숨김 |

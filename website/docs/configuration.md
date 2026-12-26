@@ -19,6 +19,7 @@ Lists are comma separated. A missing required value stops startup.
 | `discord.token` | Bot token |
 | `discord.devGuild` | Register commands to this server only |
 | `discord.owners` | Owner ids, comma separated |
+| `discord.workers` | Tokens of [worker bots](workers), comma separated |
 | `discord.prefix` | What text commands start with, `!` by default |
 | `kiwi.store` | Path of the store file |
 | `kiwi.banner` | `false` hides the startup banner |

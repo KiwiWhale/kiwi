@@ -3,13 +3,15 @@
 `kiwi-voice` joins voice channels, plays audio and records. Voice is end-to-end encrypted on Discord, and kiwi uses
 Discord's own [libdave](https://github.com/discord/libdave) for that.
 
+To play in several channels of one server at once, see [worker bots](workers).
+
 ## Setup
 
 1. **Java 22 or newer.** Set `kotlin { jvmToolchain(25) }` and add the module.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:1.0.0")
 }
 
 application {

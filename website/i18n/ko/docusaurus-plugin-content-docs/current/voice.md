@@ -3,13 +3,15 @@
 `kiwi-voice`는 음성 채널 참가, 재생, 녹음을 담당합니다. 디스코드 음성은 종단 간 암호화되며, kiwi는 이를 위해
 디스코드 공식 라이브러리 [libdave](https://github.com/discord/libdave)를 사용합니다.
 
+한 서버의 여러 채널에서 동시에 재생하려면 [워커 봇](workers)을 보세요.
+
 ## 준비
 
 1. **Java 22 이상.** `kotlin { jvmToolchain(25) }`로 설정하고 모듈을 추가합니다.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:1.0.0")
 }
 
 application {
