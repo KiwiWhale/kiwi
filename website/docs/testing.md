@@ -42,3 +42,19 @@ Set `botPermissions` to change what the bot may do, and `discord.stub("GET", "/c
 answer REST reads.
 
 `Response.texts` lists the text blocks of a Components V2 message.
+
+## Chat messages, roles and direct messages
+
+```kotlin
+@Test
+fun `checks roles`() = kiwiTest<MyBot> {
+    val mod = TestUser(id = "1", roles = listOf(Role("5", "Moderator")))
+    assertEquals("Locked.", say("!lock", mod))
+
+    say("hello", TestUser(id = "2", guildId = null)) // a direct message
+    val sent: List<String> = directMessages("2")
+}
+```
+
+When a handler waits for a direct message, run it with `async`, wait with `awaitDirectMessage(userId)`, then answer
+with `say(text, TestUser(id = userId, guildId = null))`.

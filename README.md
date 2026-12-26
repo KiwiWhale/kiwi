@@ -70,7 +70,10 @@
 | Components | `@Button` `@Select` `@Modal`, rows and menus, emojis, polls, selects and files in modals |
 | Layouts (Components V2) | `container` `section` `text` `gallery` `separator` `fileCard` |
 | Dialogs | `confirm` `paginate` `awaitComponent` `awaitEvent` |
-| Guards | `@RequirePermission` `@RequireBotPermission` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown` |
+| Guards | `@RequirePermission` `@RequireBotPermission` `@RequireRole` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown`, your own with `@Guard` |
+| Text commands | `@TextCommand`, any prefix |
+| Direct messages | `context.dm()` `context.askDm()` |
+| Server settings | `context.settings<T>()` `context.updateSettings<T>()` |
 | Cache and permissions | `bot.cache` `loadMembers` `permissions` `canModerate` |
 | Reach | `@Localized` `@UserInstall` `@ChannelTypes`, automatic sharding |
 | Events | `@Subscribe`, 63 typed events, intents added automatically |
@@ -79,8 +82,11 @@
 | Translations | `context.t()`, `lang/ko.properties` |
 | Saved data | `Store` |
 | Database | `Database`, transactions, migrations (`kiwi-data`) |
+| Exposed | DSL and DAO with HikariCP: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
 | Voice | join, play, queue, record, end-to-end encrypted (`kiwi-voice`) |
 | Testing | `kiwiTest` `FakeDiscord` |
+
+To start a bot, copy the [`template`](template) folder.
 
 ## Quick start
 
@@ -422,6 +428,7 @@ class BotTest {
 | [`kiwi-core`](kiwi-core) | Application, dependency injection, configuration, scheduling, store |
 | [`kiwi-discord`](kiwi-discord) | Gateway, REST, commands, components, events |
 | [`kiwi-data`](kiwi-data) | Database and migrations |
+| [`kiwi-exposed`](kiwi-exposed) | Exposed DSL and DAO with HikariCP |
 | [`kiwi-voice`](kiwi-voice) | Voice playback and recording, Java 22+ |
 | [`kiwi-test`](kiwi-test) | Tests against a fake Discord |
 | [`example`](example) | A complete bot |

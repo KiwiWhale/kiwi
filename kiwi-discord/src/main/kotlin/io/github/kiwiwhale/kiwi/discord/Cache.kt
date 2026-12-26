@@ -80,9 +80,13 @@ class Cache internal constructor(private val messageLimit: Int = 1000) {
      * What a member may do in the server, or in one channel of it.
      * null when the server, member or channel isn't cached.
      */
-    fun permissions(guildId: String, userId: String, channelId: String? = null): Set<Permission>? {
+    fun permissions(guildId: String, userId: String, channelId: String? = null): Set<Permission>? =
+        servers[guildId]?.members?.get(userId)?.let { permissions(guildId, it, channelId) }
+
+    /** The same for a member that came with an event and may not be cached. */
+    fun permissions(guildId: String, member: Member, channelId: String? = null): Set<Permission>? {
         val server = servers[guildId] ?: return null
-        val member = server.members[userId] ?: return null
+        val userId = member.user.id
         if (server.guild.ownerId == userId) return Permission.ALL
         val everyone = server.roles[guildId]?.permissions ?: 0
         var bits = member.roleIds.fold(everyone) { all, id -> all or (server.roles[id]?.permissions ?: 0) }

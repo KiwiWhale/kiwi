@@ -105,4 +105,19 @@ class ExampleBotTest {
         val answer = submit("survey", "language" to listOf("kotlin"), "experience" to "new", "again" to true)
         assertEquals("Got it: kotlin, new (will ask again)", answer.content)
     }
+
+    @Test
+    fun `verifies with a code from direct messages`() = bot {
+        val member = TestUser(id = "3003")
+        val private = TestUser(id = "3003", guildId = null)
+        coroutineScope {
+            val command = async { slash("verify", user = member) }
+            val code = Regex("\\d{6}").find(awaitDirectMessage("3003"))!!.value
+            say("wrong", private)
+            assertContains(awaitDirectMessage("3003", count = 2), "Tries left: 2")
+            say(code, private)
+            assertEquals("You are verified!", command.await().content)
+        }
+        assertEquals("true", component<Store>()["verified.200.3003"])
+    }
 }

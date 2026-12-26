@@ -52,7 +52,10 @@ class FakeDiscord : HttpTransport {
             call.path == "/applications/@me" -> HttpReply(200, """{"id":"1"}""")
             call.method == "POST" && call.path.endsWith("/messages") ->
                 HttpReply(200, """{"id":"900","channel_id":"300","content":""}""")
-            call.path == "/users/@me/channels" -> HttpReply(200, """{"id":"300"}""")
+            call.path == "/users/@me/channels" -> {
+                val to = (Json.parseToJsonElement(call.body!!) as JsonObject)["recipient_id"] as JsonPrimitive
+                HttpReply(200, """{"id":"dm-${to.content}"}""")
+            }
             else -> HttpReply(204)
         }
     }
@@ -66,6 +69,8 @@ data class TestUser(
     val guildId: String? = "200",
     /** The language of the user's Discord app. */
     val locale: String = "en-US",
+    /** The server roles the user has, for `@RequireRole`. */
+    val roles: List<Role> = emptyList(),
 )
 
 /** What the user would see after one interaction. */
@@ -228,6 +233,81 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
             }
         }
 
+    /**
+     * Sends a chat message, such as `!ping`, and returns the bot's first answer to it,
+     * or null when it stays silent. Mention someone with `<@id>` and list them in [mentions].
+     * With `TestUser(guildId = null)` it is a direct message.
+     */
+    suspend fun say(text: String, user: TestUser = TestUser(), mentions: List<TestUser> = emptyList()): String? {
+        remember(user)
+        val channel = if (user.guildId == null) "dm-${user.id}" else "300"
+        val before = discord.calls.size
+        bot.publish("MESSAGE_CREATE", buildJsonObject {
+            put("id", ids.incrementAndGet().toString())
+            put("channel_id", channel)
+            put("content", text)
+            putJsonObject("author") { user(user) }
+            user.guildId?.let { guild ->
+                put("guild_id", guild)
+                putJsonObject("member") { putJsonArray("roles") { roleIds(user).forEach { add(JsonPrimitive(it)) } } }
+            }
+            putJsonArray("mentions") { mentions.forEach { addJsonObject { user(it) } } }
+        })
+        val answer = discord.calls.drop(before)
+            .firstOrNull { it.method == "POST" && it.path == "/channels/$channel/messages" }
+        return answer?.let { Response(listOf(it)).content }
+    }
+
+    /** What the bot sent this user in direct messages, oldest first. */
+    fun directMessages(userId: String): List<String> = discord.calls
+        .filter { it.method == "POST" && it.path == "/channels/dm-$userId/messages" }
+        .mapNotNull { Response(listOf(it)).content }
+
+    /** Waits until the bot has sent this user [count] direct messages and returns the last one. */
+    suspend fun awaitDirectMessage(userId: String, count: Int = 1): String = withTimeout(5000) {
+        while (directMessages(userId).size < count) delay(5)
+        directMessages(userId)[count - 1]
+    }
+
+    /** Puts the user's server, channel and roles in the cache, where permission checks look. */
+    private fun remember(user: TestUser) {
+        val guild = user.guildId ?: return
+        if (bot.cache.guild(guild) == null) {
+            bot.seedCache("GUILD_CREATE", buildJsonObject {
+                put("id", guild)
+                put("name", "Test server")
+                put("owner_id", "0")
+                putJsonArray("roles") { addJsonObject { role(guild, "@everyone", 0) } }
+            })
+        }
+        if (bot.cache.channel("300") == null) {
+            bot.seedCache("CHANNEL_CREATE", buildJsonObject {
+                put("id", "300")
+                put("guild_id", guild)
+                put("name", "test")
+                put("type", 0)
+            })
+        }
+        val allowed = Permission.VIEW_CHANNEL.bit or bitsOf(user.permissions)
+        val own = Role(grantId(user), "test permissions", allowed)
+        (user.roles + own).forEach { role ->
+            bot.seedCache("GUILD_ROLE_CREATE", buildJsonObject {
+                put("guild_id", guild)
+                putJsonObject("role") { role(role.id, role.name, role.permissions) }
+            })
+        }
+    }
+
+    private fun grantId(user: TestUser) = "test-${user.id}"
+
+    private fun roleIds(user: TestUser) = user.roles.map { it.id } + grantId(user)
+
+    private fun kotlinx.serialization.json.JsonObjectBuilder.role(id: String, name: String, permissions: Long) {
+        put("id", id)
+        put("name", name)
+        put("permissions", permissions.toString())
+    }
+
     /** Feeds a raw gateway event, which also updates `bot.cache`. [data] is the event's JSON. */
     suspend fun dispatch(name: String, data: String) =
         bot.publish(name, Json.parseToJsonElement(data) as JsonObject)
@@ -309,12 +389,15 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
         else -> JsonPrimitive(value.toString())
     }
 
-    private fun bits(user: TestUser) = user.permissions.fold(0L) { all, p -> all or p.bit }.toString()
+    private fun bits(user: TestUser) = bitsOf(user.permissions).toString()
+
+    private fun bitsOf(permissions: Set<Permission>) = permissions.fold(0L) { all, p -> all or p.bit }
 
     private suspend fun interact(
         type: Int, user: TestUser, invoker: TestUser? = null,
         data: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit,
     ): Response {
+        if (user.roles.isNotEmpty()) remember(user)
         val token = "token-${ids.incrementAndGet()}-end"
         bot.handleInteraction(buildJsonObject {
             put("id", ids.get().toString())
@@ -335,6 +418,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
                 putJsonObject("member") {
                     putJsonObject("user") { user(user) }
                     put("permissions", bits(user))
+                    putJsonArray("roles") { user.roles.forEach { add(JsonPrimitive(it.id)) } }
                 }
             }
         })

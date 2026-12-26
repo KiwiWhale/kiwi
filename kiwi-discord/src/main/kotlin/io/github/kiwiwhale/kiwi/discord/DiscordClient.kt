@@ -2,6 +2,7 @@ package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.Translations
+import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -17,12 +18,20 @@ import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.toJavaDuration
+import kotlin.time.Duration.Companion.minutes
 
 private const val DISCORD_EPOCH = 1_420_070_400_000
 
 /** REST actions. Inject it into any component. `reason` shows up in the server's audit log. */
+private val CANNOT_MESSAGE = Regex("\"code\"\\s*:\\s*50007\\b")
+
 class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
     internal lateinit var translations: Translations
+
+    @PublishedApi
+    internal lateinit var guildSettings: GuildSettings
+
+    internal val directReplies = Waiters<Message>()
 
     // Messages
 
@@ -107,6 +116,38 @@ class DiscordClient internal constructor(rest: RestClient) : ServerApi(rest) {
     suspend fun directMessage(userId: String, message: OutgoingMessage): Message {
         val channel = rest.request("POST", "/users/@me/channels", buildJsonObject { put("recipient_id", userId) })
         return send((channel as JsonObject).string("id"), message)
+    }
+
+    /** Like [directMessage], but null when the user doesn't accept direct messages from the bot. */
+    suspend fun tryDirectMessage(userId: String, text: String): Message? =
+        tryDirectMessage(userId, message { content = text })
+
+    suspend fun tryDirectMessage(userId: String, message: OutgoingMessage): Message? = try {
+        directMessage(userId, message)
+    } catch (e: DiscordHttpException) {
+        if (e.status != 403 || !CANNOT_MESSAGE.containsMatchIn(e.response)) throw e
+        null
+    }
+
+    /** The next direct message this user sends to the bot, or null after [timeout]. */
+    suspend fun awaitDirectMessage(userId: String, timeout: Duration = 5.minutes): Message? =
+        directReplies.expect { it.author?.id == userId }.await(timeout)
+
+    /** Sends [question] and waits for the answer. null when the user can't be reached or doesn't answer. */
+    suspend fun askDirectMessage(userId: String, question: String, timeout: Duration = 5.minutes): Message? {
+        // Registered first, so that a quick answer isn't missed.
+        val answer = directReplies.expect { it.author?.id == userId }
+        return try {
+            if (tryDirectMessage(userId, question) == null) null else answer.await(timeout)
+        } finally {
+            answer.cancel()
+        }
+    }
+
+    /** The newest direct messages between the bot and this user, newest first. */
+    suspend fun directHistory(userId: String, limit: Int = 50): List<Message> {
+        val channel = rest.request("POST", "/users/@me/channels", buildJsonObject { put("recipient_id", userId) })
+        return history((channel as JsonObject).string("id"), limit)
     }
 
     suspend fun pins(channelId: String): List<Message> =

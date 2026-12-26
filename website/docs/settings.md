@@ -1,0 +1,29 @@
+# Server settings
+
+Values that differ from server to server. Describe them with a data class whose properties all have defaults.
+
+```kotlin
+data class WelcomeSettings(val message: String = "Welcome!", val channel: String? = null)
+
+@Component
+class Welcome {
+    @Command("welcome", "Show the welcome message")
+    fun show(context: CommandContext) = context.settings<WelcomeSettings>().message
+
+    @GuildOnly
+    @RequirePermission(Permission.MANAGE_GUILD)
+    @Command("set-welcome", "Change the welcome message")
+    fun set(context: CommandContext, message: String): String {
+        context.updateSettings<WelcomeSettings> { it.copy(message = message) }
+        return "Saved."
+    }
+}
+```
+
+- `settings` returns the defaults until something is saved, and in direct messages.
+- `updateSettings` reads, changes and saves in one step. It needs a server.
+- Outside a handler, inject `GuildSettings` and call `get`, `update` or `reset` with the server id.
+- Properties can be `String`, `Int`, `Long`, `Double`, `Boolean`, `Duration`, enums, and a `List` or `Set` of these.
+
+Settings are kept in the [Store](store.md). For a lot of data, or data you search through, use a
+[database](exposed.md).

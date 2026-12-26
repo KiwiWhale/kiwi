@@ -35,6 +35,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.reflect.KClass
+import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.isSubclassOf
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -56,6 +57,8 @@ class DiscordBot internal constructor(
     private val rest = RestClient(transport)
     val client = DiscordClient(rest).also { it.translations = application.translations }
     private val errorHandlers = ArrayList<ErrorHandler>()
+    private val textCommands = ArrayList<TextDefinition>()
+    private val checks = HashMap<KClass<out Annotation>, GuardCheck<Annotation>>()
 
     /** Servers, channels, roles and members as last reported by the gateway. */
     val cache = Cache(config.messageCacheSize)
@@ -194,6 +197,9 @@ class DiscordBot internal constructor(
             validateCommands(commands)
         }
         subscriptions.forEach { config.intents.addAll(intentsFor(it.type)) }
+        if (textCommands.isNotEmpty()) {
+            config.intents.addAll(listOf(Intent.GUILD_MESSAGES, Intent.DIRECT_MESSAGES, Intent.MESSAGE_CONTENT))
+        }
         applicationId = (rest.request("GET", "/applications/@me") as? JsonObject)?.stringOrNull("id")
             ?: throw KiwiException("Could not read the application id")
         client.applicationId = applicationId
@@ -223,6 +229,7 @@ class DiscordBot internal constructor(
                 is Autocomplete -> completions += handler
                 is Subscribe -> subscriptions += subscription(handler)
                 is ExceptionHandler -> errorHandlers += errorHandler(handler)
+                is TextCommand -> textCommands += textCommand(handler, annotation.name)
             }
         }
         for (command in commands) {
@@ -241,10 +248,28 @@ class DiscordBot internal constructor(
             completers[target.command to target.option] = block
         }
         validateCommands(commands)
+        // The longest name is tried first, so "tag add" wins over "tag".
+        textCommands.sortByDescending { it.name.size }
+        textCommands.groupBy { it.name.joinToString(" ").lowercase() }.values.firstOrNull { it.size > 1 }?.let { same ->
+            throw KiwiException("Two @TextCommand functions for '${same[0].name.joinToString(" ")}': " +
+                same.joinToString { it.handler.name })
+        }
+        val all = commands.map { it.guards } + textCommands.map { it.guards } +
+            (buttons.values + selects.values + modals.values).map { it.guards }
+        all.flatMap { it.custom }.forEach { resolveCheck(it) }
         errorHandlers.groupBy { it.type }.values.firstOrNull { it.size > 1 }?.let { same ->
             throw KiwiException("Two @ExceptionHandler functions for ${same[0].type.simpleName}: " +
                 same.joinToString { it.name })
         }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun resolveCheck(annotation: Annotation) {
+        val type = annotation.annotationClass
+        if (type in checks) return
+        val check = type.findAnnotation<Guard>()!!.check
+        checks[type] = application.container.find(check) as GuardCheck<Annotation>?
+            ?: throw KiwiException("${check.simpleName}, which decides @${type.simpleName}, must be a @Component")
     }
 
     private fun helpCommand() = CommandDefinition(
@@ -358,9 +383,23 @@ class DiscordBot internal constructor(
     }
 
     private suspend fun deliver(name: String, data: JsonObject, state: Tracked) {
+        if (name == "MESSAGE_CREATE" && textCommands.isNotEmpty()) {
+            coroutineScope {
+                launch { textMessage(data) }
+                deliverEvents(name, data, state)
+            }
+        } else deliverEvents(name, data, state)
+    }
+
+    private suspend fun deliverEvents(name: String, data: JsonObject, state: Tracked) {
         publish(RawEvent(name, data))
         state.join?.let { publish(it) }
-        parseEvent(name, data, state.previous)?.let { publish(it) }
+        parseEvent(name, data, state.previous)?.let { event ->
+            if (event is MessageCreate && event.message.guildId == null && event.message.author?.bot == false) {
+                client.directReplies.offerAll(event.message)
+            }
+            publish(event)
+        }
     }
 
     // READY lists the servers the bot is already in, so any other GUILD_CREATE is a new one.
@@ -371,6 +410,46 @@ class DiscordBot internal constructor(
             "GUILD_DELETE" -> if (!data.flag("unavailable")) guilds.remove(data.string("id"))
         }
         return null
+    }
+
+    /** Updates [cache] from a gateway event without telling subscribers. The test module uses it. */
+    fun seedCache(name: String, data: JsonObject) {
+        cache.apply(name, data)
+    }
+
+    private suspend fun textMessage(data: JsonObject) {
+        val message = parseMessage(data)
+        val author = message.author ?: return
+        if (author.bot || !message.content.startsWith(config.prefix)) return
+        val body = message.content.removePrefix(config.prefix)
+        if (body.isEmpty() || body.first().isWhitespace()) return
+        val split = body.split(Regex("\\s+"))
+        val definition = textCommands.firstOrNull { it.matches(split) } ?: return
+        val guildId = message.guildId
+        // Messages carry no permissions, so they are worked out from the cached roles and channel.
+        val member = data.obj("member")?.let { json ->
+            val parsed = parseMember(json, data.obj("author"))
+            val granted = guildId?.let { cache.permissions(it, parsed, message.channelId) }
+            parsed.copy(permissions = granted.orEmpty().fold(0L) { all, p -> all or p.bit })
+        }
+        val context = TextContext(message, member, client, application.translations)
+        try {
+            refusal(context, "text:${definition.handler.name}", definition.guards)?.let {
+                context.reply(it)
+                return
+            }
+            val arguments = definition.arguments(body, context, cache)
+            if (arguments == null) {
+                val usage = config.prefix + definition.usage
+                context.reply(application.translations.find("kiwi.usage", null, "usage" to usage)
+                    ?: config.messages.usage(usage))
+                return
+            }
+            toMessage(definition.handler.call(arguments))?.let { context.reply(it) }
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            recover(context, e)
+        }
     }
 
     suspend fun publish(event: DiscordEvent): Unit = coroutineScope {
@@ -492,28 +571,37 @@ class DiscordBot internal constructor(
     private val Interaction.locale: String? get() = json.stringOrNull("locale")
 
     // A lang file wins over BotMessages, so each user can get their own language.
-    private fun text(interaction: Interaction, key: String, vararg values: Pair<String, Any?>): String? =
-        application.translations.find("kiwi.$key", interaction.locale, *values)
+    private fun text(interaction: Interaction?, key: String, vararg values: Pair<String, Any?>): String? =
+        application.translations.find("kiwi.$key", interaction?.locale, *values)
 
     private fun unknown(interaction: Interaction) = text(interaction, "unknown") ?: config.messages.unknown
 
     private fun notInvoker(interaction: Interaction) = text(interaction, "notInvoker") ?: config.messages.notInvoker
 
-    private fun refusal(context: InteractionContext, key: String, guards: Guards): String? {
-        val interaction = context.interaction
-        if ((guards.guildOnly || guards.permissions.isNotEmpty()) && context.guildId == null) {
-            return text(interaction, "guildOnly") ?: config.messages.guildOnly
-        }
+    private suspend fun refusal(context: CallContext, key: String, guards: Guards): String? {
+        val interaction = (context as? InteractionContext)?.interaction
+        val guildId = context.guildId
+        val needsServer = guards.guildOnly || guards.permissions.isNotEmpty() || guards.roles.isNotEmpty()
+        if (needsServer && guildId == null) return text(interaction, "guildOnly") ?: config.messages.guildOnly
+
         val member = context.member
-        if (guards.permissions.any { member?.has(it) != true }) {
-            return text(interaction, "missingPermission") ?: config.messages.missingPermission
-        }
+        val forbidden = guards.permissions.any { member?.has(it) != true } ||
+            guards.roles.isNotEmpty() && !hasRole(guildId!!, member, guards.roles)
+        if (forbidden) return text(interaction, "missingPermission") ?: config.messages.missingPermission
 
         if (guards.ownerOnly && context.user.id !in config.owners) {
             return text(interaction, "notOwner") ?: config.messages.notOwner
         }
         if (guards.botPermissions.isNotEmpty()) {
-            val granted = context.interaction.json.stringOrNull("app_permissions")?.toLongOrNull() ?: 0
+            val granted = if (interaction != null) {
+                interaction.json.stringOrNull("app_permissions")?.toLongOrNull() ?: 0
+            } else {
+                // Unknown for a message until the bot's own member is cached, so Discord gets to decide.
+                val self = cache.self?.id
+                val known = if (self == null || guildId == null) null
+                else cache.permissions(guildId, self, context.channelId)
+                known?.fold(0L) { all, p -> all or p.bit } ?: Permission.ADMINISTRATOR.bit
+            }
             val missing = guards.botPermissions.filter {
                 granted and Permission.ADMINISTRATOR.bit == 0L && granted and it.bit == 0L
             }
@@ -523,8 +611,14 @@ class DiscordBot internal constructor(
                     ?: config.messages.missingBotPermission(names)
             }
         }
-        if (guards.invokerOnly && context.interaction.invokerId != context.user.id) return notInvoker(interaction)
+        if (guards.invokerOnly && interaction != null && interaction.invokerId != context.user.id) {
+            return notInvoker(interaction)
+        }
+        for (annotation in guards.custom) {
+            checks.getValue(annotation.annotationClass).refuse(context, annotation)?.let { return it }
+        }
 
+        // Last, so that someone who is turned away doesn't use up their cooldown.
         val cooldown = guards.cooldown ?: return null
         val now = System.nanoTime()
         var left = 0L
@@ -540,6 +634,14 @@ class DiscordBot internal constructor(
         return text(interaction, "cooldown", "seconds" to wait) ?: config.messages.cooldown(wait)
     }
 
+    private fun hasRole(guildId: String, member: Member?, wanted: Set<String>): Boolean {
+        if (member == null) return false
+        if (member.permissions and Permission.ADMINISTRATOR.bit != 0L) return true
+        return member.roleIds.any { id ->
+            id in wanted || cache.role(guildId, id)?.name?.let { name -> wanted.any { it.equals(name, true) } } == true
+        }
+    }
+
     private suspend fun execute(
         context: InteractionContext,
         key: String,
@@ -548,7 +650,6 @@ class DiscordBot internal constructor(
         handler: suspend () -> Any?,
     ) {
         val responder = context.responder
-        refusal(context, key, guards)?.let { return responder.fail(it) }
         try {
             coroutineScope {
                 val timer = launch {
@@ -558,6 +659,14 @@ class DiscordBot internal constructor(
                     } catch (e: Exception) {
                         log.warn("Automatic defer failed: ${e.message}")
                     }
+                }
+                // A check of your own may take a while, so it runs with the timer already going.
+                val refused = refusal(context, key, guards)
+                if (refused != null) {
+                    timer.cancel()
+                    timer.join()
+                    responder.fail(refused)
+                    return@coroutineScope
                 }
                 val chain = interceptors.foldRight(handler) { interceptor, next -> { interceptor(context, next) } }
                 val result = chain()
@@ -579,27 +688,36 @@ class DiscordBot internal constructor(
         else -> null
     }
 
-    private suspend fun recover(context: InteractionContext, error: Exception) {
+    private suspend fun recover(context: CallContext, error: Exception) {
         val handler = errorHandlers.filter { it.accepts(context, error) }.minByOrNull { distance(error, it.type) }
         // An error someone wrote a handler for is expected, so it gets no stack trace.
-        if (handler == null) log.error("Interaction handler failed", error)
+        if (handler == null) log.error("Handler failed", error)
         else log.warn("${handler.name} handles ${error::class.simpleName}: ${error.message}")
 
-        val responder = context.responder
-        val fallback = text(context.interaction, "error") ?: config.messages.error
+        val interaction = (context as? InteractionContext)?.interaction
+        val fallback = text(interaction, "error") ?: config.messages.error
+        // How an answer reaches the caller, and how many have so far.
+        val send: suspend (OutgoingMessage) -> Unit
+        var delivered = { 0 }
+        if (context is InteractionContext) {
+            send = { context.responder.fail(it) }
+            delivered = { context.responder.delivered }
+        } else {
+            send = { (context as TextContext).reply(it) }
+        }
         try {
-            errorListener?.invoke(context, error)
-            if (handler == null) return responder.fail(fallback)
-            val before = responder.delivered
+            if (context is InteractionContext) errorListener?.invoke(context, error)
+            if (handler == null) return send(message { content = fallback })
+            val before = delivered()
             val answer = toMessage(handler.handle(context, error))
             when {
-                answer != null -> responder.fail(answer)
-                responder.delivered == before -> responder.fail(fallback)
+                answer != null -> send(answer)
+                context is InteractionContext && delivered() == before -> send(message { content = fallback })
             }
         } catch (again: Exception) {
             currentCoroutineContext().ensureActive()
             log.error("Could not report the failure", again)
-            if (handler != null) runCatching { responder.fail(fallback) }
+            if (handler != null) runCatching { send(message { content = fallback }) }
         }
     }
 

@@ -1,6 +1,6 @@
 # Publishing to Maven Central
 
-`kiwi-core`, `kiwi-discord`, `kiwi-data`, `kiwi-test` and `kiwi-voice` are published under
+`kiwi-core`, `kiwi-discord`, `kiwi-data`, `kiwi-exposed`, `kiwi-test` and `kiwi-voice` are published under
 `io.github.kiwiwhale.kiwi`. The example is not.
 
 ## Once

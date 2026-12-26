@@ -45,3 +45,7 @@ discord.devGuild=YOUR_SERVER_ID
 
 이 파일은 버전 관리에서 제외하거나, 대신 `DISCORD_TOKEN` 환경 변수를 사용하세요. `bot`, `applications.commands`
 스코프로 봇을 초대하고 실행한 뒤 `/ping`을 입력합니다.
+
+## 시작 템플릿
+
+저장소의 `template` 폴더를 복사해 바로 시작할 수 있습니다. 명령어, 서버별 설정, 번역, 테스트가 들어 있습니다.

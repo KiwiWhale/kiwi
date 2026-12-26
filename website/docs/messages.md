@@ -36,3 +36,36 @@ val report = message {
 `file` takes bytes, a string or a `Path`. It works in replies, updates and `DiscordClient`. A message can carry
 up to 10 files, 25 MiB in total. Editing a message with new files replaces the ones it had. Use `defer()` first
 if producing the file is slow.
+
+## Direct messages
+
+```kotlin
+@Component
+class Private {
+    @Ephemeral
+    @Command("secret", "Get a secret by direct message")
+    suspend fun secret(context: CommandContext): String =
+        if (context.dm("The password is kiwi.")) "Check your messages." else "Your direct messages are closed."
+
+    @Ephemeral
+    @Command("survey", "Answer a question by direct message")
+    suspend fun survey(context: CommandContext): String {
+        val answer = context.askDm("What is your favourite fruit?", timeout = 2.minutes)
+        return if (answer == null) "No answer." else "You said $answer."
+    }
+
+    @Subscribe
+    fun read(event: MessageCreate) {
+        if (event.message.guildId == null) println(event.message.content)
+    }
+}
+```
+
+| Call | What it does |
+|---|---|
+| `context.dm(text)` | Sends to the caller, or to `to = user`. `false` when they don't accept it |
+| `context.askDm(question)` | Sends and waits for the reply. `null` when closed or out of time |
+| `client.awaitDirectMessage(userId)` | Waits for the next message from a user |
+| `client.directHistory(userId)` | Reads the newest messages of that conversation |
+
+Reading direct messages needs no privileged intent. `/verify` in the example bot checks a code this way.

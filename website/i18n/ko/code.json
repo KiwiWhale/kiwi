@@ -50,6 +50,9 @@
   "mod.data": {
     "message": "JDBC 위의 쿼리, 트랜잭션, 마이그레이션."
   },
+  "mod.exposed": {
+    "message": "HikariCP 풀과 함께 쓰는 Exposed DSL과 DAO."
+  },
   "mod.voice": {
     "message": "종단간 암호화로 재생하고 녹음합니다."
   },

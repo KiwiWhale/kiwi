@@ -57,6 +57,9 @@ internal class Guards(
     val invokerOnly: Boolean = false,
     val botPermissions: Set<Permission> = emptySet(),
     val ownerOnly: Boolean = false,
+    val roles: Set<String> = emptySet(),
+    /** Annotations marked with `@Guard`. */
+    val custom: List<Annotation> = emptyList(),
 )
 
 internal class CommandDefinition(

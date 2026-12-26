@@ -2,6 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
+- `@TextCommand` chat commands with a configurable prefix
+- Direct messages: `dm`, `askDm`, `awaitDirectMessage`, `directHistory`
+- Per-server settings with `context.settings<T>()`
+- `@RequireRole` and your own guards with `@Guard`
+- Exposed module (`kiwi-exposed`): DSL and DAO, HikariCP, SQLite, PostgreSQL, MySQL, MariaDB and H2
+- Starter project in `template/`
+- `say`, roles and direct messages in the test kit
 - `@Cron` schedules with time zones
 - `@Bean` factory functions, `@Profile` and per-profile property files
 - `EventPublisher` and `@EventListener` between components

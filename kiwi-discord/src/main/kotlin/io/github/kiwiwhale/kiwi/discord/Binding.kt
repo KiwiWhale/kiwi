@@ -8,11 +8,12 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.findAnnotations
+import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.isSubclassOf
 
 private val KParameter.kClass: KClass<*> get() = type.classifier as KClass<*>
 
-private fun Handler.guards(): Guards {
+internal fun Handler.guards(): Guards {
     val annotations = function.annotations
     val cooldown = annotations.filterIsInstance<Cooldown>().firstOrNull()?.seconds
     return Guards(
@@ -23,6 +24,8 @@ private fun Handler.guards(): Guards {
         invokerOnly = annotations.any { it is InvokerOnly },
         botPermissions = annotations.filterIsInstance<RequireBotPermission>().firstOrNull()?.value?.toSet().orEmpty(),
         ownerOnly = annotations.any { it is OwnerOnly },
+        roles = annotations.filterIsInstance<RequireRole>().firstOrNull()?.value?.toSet().orEmpty(),
+        custom = annotations.filter { it.annotationClass.hasAnnotation<Guard>() },
     )
 }
 
@@ -37,7 +40,7 @@ private fun Handler.rejectInvokerOnly() {
     }
 }
 
-private fun Handler.checkReturnType() {
+internal fun Handler.checkReturnType() {
     val type = function.returnType.classifier
     if (type !in setOf(Unit::class, String::class, OutgoingMessage::class, Embed::class)) {
         throw KiwiException("$name must return Unit, String, OutgoingMessage or Embed")
@@ -210,21 +213,21 @@ internal class ErrorHandler(
     val type: KClass<*>,
     private val context: KClass<*>,
     val name: String,
-    val handle: suspend (InteractionContext, Throwable) -> Any?,
+    val handle: suspend (CallContext, Throwable) -> Any?,
 ) {
-    fun accepts(context: InteractionContext, error: Throwable) =
+    fun accepts(context: CallContext, error: Throwable) =
         type.isInstance(error) && this.context.isInstance(context)
 }
 
 internal fun errorHandler(handler: Handler): ErrorHandler {
     handler.checkReturnType()
     val errors = handler.parameters.filter { it.kClass.isSubclassOf(Throwable::class) }
-    val contexts = handler.parameters.filter { it.kClass.isSubclassOf(InteractionContext::class) }
+    val contexts = handler.parameters.filter { it.kClass.isSubclassOf(CallContext::class) }
     if (errors.size != 1 || contexts.size > 1 || errors.size + contexts.size != handler.parameters.size) {
         throw KiwiException("${handler.name}: parameters must be one exception and optionally the context")
     }
     val context = contexts.singleOrNull()
-    return ErrorHandler(errors.single().kClass, context?.kClass ?: InteractionContext::class, handler.name) { on, error ->
+    return ErrorHandler(errors.single().kClass, context?.kClass ?: CallContext::class, handler.name) { on, error ->
         handler.call(listOfNotNull(errors.single() to error, context?.let { it to on }).toMap())
     }
 }

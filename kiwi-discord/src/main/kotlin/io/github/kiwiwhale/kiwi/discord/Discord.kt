@@ -2,6 +2,7 @@ package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.Plugin
+import io.github.kiwiwhale.kiwi.Store
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
 import io.github.kiwiwhale.kiwi.discord.http.JdkTransport
 import kotlin.time.Duration
@@ -21,6 +22,7 @@ class BotMessages {
     var notInvoker: String = "Only the person who ran the command can use this."
     var notOwner: String = "Only the bot owner can use this."
     var missingBotPermission: (permissions: String) -> String = { "I need these permissions first: $it" }
+    var usage: (usage: String) -> String = { "Usage: $it" }
 }
 
 @KiwiDsl
@@ -30,7 +32,10 @@ class DiscordConfig {
     /** Registers commands to one server, where updates apply immediately. */
     var devGuild: String? = null
     var registerCommands: Boolean = true
-    val intents: MutableSet<Intent> = linkedSetOf(Intent.GUILDS)
+
+    /** What `@TextCommand` messages start with. */
+    var prefix: String = "!"
+    val intents: MutableSet<Intent> = linkedSetOf(Intent.GUILDS, Intent.DIRECT_MESSAGES)
     var activity: String? = null
     var activityType: ActivityType = ActivityType.PLAYING
     var status: Status = Status.ONLINE
@@ -80,6 +85,7 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
     override val handles = setOf(
         Command::class, UserCommand::class, MessageCommand::class, Button::class, Select::class,
         Modal::class, Autocomplete::class, Subscribe::class, ExceptionHandler::class,
+        TextCommand::class,
     )
 
     override fun create(application: Application, configure: DiscordConfig.() -> Unit): DiscordBot {
@@ -87,6 +93,7 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         val config = DiscordConfig().apply {
             token = settings["discord.token"]
             devGuild = settings["discord.devGuild"]
+            settings["discord.prefix"]?.let { prefix = it }
             settings["discord.owners"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.let(owners::addAll)
             configure()
@@ -98,6 +105,9 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         val bot = DiscordBot(application, config, token, transport, backend?.connectGateway ?: true)
         application.provide(bot)
         application.provide(bot.client)
+        val guildSettings = GuildSettings(application.container.get<Store>())
+        bot.client.guildSettings = guildSettings
+        application.provide(guildSettings)
         return bot
     }
 }

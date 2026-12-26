@@ -41,3 +41,19 @@ coroutineScope {
 `botPermissions`로 봇의 권한을 바꾸고, `discord.stub("GET", "/channels/300/messages", json)`으로 REST 응답을 지정합니다.
 
 `Response.texts`는 Components V2 메시지의 텍스트 목록입니다.
+
+## 채팅 메시지, 역할, DM
+
+```kotlin
+@Test
+fun `역할을 검사한다`() = kiwiTest<MyBot> {
+    val mod = TestUser(id = "1", roles = listOf(Role("5", "Moderator")))
+    assertEquals("잠갔어요.", say("!lock", mod))
+
+    say("안녕", TestUser(id = "2", guildId = null)) // DM
+    val sent: List<String> = directMessages("2")
+}
+```
+
+DM 답을 기다리는 핸들러는 `async`로 실행하고, `awaitDirectMessage(userId)`로 기다린 뒤
+`say(text, TestUser(id = userId, guildId = null))`로 답합니다.

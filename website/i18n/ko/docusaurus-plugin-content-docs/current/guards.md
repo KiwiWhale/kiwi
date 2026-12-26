@@ -44,3 +44,39 @@ kiwi<MyBot> {
 
 `@RequireBotPermission`은 봇에게 권한이 없으면 핸들러를 실행하지 않고 알려 주며, 시작할 때 출력하는 초대 링크에도
 그 권한이 들어갑니다. `@OwnerOnly`는 `discord.owners`(쉼표 구분)나 `owners.add(id)`에 있는 사용자만 허용합니다.
+
+## 역할
+
+```kotlin
+@Component
+class Staff {
+    @RequireRole("Moderator", "123456789012345678")
+    @Command("lock", "채널 잠그기")
+    fun lock() = "잠갔어요."
+}
+```
+
+`@RequireRole`에는 역할 이름이나 ID를 적습니다. 하나만 있으면 통과하고, 관리자는 항상 통과합니다.
+
+## 직접 만드는 검사
+
+```kotlin
+@Target(AnnotationTarget.FUNCTION)
+@Guard(PremiumCheck::class)
+annotation class Premium
+
+@Component
+class PremiumCheck(private val store: Store) : GuardCheck<Premium> {
+    override suspend fun refuse(context: CallContext, annotation: Premium): String? =
+        if (store["premium.${context.user.id}"] != null) null else "프리미엄 전용이에요."
+}
+
+@Component
+class Extras {
+    @Premium
+    @Command("gold", "프리미엄 전용")
+    fun gold() = "반짝!"
+}
+```
+
+보여 줄 문구를 돌려주면 막고, `null`이면 통과합니다. 어노테이션에 값을 넣으면 검사에서 `annotation`으로 읽습니다.

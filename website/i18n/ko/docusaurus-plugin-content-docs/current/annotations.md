@@ -20,6 +20,7 @@
 | 어노테이션 | 함수가 호출되는 때 |
 |---|---|
 | `@Command("name")` | 슬래시 명령어. 공백을 넣으면 하위 명령어가 됩니다 |
+| `@TextCommand("name")` | `!name` 같은 채팅 메시지 |
 | `@UserCommand` `@MessageCommand` | 컨텍스트 메뉴 명령어 |
 | `@Autocomplete(command, option)` | 옵션을 입력할 때 |
 | `@Button("id")` `@Select("id")` | 컴포넌트 사용. ID의 `{name}` 부분은 매개변수가 됩니다 |
@@ -44,6 +45,8 @@
 |---|---|
 | `@RequirePermission(...)` | 사용자에게 이 권한이 필요합니다 |
 | `@RequireBotPermission(...)` | 봇에게 이 권한이 필요합니다 |
+| `@RequireRole("Mod")` | 사용자에게 이 역할 중 하나가 있어야 함 |
+| `@Guard(Check::class)` | 직접 만든 어노테이션에 붙여 검사 규칙으로 만듦 |
 | `@GuildOnly` | DM에서는 쓸 수 없습니다 |
 | `@OwnerOnly` | `discord.owners`의 사용자만 |
 | `@Cooldown(seconds)` | 사용자별 쿨다운 |

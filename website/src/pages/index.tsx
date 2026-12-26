@@ -72,6 +72,7 @@ function modules(): Module[] {
   return [
     { name: 'kiwi-discord', needs: 'Java 21', to: '/docs/commands', text: translate({ id: 'mod.discord', message: 'Commands, components, events and the Discord API.' }) },
     { name: 'kiwi-data', needs: 'Java 21', to: '/docs/database', text: translate({ id: 'mod.data', message: 'Queries, transactions and migrations over JDBC.' }) },
+    { name: 'kiwi-exposed', needs: 'Java 21', to: '/docs/exposed', text: translate({ id: 'mod.exposed', message: 'Exposed DSL and DAO with a HikariCP pool.' }) },
     { name: 'kiwi-voice', needs: 'Java 22, libdave', to: '/docs/voice', text: translate({ id: 'mod.voice', message: 'Play and record with end-to-end encryption.' }) },
     { name: 'kiwi-test', needs: 'Java 21', to: '/docs/testing', test: true, text: translate({ id: 'mod.test', message: 'Run your handlers without connecting to Discord.' }) },
   ];

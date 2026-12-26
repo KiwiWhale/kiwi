@@ -70,7 +70,10 @@
 | 컴포넌트 | `@Button` `@Select` `@Modal`, 버튼 줄과 메뉴, 이모지, 투표, 모달의 선택·파일 입력 |
 | 레이아웃 (Components V2) | `container` `section` `text` `gallery` `separator` `fileCard` |
 | 대화 | `confirm` `paginate` `awaitComponent` `awaitEvent` |
-| 보호 장치 | `@RequirePermission` `@RequireBotPermission` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown` |
+| 보호 장치 | `@RequirePermission` `@RequireBotPermission` `@RequireRole` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown`, `@Guard`로 직접 만들기 |
+| 텍스트 명령어 | `@TextCommand`, 접두사 변경 가능 |
+| DM | `context.dm()` `context.askDm()` |
+| 서버별 설정 | `context.settings<T>()` `context.updateSettings<T>()` |
 | 캐시와 권한 | `bot.cache` `loadMembers` `permissions` `canModerate` |
 | 다국어와 확장 | `@Localized` `@UserInstall` `@ChannelTypes`, 자동 샤딩 |
 | 이벤트 | `@Subscribe`, 이벤트 63종, 인텐트 자동 추가 |
@@ -79,8 +82,11 @@
 | 번역 | `context.t()`, `lang/ko.properties` |
 | 데이터 저장 | `Store` |
 | 데이터베이스 | `Database`, 트랜잭션, 마이그레이션 (`kiwi-data`) |
+| Exposed | HikariCP와 DSL·DAO: SQLite, PostgreSQL, MySQL, MariaDB, H2 (`kiwi-exposed`) |
 | 음성 | 참가, 재생, 대기열, 녹음, 종단 간 암호화 (`kiwi-voice`) |
 | 테스트 | `kiwiTest` `FakeDiscord` |
+
+봇을 시작하려면 [`template`](template) 폴더를 복사하세요.
 
 ## 빠른 시작
 
@@ -422,6 +428,7 @@ class BotTest {
 | [`kiwi-core`](kiwi-core) | 애플리케이션, 의존성 주입, 설정, 스케줄, 저장소 |
 | [`kiwi-discord`](kiwi-discord) | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
 | [`kiwi-data`](kiwi-data) | 데이터베이스와 마이그레이션 |
+| [`kiwi-exposed`](kiwi-exposed) | HikariCP와 Exposed DSL·DAO |
 | [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
 | [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
 | [`example`](example) | 전체 예제 봇 |

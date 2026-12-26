@@ -24,16 +24,16 @@ internal class Interaction(val json: JsonObject, val clicks: Waiters<ComponentCo
 abstract class InteractionContext internal constructor(
     internal val interaction: Interaction,
     internal val responder: Responder,
-    val client: DiscordClient,
-) {
-    val user: User get() = interaction.user
-    val member: Member? get() = interaction.member
-    val guildId: String? get() = interaction.json.stringOrNull("guild_id")
-    val channelId: String? get() = interaction.json.stringOrNull("channel_id")
+    override val client: DiscordClient,
+) : CallContext {
+    override val user: User get() = interaction.user
+    override val member: Member? get() = interaction.member
+    override val guildId: String? get() = interaction.json.stringOrNull("guild_id")
+    override val channelId: String? get() = interaction.json.stringOrNull("channel_id")
     val locale: String get() = interaction.json.string("locale")
 
     /** A text from the lang files in this user's language, with each `{name}` filled in. */
-    fun t(key: String, vararg values: Pair<String, Any?>): String =
+    override fun t(key: String, vararg values: Pair<String, Any?>): String =
         client.translations.get(key, interaction.json.stringOrNull("locale"), *values)
 
     suspend fun reply(text: String, ephemeral: Boolean = false) = responder.reply(message {

@@ -1,0 +1,10 @@
+.gradle/
+build/
+.idea/
+*.iml
+.kotlin/
+kiwi.properties
+kiwi-*.properties
+.env
+/data/
+.DS_Store

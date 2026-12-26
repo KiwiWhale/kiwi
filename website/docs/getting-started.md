@@ -45,3 +45,8 @@ discord.devGuild=YOUR_SERVER_ID
 
 Keep this file out of version control, or use the `DISCORD_TOKEN` environment variable instead. Invite the bot with
 the `bot` and `applications.commands` scopes, run it, and type `/ping`.
+
+## Starter template
+
+The `template` folder of the repository is a small project to copy: two commands, a per-server setting, translations
+and tests.

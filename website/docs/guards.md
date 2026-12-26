@@ -44,3 +44,40 @@ kiwi<MyBot> {
 
 `@RequireBotPermission` stops the handler early when the bot lacks a permission, and the printed invite link asks for
 it. `@OwnerOnly` allows only the ids in `discord.owners` (comma separated) or `owners.add(id)`.
+
+## Roles
+
+```kotlin
+@Component
+class Staff {
+    @RequireRole("Moderator", "123456789012345678")
+    @Command("lock", "Lock the channel")
+    fun lock() = "Locked."
+}
+```
+
+`@RequireRole` takes role names or ids. One of them is enough, and administrators always pass.
+
+## Your own check
+
+```kotlin
+@Target(AnnotationTarget.FUNCTION)
+@Guard(PremiumCheck::class)
+annotation class Premium
+
+@Component
+class PremiumCheck(private val store: Store) : GuardCheck<Premium> {
+    override suspend fun refuse(context: CallContext, annotation: Premium): String? =
+        if (store["premium.${context.user.id}"] != null) null else "This is a premium command."
+}
+
+@Component
+class Extras {
+    @Premium
+    @Command("gold", "Premium only")
+    fun gold() = "Shiny."
+}
+```
+
+Return the message to show, or `null` to let the call through. Your annotation can have values, which the check reads
+from `annotation`.

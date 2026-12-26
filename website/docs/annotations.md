@@ -20,6 +20,7 @@
 | Annotation | What calls the function |
 |---|---|
 | `@Command("name")` | A slash command. Spaces make subcommands |
+| `@TextCommand("name")` | A chat message such as `!name` |
 | `@UserCommand` `@MessageCommand` | A context menu command |
 | `@Autocomplete(command, option)` | Typing in an option |
 | `@Button("id")` `@Select("id")` | A component. `{name}` parts of the ID become parameters |
@@ -44,6 +45,8 @@
 |---|---|
 | `@RequirePermission(...)` | The user needs these permissions |
 | `@RequireBotPermission(...)` | The bot needs these permissions |
+| `@RequireRole("Mod")` | The user needs one of these roles |
+| `@Guard(Check::class)` | Put on your own annotation to make it a rule |
 | `@GuildOnly` | Not usable in direct messages |
 | `@OwnerOnly` | Only the users in `discord.owners` |
 | `@Cooldown(seconds)` | Per user |
