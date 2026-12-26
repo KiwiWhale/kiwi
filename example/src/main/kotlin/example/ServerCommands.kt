@@ -1,15 +1,7 @@
 package example
 
 import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.discord.Colors
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.DiscordBot
-import io.github.kiwiwhale.kiwi.discord.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.Localized
-import io.github.kiwiwhale.kiwi.discord.Modal
-import io.github.kiwiwhale.kiwi.discord.message
+import io.github.kiwiwhale.kiwi.discord.*
 
 @Component
 class ServerCommands(private val bot: DiscordBot) {

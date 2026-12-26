@@ -5,11 +5,7 @@ import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import io.github.kiwiwhale.kiwi.discord.http.HttpReply
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import kotlinx.coroutines.runBlocking
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 class DiscordTest {
     @Test

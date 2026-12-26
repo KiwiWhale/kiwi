@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import {type ReactNode, useEffect, useRef} from 'react';
 
 // Units are those of the banner, static/img/banner.svg.
 const WATER = 273;

@@ -1,14 +1,7 @@
 package example
 
 import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.discord.Autocomplete
-import io.github.kiwiwhale.kiwi.discord.Colors
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Cooldown
-import io.github.kiwiwhale.kiwi.discord.Option
-import io.github.kiwiwhale.kiwi.discord.User
-import io.github.kiwiwhale.kiwi.discord.embed
+import io.github.kiwiwhale.kiwi.discord.*
 
 @Component
 class GeneralCommands(private val greeter: Greeter, private val game: GameConfig) {

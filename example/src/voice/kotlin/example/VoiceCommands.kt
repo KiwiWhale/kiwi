@@ -1,15 +1,7 @@
 package example
 
 import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.discord.Autocomplete
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.Option
-import io.github.kiwiwhale.kiwi.discord.Range
-import io.github.kiwiwhale.kiwi.discord.Workers
-import io.github.kiwiwhale.kiwi.discord.message
+import io.github.kiwiwhale.kiwi.discord.*
 import io.github.kiwiwhale.kiwi.voice.AudioSource
 import io.github.kiwiwhale.kiwi.voice.Voice
 import io.github.kiwiwhale.kiwi.voice.VoiceConnection

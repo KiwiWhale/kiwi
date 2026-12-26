@@ -1,11 +1,7 @@
 package io.github.kiwiwhale.kiwi.voice
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetSocketAddress
-import java.net.SocketException
-import java.net.SocketTimeoutException
+import java.net.*
 import java.nio.ByteBuffer
 
 internal class VoiceSocket(host: String, port: Int) : AutoCloseable {

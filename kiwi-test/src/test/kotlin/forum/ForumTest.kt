@@ -2,12 +2,7 @@ package forum
 
 import io.github.kiwiwhale.kiwi.Component
 import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Permission
-import io.github.kiwiwhale.kiwi.discord.Post
-import io.github.kiwiwhale.kiwi.discord.ThreadChannel
-import io.github.kiwiwhale.kiwi.discord.can
+import io.github.kiwiwhale.kiwi.discord.*
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest

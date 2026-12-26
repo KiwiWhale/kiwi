@@ -3,12 +3,8 @@ package io.github.kiwiwhale.kiwi
 import java.nio.charset.Charset
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.util.logging.ConsoleHandler
-import java.util.logging.Formatter
+import java.util.logging.*
 import java.util.logging.Handler
-import java.util.logging.Level
-import java.util.logging.LogRecord
-import java.util.logging.Logger
 
 private const val RESET = "\u001B[0m"
 private const val GREEN = "\u001B[38;5;149m"

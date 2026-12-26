@@ -1,6 +1,6 @@
 import type * as Preset from '@docusaurus/preset-classic';
-import type { Config } from '@docusaurus/types';
-import type { PrismTheme } from 'prism-react-renderer';
+import type {Config} from '@docusaurus/types';
+import type {PrismTheme} from 'prism-react-renderer';
 
 const codeTheme: PrismTheme = {
   plain: { color: '#e4efd8', backgroundColor: 'var(--kw-code)' },

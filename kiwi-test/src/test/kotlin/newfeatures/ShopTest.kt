@@ -2,11 +2,7 @@ package newfeatures
 
 import io.github.kiwiwhale.kiwi.Component
 import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Cooldown
-import io.github.kiwiwhale.kiwi.discord.ExceptionHandler
-import io.github.kiwiwhale.kiwi.discord.InteractionContext
+import io.github.kiwiwhale.kiwi.discord.*
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlin.test.Test

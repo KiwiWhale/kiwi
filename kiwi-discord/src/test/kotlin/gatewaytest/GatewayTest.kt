@@ -6,27 +6,10 @@ import io.github.kiwiwhale.kiwi.discord.gateway.Gateway
 import io.github.kiwiwhale.kiwi.discord.gateway.GatewayTiming
 import io.github.kiwiwhale.kiwi.discord.gateway.IdentifyGate
 import io.github.kiwiwhale.kiwi.discord.gateway.Identity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import kotlinx.serialization.json.*
+import kotlin.test.*
 
 private fun String.json() = Json.parseToJsonElement(this) as JsonObject
 private val JsonObject.op get() = getValue("op").jsonPrimitive.content.toInt()

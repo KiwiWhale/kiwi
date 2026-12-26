@@ -1,8 +1,8 @@
 import Link from '@docusaurus/Link';
-import Translate, { translate } from '@docusaurus/Translate';
+import Translate, {translate} from '@docusaurus/Translate';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
-import { type ReactNode, useState } from 'react';
+import {type ReactNode, useState} from 'react';
 import Demo from '../components/Demo';
 import WalkingKiwi from '../components/WalkingKiwi';
 import styles from './index.module.css';

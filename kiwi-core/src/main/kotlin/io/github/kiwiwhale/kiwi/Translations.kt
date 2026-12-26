@@ -1,7 +1,7 @@
 package io.github.kiwiwhale.kiwi
 
 import java.io.File
-import java.util.Properties
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**

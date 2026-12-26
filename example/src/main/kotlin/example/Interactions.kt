@@ -1,24 +1,7 @@
 package example
 
 import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.discord.Button
-import io.github.kiwiwhale.kiwi.discord.ButtonStyle
-import io.github.kiwiwhale.kiwi.discord.Colors
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.ComponentContext
-import io.github.kiwiwhale.kiwi.discord.DiscordClient
-import io.github.kiwiwhale.kiwi.discord.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.InvokerOnly
-import io.github.kiwiwhale.kiwi.discord.Member
-import io.github.kiwiwhale.kiwi.discord.Modal
-import io.github.kiwiwhale.kiwi.discord.Permission
-import io.github.kiwiwhale.kiwi.discord.Range
-import io.github.kiwiwhale.kiwi.discord.RequireBotPermission
-import io.github.kiwiwhale.kiwi.discord.RequirePermission
-import io.github.kiwiwhale.kiwi.discord.Select
-import io.github.kiwiwhale.kiwi.discord.message
+import io.github.kiwiwhale.kiwi.discord.*
 import kotlin.time.Duration.Companion.minutes
 
 @Component

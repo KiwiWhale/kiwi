@@ -1,11 +1,7 @@
 package io.github.kiwiwhale.kiwi
 
 import java.time.ZonedDateTime
-import kotlin.test.Test
-import kotlin.test.assertContains
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
+import kotlin.test.*
 
 class CronTest {
     private fun next(cron: String, after: String) =

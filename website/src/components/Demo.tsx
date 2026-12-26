@@ -1,10 +1,10 @@
-import { translate } from '@docusaurus/Translate';
+import {translate} from '@docusaurus/Translate';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import CodeBlock from '@theme/CodeBlock';
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import {type FormEvent, type ReactNode, useEffect, useRef, useState} from 'react';
 import styles from './Demo.module.css';
-import { type DemoId, samples, words } from './samples';
+import {type DemoId, samples, words} from './samples';
 
 type Entry = {
   id: number;

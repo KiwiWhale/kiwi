@@ -1,10 +1,6 @@
 package example
 
-import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.Cron
-import io.github.kiwiwhale.kiwi.EventListener
-import io.github.kiwiwhale.kiwi.EventPublisher
-import io.github.kiwiwhale.kiwi.Store
+import io.github.kiwiwhale.kiwi.*
 import io.github.kiwiwhale.kiwi.discord.Command
 import io.github.kiwiwhale.kiwi.discord.CommandContext
 import io.github.kiwiwhale.kiwi.discord.ExceptionHandler

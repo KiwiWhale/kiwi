@@ -2,30 +2,9 @@ package features
 
 import io.github.kiwiwhale.kiwi.Component
 import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.Attachment
-import io.github.kiwiwhale.kiwi.discord.Button
-import io.github.kiwiwhale.kiwi.discord.Channel
-import io.github.kiwiwhale.kiwi.discord.ChannelType
-import io.github.kiwiwhale.kiwi.discord.ChannelTypes
-import io.github.kiwiwhale.kiwi.discord.ChannelUpdate
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Emoji
-import io.github.kiwiwhale.kiwi.discord.Localized
-import io.github.kiwiwhale.kiwi.discord.MemberLeave
-import io.github.kiwiwhale.kiwi.discord.Modal
-import io.github.kiwiwhale.kiwi.discord.ModalContext
-import io.github.kiwiwhale.kiwi.discord.Permission
-import io.github.kiwiwhale.kiwi.discord.Subscribe
-import io.github.kiwiwhale.kiwi.discord.UserInstall
-import io.github.kiwiwhale.kiwi.discord.VoiceStateUpdate
-import io.github.kiwiwhale.kiwi.discord.message
+import io.github.kiwiwhale.kiwi.discord.*
 import io.github.kiwiwhale.kiwi.test.kiwiTest
-import kotlin.test.Test
-import kotlin.test.assertContains
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 @KiwiApplication
 class ParityBot

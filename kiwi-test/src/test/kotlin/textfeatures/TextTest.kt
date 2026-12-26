@@ -2,24 +2,7 @@ package textfeatures
 
 import io.github.kiwiwhale.kiwi.Component
 import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.CallContext
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Cooldown
-import io.github.kiwiwhale.kiwi.discord.ExceptionHandler
-import io.github.kiwiwhale.kiwi.discord.Guard
-import io.github.kiwiwhale.kiwi.discord.GuardCheck
-import io.github.kiwiwhale.kiwi.discord.Permission
-import io.github.kiwiwhale.kiwi.discord.RequirePermission
-import io.github.kiwiwhale.kiwi.discord.RequireRole
-import io.github.kiwiwhale.kiwi.discord.Role
-import io.github.kiwiwhale.kiwi.discord.TextCommand
-import io.github.kiwiwhale.kiwi.discord.TextContext
-import io.github.kiwiwhale.kiwi.discord.User
-import io.github.kiwiwhale.kiwi.discord.askDm
-import io.github.kiwiwhale.kiwi.discord.dm
-import io.github.kiwiwhale.kiwi.discord.settings
-import io.github.kiwiwhale.kiwi.discord.updateSettings
+import io.github.kiwiwhale.kiwi.discord.*
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.async

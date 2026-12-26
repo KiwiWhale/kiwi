@@ -3,13 +3,7 @@ package example
 import io.github.kiwiwhale.kiwi.Component
 import io.github.kiwiwhale.kiwi.Config
 import io.github.kiwiwhale.kiwi.Store
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Cooldown
-import io.github.kiwiwhale.kiwi.discord.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.askDm
-import io.github.kiwiwhale.kiwi.discord.dm
+import io.github.kiwiwhale.kiwi.discord.*
 import java.security.SecureRandom
 import kotlin.time.Duration.Companion.minutes
 

@@ -4,23 +4,8 @@ import io.github.kiwiwhale.kiwi.Component
 import io.github.kiwiwhale.kiwi.KiwiApplication
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.Store
-import io.github.kiwiwhale.kiwi.discord.Choices
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.DiscordClient
-import io.github.kiwiwhale.kiwi.discord.DiscordConfig
-import io.github.kiwiwhale.kiwi.discord.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.GuildJoin
-import io.github.kiwiwhale.kiwi.discord.GuildLeft
-import io.github.kiwiwhale.kiwi.discord.Length
-import io.github.kiwiwhale.kiwi.discord.OwnerOnly
-import io.github.kiwiwhale.kiwi.discord.Permission
-import io.github.kiwiwhale.kiwi.discord.Range
-import io.github.kiwiwhale.kiwi.discord.RequireBotPermission
-import io.github.kiwiwhale.kiwi.discord.Webhook
-import io.github.kiwiwhale.kiwi.discord.embed
+import io.github.kiwiwhale.kiwi.discord.*
 import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
-import io.github.kiwiwhale.kiwi.discord.message
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
@@ -30,11 +15,7 @@ import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.nio.file.Files
-import kotlin.test.Test
-import kotlin.test.assertContains
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+import kotlin.test.*
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 

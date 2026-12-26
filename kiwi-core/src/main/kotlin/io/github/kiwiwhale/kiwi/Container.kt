@@ -1,16 +1,8 @@
 package io.github.kiwiwhale.kiwi
 
 import java.lang.reflect.InvocationTargetException
-import kotlin.reflect.KClass
-import kotlin.reflect.KFunction
-import kotlin.reflect.KParameter
-import kotlin.reflect.KType
-import kotlin.reflect.KVisibility
-import kotlin.reflect.full.findAnnotation
-import kotlin.reflect.full.hasAnnotation
-import kotlin.reflect.full.isSubclassOf
-import kotlin.reflect.full.memberFunctions
-import kotlin.reflect.full.primaryConstructor
+import kotlin.reflect.*
+import kotlin.reflect.full.*
 
 /** Singletons with constructor injection. */
 class Container(private val configuration: Configuration = Configuration()) {

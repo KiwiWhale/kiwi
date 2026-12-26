@@ -2,12 +2,7 @@ package io.github.kiwiwhale.kiwi
 
 import java.io.File
 import java.nio.file.Files
-import kotlin.test.Test
-import kotlin.test.assertContains
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 class BeanTest {
     class Clock(val zone: String)

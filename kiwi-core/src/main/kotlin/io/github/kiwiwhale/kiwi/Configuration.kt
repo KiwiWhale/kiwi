@@ -1,7 +1,7 @@
 package io.github.kiwiwhale.kiwi
 
 import java.io.File
-import java.util.Properties
+import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.primaryConstructor
 

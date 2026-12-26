@@ -2,22 +2,7 @@ package entities
 
 import io.github.kiwiwhale.kiwi.Component
 import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.Channel
-import io.github.kiwiwhale.kiwi.discord.ChannelMove
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.ForumChannel
-import io.github.kiwiwhale.kiwi.discord.Message
-import io.github.kiwiwhale.kiwi.discord.MessageCreate
-import io.github.kiwiwhale.kiwi.discord.MessageType
-import io.github.kiwiwhale.kiwi.discord.TextChannel
-import io.github.kiwiwhale.kiwi.discord.VoiceChannel
-import io.github.kiwiwhale.kiwi.discord.asKind
-import io.github.kiwiwhale.kiwi.discord.delete
-import io.github.kiwiwhale.kiwi.discord.kick
-import io.github.kiwiwhale.kiwi.discord.react
-import io.github.kiwiwhale.kiwi.discord.reply
-import io.github.kiwiwhale.kiwi.discord.send
-import io.github.kiwiwhale.kiwi.discord.typed
+import io.github.kiwiwhale.kiwi.discord.*
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.CoroutineStart
