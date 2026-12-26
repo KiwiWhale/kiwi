@@ -12,7 +12,7 @@ const sidebars: SidebarsConfig = {
     'intro',
     'getting-started',
     category('Core', ['application', 'configuration', 'scheduling', 'store', 'plugins']),
-    category('Discord', ['commands', 'components', 'interactive', 'messages', 'events', 'cache', 'guards', 'actions']),
+    category('Discord', ['commands', 'components', 'interactive', 'messages', 'events', 'cache', 'guards', 'errors', 'translations', 'actions']),
     category('Modules', ['database', 'voice']),
     category('Tools', ['testing']),
     category('Reference', ['annotations', 'troubleshooting', 'limitations']),

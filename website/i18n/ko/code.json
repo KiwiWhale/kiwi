@@ -1,17 +1,158 @@
 {
-  "home.tagline": { "message": "디스코드 봇을 간단하게." },
-  "home.start": { "message": "시작하기" },
-  "home.learn": { "message": "kiwi란?" },
-  "home.di.title": { "message": "의존성 주입" },
-  "home.di.text": { "message": "패키지 스캔과 생성자 주입. Spring에서 쓰던 방식 그대로입니다." },
-  "home.cmd.title": { "message": "슬래시 명령어" },
-  "home.cmd.text": { "message": "매개변수가 옵션이 됩니다. 자동 완성, 권한, 쿨다운을 지원합니다." },
-  "home.ui.title": { "message": "컴포넌트와 모달" },
-  "home.ui.text": { "message": "버튼, 선택 메뉴, 모달이 평범한 함수로 연결됩니다." },
-  "home.events.title": { "message": "타입이 있는 이벤트" },
-  "home.events.text": { "message": "원하는 이벤트를 선언하면 필요한 인텐트는 kiwi가 요청합니다." },
-  "home.cfg.title": { "message": "타입이 있는 설정" },
-  "home.cfg.text": { "message": "설정을 데이터 클래스에 연결합니다. 기본값과 분명한 오류를 제공합니다." },
-  "home.voice.title": { "message": "음성" },
-  "home.voice.text": { "message": "종단간 암호화로 재생하고 녹음합니다. Java 22 이상이 필요합니다." }
+  "home.tagline": {
+    "message": "디스코드 봇을 간단하게."
+  },
+  "home.lead": {
+    "message": "Kotlin 함수를 작성하세요. kiwi가 슬래시 명령어, 버튼, 이벤트 핸들러로 만들어 줍니다."
+  },
+  "home.start": {
+    "message": "시작하기"
+  },
+  "home.features": {
+    "message": "kiwi가 대신 해 주는 일"
+  },
+  "home.modules": {
+    "message": "필요한 모듈만 추가하세요"
+  },
+  "home.di.title": {
+    "message": "의존성 주입"
+  },
+  "home.di.text": {
+    "message": "패키지를 스캔해서 각 클래스의 생성자가 요구하는 것을 넣어 줍니다."
+  },
+  "home.cmd.title": {
+    "message": "슬래시 명령어"
+  },
+  "home.cmd.text": {
+    "message": "매개변수가 옵션이 됩니다. 자동 완성, 권한, 쿨다운은 어노테이션 하나면 됩니다."
+  },
+  "home.events.title": {
+    "message": "타입이 있는 이벤트"
+  },
+  "home.events.text": {
+    "message": "매개변수 타입으로 이벤트를 고릅니다."
+  },
+  "home.cfg.title": {
+    "message": "설정"
+  },
+  "home.cfg.text": {
+    "message": "설정이 기본값과 함께 데이터 클래스로 들어옵니다."
+  },
+  "home.task.title": {
+    "message": "스케줄링"
+  },
+  "home.task.text": {
+    "message": "간격이나 cron 일정으로 반복 작업을 코루틴에서 실행합니다."
+  },
+  "mod.discord": {
+    "message": "명령어, 컴포넌트, 이벤트, 디스코드 API."
+  },
+  "mod.data": {
+    "message": "JDBC 위의 쿼리, 트랜잭션, 마이그레이션."
+  },
+  "mod.voice": {
+    "message": "종단간 암호화로 재생하고 녹음합니다."
+  },
+  "mod.test": {
+    "message": "디스코드에 접속하지 않고 핸들러를 실행합니다."
+  },
+  "demo.command": {
+    "message": "슬래시 명령어"
+  },
+  "demo.button": {
+    "message": "버튼"
+  },
+  "demo.modal": {
+    "message": "모달"
+  },
+  "demo.event": {
+    "message": "이벤트"
+  },
+  "demo.chat": {
+    "message": "채팅 미리보기"
+  },
+  "demo.you": {
+    "message": "나"
+  },
+  "demo.send": {
+    "message": "보내기"
+  },
+  "demo.submit": {
+    "message": "제출"
+  },
+  "demo.message": {
+    "message": "메시지"
+  },
+  "demo.example": {
+    "message": "봇이 너무 친절해요"
+  },
+  "demo.private": {
+    "message": "나에게만 보이는 메시지"
+  },
+  "demo.intent": {
+    "message": "메시지 내용을 읽으려면 개발자 포털에서 MESSAGE_CONTENT 인텐트를 켜야 합니다."
+  },
+  "demo.autocomplete": {
+    "message": "자동 완성"
+  },
+  "demo.select": {
+    "message": "선택 메뉴"
+  },
+  "demo.confirm": {
+    "message": "확인창"
+  },
+  "demo.cron": {
+    "message": "예약 실행"
+  },
+  "demo.error": {
+    "message": "에러 처리"
+  },
+  "demo.language": {
+    "message": "번역"
+  },
+  "demo.suggestions": {
+    "message": "추천 목록"
+  },
+  "demo.type": {
+    "message": "입력해 보세요"
+  },
+  "demo.skip": {
+    "message": "다음 실행으로"
+  },
+  "demo.appLanguage": {
+    "message": "디스코드 언어"
+  },
+  "demo.mon": {
+    "message": "월요일"
+  },
+  "demo.tue": {
+    "message": "화요일"
+  },
+  "demo.wed": {
+    "message": "수요일"
+  },
+  "demo.thu": {
+    "message": "목요일"
+  },
+  "demo.fri": {
+    "message": "금요일"
+  },
+  "home.error.title": {
+    "message": "에러를 한곳에서"
+  },
+  "home.error.text": {
+    "message": "핸들러에서 던지면 @ExceptionHandler 하나가 답합니다."
+  },
+  "home.lang.title": {
+    "message": "언어별 답장"
+  },
+  "home.lang.text": {
+    "message": "언어 파일만 두면 사용자의 디스코드 언어로 답합니다."
+  },
+  "home.bus.title": {
+    "message": "컴포넌트 이벤트"
+  },
+  "home.bus.text": {
+    "message": "서로 의존하지 않고 일이 생겼다고 알립니다."
+  }
 }

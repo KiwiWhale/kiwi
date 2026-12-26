@@ -24,3 +24,20 @@ Lists are comma separated. A missing required value stops startup.
 
 Everything else is set in the `kiwi<MyBot> { }` block: `intents`, `activity`, `shards`, `registerCommands`,
 `autoDeferAfter`, `messages`, `activityType`, `status`, `owners`, `helpCommand`, `invitePermissions`.
+
+## Profiles
+
+Set `kiwi.profile=dev` (or `KIWI_PROFILE=dev`) and `kiwi-dev.properties` is read on top of `kiwi.properties`.
+Keep these files out of git, because they usually hold a token.
+
+```kotlin
+@Component
+@Profile("dev")
+class DebugCommands
+
+@Component
+@Profile("!dev")
+class Metrics
+```
+
+Several profiles are comma separated. `@Profile` also works on `@Bean` functions.

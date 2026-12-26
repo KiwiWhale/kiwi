@@ -1,14 +1,29 @@
-@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
-@import 'galmuri/dist/galmuri.css';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@sun-typeface/suit/fonts/variable/woff2/SUIT-Variable.css';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource/geist-mono/600.css';
 
 :root {
+  /* The colors of the logo: its background, its light text, the ripple, the beak. */
   --kw-deep: #12343b;
   --kw-cream: #f4fbe4;
   --kw-green: #9bd33f;
-  --ifm-font-family-base: 'Pretendard Variable', system-ui, sans-serif;
-  --ifm-font-family-monospace: 'JetBrains Mono', monospace;
+  --kw-amber: #e8b45a;
+
+  --kw-code: #10292f;
+  --kw-chat: #f0f8dd;
+  --kw-field: #ffffff;
+  --kw-line: #d3e0c4;
+  --kw-muted: #566d68;
+  --kw-display: 'Bricolage Grotesque Variable', 'SUIT Variable', sans-serif;
+
+  --ifm-font-family-base: 'SUIT Variable', system-ui, sans-serif;
+  --ifm-font-family-monospace: 'Geist Mono', ui-monospace, monospace;
+  --ifm-heading-font-family: var(--kw-display);
+  --ifm-background-color: #fcfef7;
+  --ifm-font-color-base: #12343b;
+  --ifm-heading-color: #12343b;
+  --ifm-navbar-background-color: #fcfef7;
   --ifm-color-primary: #3f7d1c;
   --ifm-color-primary-dark: #397119;
   --ifm-color-primary-darker: #356a18;
@@ -16,10 +31,22 @@
   --ifm-color-primary-light: #45891f;
   --ifm-color-primary-lighter: #498f20;
   --ifm-color-primary-lightest: #54a425;
-  --ifm-global-radius: 2px;
+  --ifm-global-radius: 10px;
+  --ifm-code-font-size: 90%;
+  --docusaurus-highlighted-code-line-bg: rgba(155, 211, 63, 0.17);
 }
 
 html[data-theme='dark'] {
+  --kw-code: #081c20;
+  --kw-chat: #123038;
+  --kw-field: #17393f;
+  --kw-line: #2b5159;
+  --kw-muted: #9dbab1;
+  --ifm-background-color: #0d252b;
+  --ifm-background-surface-color: #12343b;
+  --ifm-font-color-base: #e4efd8;
+  --ifm-heading-color: #f4fbe4;
+  --ifm-navbar-background-color: #0d252b;
   --ifm-color-primary: #9bd33f;
   --ifm-color-primary-dark: #8dc82f;
   --ifm-color-primary-darker: #85bd2c;
@@ -27,12 +54,17 @@ html[data-theme='dark'] {
   --ifm-color-primary-light: #a8d958;
   --ifm-color-primary-lighter: #afdc64;
   --ifm-color-primary-lightest: #c2e587;
-  --ifm-background-color: #0c2227;
-  --ifm-background-surface-color: #0f2b31;
+  --docusaurus-highlighted-code-line-bg: rgba(155, 211, 63, 0.17);
 }
 
-.navbar__title, .markdown h1 { font-family: 'Galmuri11', monospace; font-weight: 700; }
-.navbar { border-bottom: 3px solid var(--kw-green); }
-.menu { font-family: var(--ifm-font-family-base); font-size: 0.95rem; }
-.menu__link--active:not(.menu__link--sublist) { border-left: 3px solid var(--kw-green); }
-.markdown h2 { border-bottom: 2px dashed var(--ifm-color-emphasis-300); padding-bottom: 0.3rem; }
+.navbar { box-shadow: none; border-bottom: 1px solid var(--kw-line); }
+.navbar__title { font-family: var(--kw-display); font-size: 1.3rem; font-weight: 800; }
+.markdown h1, .markdown h2, .markdown h3 { letter-spacing: -0.015em; }
+.markdown h1:first-child { font-weight: 800; }
+.menu__link { border-radius: 999px; padding-inline: 0.9rem; font-weight: 500; }
+.menu__link--active:not(.menu__link--sublist) { background: var(--kw-green); color: var(--kw-deep); font-weight: 700; }
+.menu__list-item-collapsible .menu__link--sublist { font-family: var(--kw-display); font-weight: 800; }
+.theme-code-block .theme-code-block-highlighted-line { box-shadow: inset 3px 0 0 var(--kw-green); }
+.theme-code-block [class*='codeBlockTitle'] { background: var(--kw-code); color: #b9d2c9; border-bottom: 1px solid #2b5159; font-family: var(--ifm-font-family-monospace); }
+
+.footer--dark { --ifm-footer-background-color: #12343b; --ifm-footer-color: #cfe0d6; --ifm-footer-link-color: #f4fbe4; }

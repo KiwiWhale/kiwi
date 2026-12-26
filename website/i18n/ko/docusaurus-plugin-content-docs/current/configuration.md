@@ -24,3 +24,20 @@ class Dice(private val config: GameConfig)
 
 나머지는 `kiwi<MyBot> { }` 블록에서 설정합니다: `intents`, `activity`, `shards`, `registerCommands`, `autoDeferAfter`,
 `messages`.
+
+## 프로필
+
+`kiwi.profile=dev`(또는 `KIWI_PROFILE=dev`)를 설정하면 `kiwi.properties` 위에 `kiwi-dev.properties`를 덮어 읽습니다.
+이 파일에는 보통 토큰이 들어가므로 git에 올리지 마세요.
+
+```kotlin
+@Component
+@Profile("dev")
+class DebugCommands
+
+@Component
+@Profile("!dev")
+class Metrics
+```
+
+여러 프로필은 쉼표로 구분합니다. `@Profile`은 `@Bean` 함수에도 붙일 수 있습니다.

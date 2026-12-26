@@ -6,10 +6,14 @@
 |---|---|---|
 | `@KiwiApplication` | class | Marks the application class. Its package is scanned |
 | `@Component` | class | Created by kiwi, with constructor injection |
-| `@Primary` | class | Chosen when several components match one type |
+| `@Primary` | class, function | Chosen when several components match one type |
+| `@Bean` | function | Its result becomes injectable |
+| `@Profile("dev")` | class, function | Loaded only under that profile, `"!dev"` for the others |
 | `@Config("prefix")` | class | Binds `prefix.*` settings to the constructor |
 | `@OnStart` `@OnStop` | function | Runs when the application starts or stops |
 | `@Every("5m")` | function | Runs repeatedly |
+| `@Cron("0 9 * * *")` | function | Runs on a calendar schedule |
+| `@EventListener` | function | Receives published objects of its parameter's type |
 
 ## Handlers
 
@@ -21,6 +25,7 @@
 | `@Button("id")` `@Select("id")` | A component. `{name}` parts of the ID become parameters |
 | `@Modal("id")` | A submitted modal |
 | `@Subscribe` | A gateway event, chosen by the parameter type |
+| `@ExceptionHandler` | A command, component or modal that threw |
 
 ## Options
 

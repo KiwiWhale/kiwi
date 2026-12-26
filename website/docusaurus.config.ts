@@ -1,6 +1,19 @@
 import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
-import { themes } from 'prism-react-renderer';
+import type { PrismTheme } from 'prism-react-renderer';
+
+const codeTheme: PrismTheme = {
+  plain: { color: '#e4efd8', backgroundColor: 'var(--kw-code)' },
+  styles: [
+    { types: ['comment'], style: { color: '#7fa198', fontStyle: 'italic' } },
+    { types: ['keyword', 'boolean'], style: { color: '#9bd33f' } },
+    { types: ['string', 'char', 'attr-value'], style: { color: '#e8b45a' } },
+    { types: ['number', 'constant'], style: { color: '#f29e74' } },
+    { types: ['annotation', 'builtin'], style: { color: '#7fd8c0' } },
+    { types: ['function', 'attr-name'], style: { color: '#a9d6f5' } },
+    { types: ['punctuation', 'operator'], style: { color: '#9dbab1' } },
+  ],
+};
 
 const repository = 'https://github.com/KiwiWhale/kiwi';
 const korean = process.env.DOCUSAURUS_CURRENT_LOCALE === 'ko';
@@ -31,7 +44,7 @@ const config: Config = {
   ],
   themeConfig: {
     image: 'img/social-preview.png',
-    colorMode: { defaultMode: 'dark', respectPrefersColorScheme: true },
+    colorMode: { respectPrefersColorScheme: true },
     navbar: {
       title: 'kiwi',
       logo: { alt: 'kiwi logo', src: 'img/logo.svg' },
@@ -47,11 +60,13 @@ const config: Config = {
         { label: 'Maven Central', href: 'https://central.sonatype.com/namespace/io.github.kiwiwhale.kiwi' },
         { label: 'GitHub', href: repository },
       ],
-      copyright: 'kiwi · Apache-2.0 · © 2026 mrjimin and KiwiWhale contributors · Not affiliated with Discord.',
+      copyright: korean
+        ? 'Apache License 2.0. © 2026 mrjimin, KiwiWhale 기여자. Discord와 관련 없는 프로젝트입니다.'
+        : 'Apache License 2.0. © 2026 mrjimin and KiwiWhale contributors. Not affiliated with Discord.',
     },
     prism: {
-      theme: themes.github,
-      darkTheme: themes.vsDark,
+      theme: codeTheme,
+      darkTheme: codeTheme,
       additionalLanguages: ['kotlin', 'properties', 'bash'],
     },
   } satisfies Preset.ThemeConfig,

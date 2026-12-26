@@ -1,58 +1,123 @@
 import Link from '@docusaurus/Link';
 import Translate, { translate } from '@docusaurus/Translate';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import Demo from '../components/Demo';
+import WalkingKiwi from '../components/WalkingKiwi';
 import styles from './index.module.css';
 
-const sample = `@KiwiApplication
-class MyBot
+const version = '0.1.0';
 
-fun main() = kiwi<MyBot>()
+// The lettering is the one from the banner, static/img/banner.svg.
+const wordmark = 'M98.08 176V75.2h18.144v55.728h2.592l23.616-26.352h23.616l-32.976 34.56L167.2 176h-23.328l-25.056-28.368h-2.592V176Zm78.2 0v-71.424h18.144V176Zm9.072-79.776q-4.896 0-8.28-3.168t-3.384-8.352 3.384-8.352 8.28-3.168q5.04 0 8.352 3.168t3.312 8.352-3.312 8.352-8.352 3.168M217.34 176l-10.08-71.424h18l6.336 59.184h2.592l9.216-59.184h29.088l9.216 59.184h2.592l6.336-59.184h18L298.556 176H268.46l-9.216-59.184h-2.592L247.436 176Zm104.14 0v-71.424h18.144V176Zm9.072-79.776q-4.896 0-8.28-3.168t-3.384-8.352 3.384-8.352 8.28-3.168q5.04 0 8.352 3.168t3.312 8.352-3.312 8.352-8.352 3.168';
 
-@Component
-class Dice {
-    @Command("roll", "Roll dice")
-    fun roll(@Range(min = 1, max = 10) count: Int = 1) =
-        List(count) { (1..6).random() }.joinToString()
-}`;
-
-type Feature = { tag: string; title: string; text: string };
+type Feature = { title: string; text: string; code: string };
 
 function features(): Feature[] {
   return [
     {
-      tag: '@Component',
-      title: translate({ id: 'home.di.title', message: 'Dependency injection' }),
-      text: translate({ id: 'home.di.text', message: 'Package scanning and constructor injection, the way you know it from Spring.' }),
-    },
-    {
-      tag: '@Command',
       title: translate({ id: 'home.cmd.title', message: 'Slash commands' }),
-      text: translate({ id: 'home.cmd.text', message: 'Parameters become options. Autocomplete, permissions and cooldowns included.' }),
+      text: translate({ id: 'home.cmd.text', message: 'Parameters become options. Autocomplete, permissions and cooldowns are one annotation away.' }),
+      code: `@Command("ping")
+fun ping() = "pong"`,
     },
     {
-      tag: '@Button',
-      title: translate({ id: 'home.ui.title', message: 'Components and modals' }),
-      text: translate({ id: 'home.ui.text', message: 'Buttons, select menus and modals that route to plain functions.' }),
+      title: translate({ id: 'home.di.title', message: 'Dependency injection' }),
+      text: translate({ id: 'home.di.text', message: 'kiwi scans your package and passes each class what its constructor asks for.' }),
+      code: `@Component
+class Commands(private val scores: ScoreService)`,
     },
     {
-      tag: '@Subscribe',
       title: translate({ id: 'home.events.title', message: 'Typed events' }),
-      text: translate({ id: 'home.events.text', message: 'Declare the event you want. kiwi asks Discord for the intents it needs.' }),
+      text: translate({ id: 'home.events.text', message: 'The parameter type picks the event.' }),
+      code: `@Subscribe
+fun on(event: MemberJoin) {}`,
     },
     {
-      tag: '@Config',
-      title: translate({ id: 'home.cfg.title', message: 'Typed configuration' }),
-      text: translate({ id: 'home.cfg.text', message: 'Settings bound to data classes, with defaults and clear errors.' }),
+      title: translate({ id: 'home.cfg.title', message: 'Configuration' }),
+      text: translate({ id: 'home.cfg.text', message: 'Settings arrive as data classes, with defaults.' }),
+      code: `@Config("shop")
+data class Shop(val price: Int = 100)`,
     },
     {
-      tag: 'kiwi-voice',
-      title: translate({ id: 'home.voice.title', message: 'Voice' }),
-      text: translate({ id: 'home.voice.text', message: 'Play and record with end-to-end encryption. Java 22 or newer.' }),
+      title: translate({ id: 'home.task.title', message: 'Scheduling' }),
+      text: translate({ id: 'home.task.text', message: 'Intervals or cron schedules, run as coroutines.' }),
+      code: `@Cron("0 9 * * *")
+fun goodMorning() {}`,
+    },
+    {
+      title: translate({ id: 'home.error.title', message: 'Errors in one place' }),
+      text: translate({ id: 'home.error.text', message: 'Throw from a handler and one @ExceptionHandler answers.' }),
+      code: `@ExceptionHandler
+fun oops(e: Exception) = "Oops!"`,
+    },
+    {
+      title: translate({ id: 'home.lang.title', message: 'Translations' }),
+      text: translate({ id: 'home.lang.text', message: 'Add language files and each user is answered in theirs.' }),
+      code: `context.t("greet", "name" to name)`,
+    },
+    {
+      title: translate({ id: 'home.bus.title', message: 'Component events' }),
+      text: translate({ id: 'home.bus.text', message: 'Say that something happened without depending on who listens.' }),
+      code: `@EventListener
+fun on(event: LevelUp) {}`,
     },
   ];
+}
+
+type Module = { name: string; text: string; needs: string; to: string; test?: boolean };
+
+function modules(): Module[] {
+  return [
+    { name: 'kiwi-discord', needs: 'Java 21', to: '/docs/commands', text: translate({ id: 'mod.discord', message: 'Commands, components, events and the Discord API.' }) },
+    { name: 'kiwi-data', needs: 'Java 21', to: '/docs/database', text: translate({ id: 'mod.data', message: 'Queries, transactions and migrations over JDBC.' }) },
+    { name: 'kiwi-voice', needs: 'Java 22, libdave', to: '/docs/voice', text: translate({ id: 'mod.voice', message: 'Play and record with end-to-end encryption.' }) },
+    { name: 'kiwi-test', needs: 'Java 21', to: '/docs/testing', test: true, text: translate({ id: 'mod.test', message: 'Run your handlers without connecting to Discord.' }) },
+  ];
+}
+
+function Setup() {
+  const [chosen, setChosen] = useState(['kiwi-discord', 'kiwi-test']);
+  const all = modules();
+  const dependencies = all
+    .filter((module) => chosen.includes(module.name))
+    .map((module) => `    ${module.test ? 'testImplementation' : 'implementation'}("io.github.kiwiwhale.kiwi:${module.name}:${version}")`);
+
+  return (
+    <div className={styles.setup}>
+      <ul className={styles.modules}>
+        {all.map((module) => (
+          <li key={module.name}>
+            <label>
+              <input
+                type="checkbox"
+                checked={chosen.includes(module.name)}
+                disabled={module.name === 'kiwi-discord'}
+                onChange={(event) =>
+                  setChosen((old) => (event.target.checked ? [...old, module.name] : old.filter((name) => name !== module.name)))
+                }
+              />
+              <span>
+                <code>{module.name}</code>
+                {module.text}
+              </span>
+            </label>
+            <Link to={module.to}>{module.needs}</Link>
+          </li>
+        ))}
+      </ul>
+      <CodeBlock language="kotlin" title="build.gradle.kts">
+        {`repositories {
+    mavenCentral()
+}
+
+dependencies {
+${dependencies.join('\n')}
+}`}
+      </CodeBlock>
+    </div>
+  );
 }
 
 export default function Home(): ReactNode {
@@ -60,34 +125,57 @@ export default function Home(): ReactNode {
   return (
     <Layout description={tagline}>
       <header className={styles.hero}>
-        <img className={styles.mark} src={useBaseUrl('img/logo.svg')} alt="" />
-        <h1 className={styles.title}>KIWI</h1>
-        <p className={styles.tagline}>{tagline}</p>
-        <p className={styles.boot}>
-          &gt; MyBot started in 42 ms
-          <span className={styles.cursor} />
-        </p>
-        <div className={styles.buttons}>
-          <Link className={styles.primary} to="/docs/getting-started">
-            <Translate id="home.start">Get started</Translate>
-          </Link>
-          <Link to="/docs">
-            <Translate id="home.learn">What is kiwi?</Translate>
-          </Link>
+        <div className={`container ${styles.intro}`}>
+          <div>
+            <h1>
+              <svg className={styles.wordmark} viewBox="96 72 250 106" role="img" aria-label="kiwi">
+                <path fill="currentColor" d={wordmark} />
+              </svg>
+            </h1>
+            <p className={styles.tagline}>{tagline}</p>
+            <p className={styles.lead}>
+              <Translate id="home.lead">
+                Write a Kotlin function. kiwi turns it into a slash command, a button or an event handler.
+              </Translate>
+            </p>
+            <div className={styles.actions}>
+              <Link className={styles.primary} to="/docs/getting-started">
+                <Translate id="home.start">Get started</Translate>
+              </Link>
+              <Link className={styles.secondary} href="https://github.com/KiwiWhale/kiwi">
+                GitHub
+              </Link>
+            </div>
+          </div>
+          <WalkingKiwi className={styles.bird} />
         </div>
       </header>
-      <main className="container margin-vert--xl">
-        <section className={styles.features}>
-          {features().map(({ tag, title, text }) => (
-            <article key={tag} className={styles.card}>
-              <code>{tag}</code>
-              <h2>{title}</h2>
-              <p>{text}</p>
-            </article>
-          ))}
+
+      <main>
+        <section className={`container ${styles.demo}`}>
+          <Demo />
         </section>
-        <section className={styles.sample}>
-          <CodeBlock language="kotlin">{sample}</CodeBlock>
+
+        <section className={`container ${styles.section}`}>
+          <h2>
+            <Translate id="home.features">What kiwi does for you</Translate>
+          </h2>
+          <div className={styles.features}>
+            {features().map(({ title, text, code }) => (
+              <article key={title}>
+                <CodeBlock language="kotlin">{code}</CodeBlock>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className={`container ${styles.section}`}>
+          <h2>
+            <Translate id="home.modules">Add only what your bot needs</Translate>
+          </h2>
+          <Setup />
         </section>
       </main>
     </Layout>

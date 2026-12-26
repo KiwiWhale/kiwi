@@ -27,6 +27,48 @@ class Welcome(private val greeter: Greeter) {
 - `application.provide(instance)`로 직접 만든 객체를 넣을 수 있고, 스캔한 클래스보다 우선합니다.
 - `@OnStart`는 모든 플러그인이 시작된 뒤, `@OnStop`은 종료되기 전에 실행됩니다.
 
+## 빈
+
+직접 만들지 않은 클래스에는 `@Component`를 붙일 수 없습니다. 대신 `@Bean` 함수에서 만드세요.
+
+```kotlin
+@Component
+class HttpSetup {
+    @Bean
+    fun http(): HttpClient = HttpClient.newHttpClient()
+}
+
+@Component
+class Weather(private val http: HttpClient)
+```
+
+빈 함수의 매개변수는 생성자 매개변수처럼 주입됩니다. `@Primary`와 `@Profile`도 붙일 수 있습니다.
+핸들러 어노테이션은 빈이 반환한 객체가 아니라 `@Component` 클래스에 둡니다.
+
+## 이벤트
+
+`EventPublisher`를 주입받으면 서로 의존하지 않고도 다른 컴포넌트에게 일이 생겼다고 알릴 수 있습니다.
+
+```kotlin
+data class LevelUp(val userId: String, val level: Int)
+
+@Component
+class Levels(private val events: EventPublisher) {
+    suspend fun gain(userId: String) = events.publish(LevelUp(userId, 2))
+}
+
+@Component
+class Rewards(private val store: Store) {
+    @EventListener
+    fun reward(event: LevelUp) {
+        store.increment("coins.${event.userId}", 100)
+    }
+}
+```
+
+리스너는 매개변수 타입으로 정해집니다. `publish`는 리스너를 함께 실행하고 모두 끝나면 돌아옵니다. 실패한 리스너는
+로그에 남고 나머지는 계속 실행됩니다.
+
 ## 모듈 분리
 
 설정을 확장 함수로 나눕니다.
