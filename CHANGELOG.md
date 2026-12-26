@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- `@Cron` schedules with time zones
+- `@Bean` factory functions, `@Profile` and per-profile property files
+- `EventPublisher` and `@EventListener` between components
+- `@ExceptionHandler` for errors in commands, components and modals
+- Translations from `lang/*.properties`, including kiwi's own messages
 - Published to Maven Central as `io.github.kiwiwhale.kiwi`
 - Voice (`kiwi-voice`): join, play, queue and record with Discord's end-to-end encryption
 - Database (`kiwi-data`): queries, transactions and migrations

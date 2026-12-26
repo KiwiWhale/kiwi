@@ -6,6 +6,7 @@ out/
 *.iml
 .kotlin/
 kiwi.properties
+kiwi-*.properties
 .env
 /data/
 website/node_modules/

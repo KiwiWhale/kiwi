@@ -63,8 +63,8 @@
 
 | Feature | Annotations and API |
 |---|---|
-| Dependency injection | `@Component` `@Config` `@Primary` |
-| Lifecycle and scheduling | `@OnStart` `@OnStop` `@Every` |
+| Dependency injection | `@Component` `@Bean` `@Config` `@Profile` `@Primary` |
+| Lifecycle and scheduling | `@OnStart` `@OnStop` `@Every` `@Cron` `@EventListener` |
 | Commands | `@Command` `@UserCommand` `@MessageCommand` or DSL, `/help` |
 | Options | `@Option` `@Range` `@Length` `@Choices` `@Autocomplete` |
 | Components | `@Button` `@Select` `@Modal`, rows and menus, emojis, polls, selects and files in modals |
@@ -75,6 +75,8 @@
 | Reach | `@Localized` `@UserInstall` `@ChannelTypes`, automatic sharding |
 | Events | `@Subscribe`, 63 typed events, intents added automatically |
 | Server management | `DiscordClient`: messages, channels, threads, roles, moderation, webhooks, emojis, stickers, soundboard, events, AutoMod, invites |
+| Errors | `@ExceptionHandler` `onError` |
+| Translations | `context.t()`, `lang/ko.properties` |
 | Saved data | `Store` |
 | Database | `Database`, transactions, migrations (`kiwi-data`) |
 | Voice | join, play, queue, record, end-to-end encrypted (`kiwi-voice`) |

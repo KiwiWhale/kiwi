@@ -63,8 +63,8 @@
 
 | 기능 | 어노테이션과 API |
 |---|---|
-| 의존성 주입 | `@Component` `@Config` `@Primary` |
-| 라이프사이클과 스케줄 | `@OnStart` `@OnStop` `@Every` |
+| 의존성 주입 | `@Component` `@Bean` `@Config` `@Profile` `@Primary` |
+| 라이프사이클과 스케줄 | `@OnStart` `@OnStop` `@Every` `@Cron` `@EventListener` |
 | 명령어 | `@Command` `@UserCommand` `@MessageCommand` 또는 DSL, `/help` |
 | 옵션 | `@Option` `@Range` `@Length` `@Choices` `@Autocomplete` |
 | 컴포넌트 | `@Button` `@Select` `@Modal`, 버튼 줄과 메뉴, 이모지, 투표, 모달의 선택·파일 입력 |
@@ -75,6 +75,8 @@
 | 다국어와 확장 | `@Localized` `@UserInstall` `@ChannelTypes`, 자동 샤딩 |
 | 이벤트 | `@Subscribe`, 이벤트 63종, 인텐트 자동 추가 |
 | 서버 관리 | `DiscordClient`: 메시지, 채널, 스레드, 역할, 제재, 웹훅, 이모지, 스티커, 사운드보드, 일정, 자동 관리, 초대 |
+| 에러 처리 | `@ExceptionHandler` `onError` |
+| 번역 | `context.t()`, `lang/ko.properties` |
 | 데이터 저장 | `Store` |
 | 데이터베이스 | `Database`, 트랜잭션, 마이그레이션 (`kiwi-data`) |
 | 음성 | 참가, 재생, 대기열, 녹음, 종단 간 암호화 (`kiwi-voice`) |
