@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Java-21%2B-f89820?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21+">
   <img src="https://img.shields.io/badge/Discord_API-v10-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord API v10">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6db33f?style=for-the-badge" alt="License Apache-2.0"></a>
-  <a href="https://jitpack.io/#KiwiWhale/kiwi"><img src="https://img.shields.io/jitpack/version/com.github.KiwiWhale/kiwi?style=for-the-badge&label=JitPack" alt="JitPack"></a>
+  <a href="https://central.sonatype.com/artifact/io.github.kiwiwhale.kiwi/kiwi-core"><img src="https://img.shields.io/maven-central/v/io.github.kiwiwhale.kiwi/kiwi-core?style=for-the-badge&label=Maven%20Central" alt="Maven Central"></a>
 </p>
 
 <p align="center">
@@ -92,12 +92,11 @@ plugins {
 
 repositories {
     mavenCentral()
-    maven("https://jitpack.io")
 }
 
 dependencies {
-    implementation("com.github.KiwiWhale.kiwi:kiwi-discord:v0.1.0")
-    testImplementation("com.github.KiwiWhale.kiwi:kiwi-test:v0.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:0.1.0")
     testImplementation(kotlin("test"))
 }
 
@@ -106,7 +105,7 @@ application {
 }
 ```
 
-> 위 좌표는 `v0.1.0` 태그를 배포한 뒤부터 동작합니다. 그 전에는 이 저장소에서 `./gradlew publishToMavenLocal`을 실행하고, `mavenLocal()`을 추가한 뒤 `io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0`을 사용하세요.
+> 위 좌표는 0.1.0이 Maven Central에 배포된 뒤부터 동작합니다. 그 전에는 이 저장소에서 `./gradlew publishToMavenLocal`을 실행하고, `mavenLocal()`을 추가한 뒤 `io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0`을 사용하세요.
 
 `src/main/kotlin/mybot/MyBot.kt`
 

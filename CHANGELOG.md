@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- Published to Maven Central as `io.github.kiwiwhale.kiwi`
 - Voice (`kiwi-voice`): join, play, queue and record with Discord's end-to-end encryption
 - Database (`kiwi-data`): queries, transactions and migrations
 - Sticker uploads, soundboard, templates, onboarding, welcome screen, widget and linked roles
