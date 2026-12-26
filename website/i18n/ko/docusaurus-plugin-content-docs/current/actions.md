@@ -1,0 +1,28 @@
+# 서버 관리
+
+`DiscordClient`는 어느 컴포넌트에든 주입할 수 있습니다.
+
+```kotlin
+@Component
+class Moderation(private val client: DiscordClient) {
+    @GuildOnly
+    @RequirePermission(Permission.MODERATE_MEMBERS)
+    @RequireBotPermission(Permission.MODERATE_MEMBERS)
+    @Command("mute", "타임아웃")
+    suspend fun mute(context: CommandContext, member: Member, @Range(min = 1, max = 1440) minutes: Int): String {
+        client.timeout(context.guildId!!, member.user.id, minutes.minutes, reason = "by ${context.user.username}")
+        return "타임아웃했습니다."
+    }
+}
+```
+
+| 분류 | 메서드 |
+|---|---|
+| 메시지 | `send` `reply` `edit` `delete` `message` `history` `purge` `pin` `unpin` `react` `unreact` `typing` `directMessage` |
+| 채널 | `channel` `channels` `createChannel` `editChannel` `deleteChannel` `startThread` `createThread` |
+| 멤버와 역할 | `guild` `user` `member` `roles` `createRole` `deleteRole` `addRole` `removeRole` `setNickname` |
+| 제재 | `timeout` `removeTimeout` `kick` `ban` `unban` |
+| 웹훅 | `createWebhook` `send(webhook)` `edit(webhook)` `delete(webhook)` |
+
+`reason`은 감사 로그에 남습니다. `purge`는 디스코드가 한꺼번에 지울 수 없는 2주 지난 메시지를 건너뜁니다.
+나머지는 `request`를 사용하세요.

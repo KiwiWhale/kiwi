@@ -7,6 +7,10 @@ import io.github.kiwiwhale.kiwi.discord.http.JdkTransport
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+enum class ActivityType(internal val code: Int) { PLAYING(0), LISTENING(2), WATCHING(3), CUSTOM(4), COMPETING(5) }
+
+enum class Status(internal val value: String) { ONLINE("online"), IDLE("idle"), DO_NOT_DISTURB("dnd"), INVISIBLE("invisible") }
+
 /** Texts shown to users. Change them to localise the bot. */
 class BotMessages {
     var error: String = "Something went wrong."
@@ -15,6 +19,8 @@ class BotMessages {
     var cooldown: (secondsLeft: Long) -> String = { "Try again in ${it}s." }
     var unknown: String = "This action is no longer available."
     var notInvoker: String = "Only the person who ran the command can use this."
+    var notOwner: String = "Only the bot owner can use this."
+    var missingBotPermission: (permissions: String) -> String = { "I need these permissions first: $it" }
 }
 
 @KiwiDsl
@@ -26,6 +32,17 @@ class DiscordConfig {
     var registerCommands: Boolean = true
     val intents: MutableSet<Intent> = linkedSetOf(Intent.GUILDS)
     var activity: String? = null
+    var activityType: ActivityType = ActivityType.PLAYING
+    var status: Status = Status.ONLINE
+
+    /** User ids allowed to use `@OwnerOnly` handlers. */
+    val owners: MutableSet<String> = linkedSetOf()
+
+    /** Adds a `/help` command that lists every slash command. */
+    var helpCommand: Boolean = false
+
+    /** Extra permissions for the invite link printed at startup. */
+    val invitePermissions: MutableSet<Permission> = linkedSetOf()
     var shards: Int = 1
     var autoDeferAfter: Duration = 2.seconds
     var apiUrl: String = "https://discord.com/api/v10"
@@ -63,6 +80,8 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         val config = DiscordConfig().apply {
             token = settings["discord.token"]
             devGuild = settings["discord.devGuild"]
+            settings["discord.owners"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+                ?.let(owners::addAll)
             configure()
         }
         val backend = application.container.find(DiscordBackend::class) as DiscordBackend?

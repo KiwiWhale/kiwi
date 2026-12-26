@@ -8,6 +8,10 @@ plugins {
 allprojects {
     group = "io.github.kiwiwhale.kiwi"
     version = "0.1.0"
+
+    // Everything that gets built lands in target/ at the root, one folder per module.
+    val target = rootProject.layout.projectDirectory.dir("target")
+    layout.buildDirectory.set(if (this == rootProject) target else target.dir(name))
 }
 
 subprojects {

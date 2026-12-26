@@ -12,13 +12,13 @@ class BotTest {
     @Test
     fun moderation() = kiwiTest<MyBot> {
         val admin = TestUser(id = "1", permissions = setOf(Permission.KICK_MEMBERS))
-        val response = click("kick:2:1", user = admin)
+        val response = click("kick:2", user = admin)
         assertEquals("Done.", response.content)
     }
 }
 ```
 
-두 번째 테스트는 example 모듈처럼 `kick:{target}:{owner}` 버튼이 있다고 가정합니다.
+두 번째 테스트는 예제 모듈의 `kick:{target}` 버튼을 가정합니다.
 
 동작: `slash`, `autocomplete`, `userCommand`, `messageCommand`, `click`, `select`, `submit`, `emit`.
 
@@ -27,3 +27,17 @@ class BotTest {
 
 `Response.files`는 첨부된 파일 이름 목록입니다. `@InvokerOnly`를 테스트하려면 명령을 실행한 사람을 넘기세요:
 `click("page:2", user = other, invoker = owner)`.
+
+`confirm`이나 `paginate`를 쓰는 명령은 끝날 때까지 기다리므로 동시에 실행합니다:
+
+```kotlin
+coroutineScope {
+    val run = async { slash("reset") }
+    click(awaitComponents().first())
+    assertEquals("초기화했습니다.", run.await().content)
+}
+```
+
+`botPermissions`로 봇의 권한을 바꾸고, `discord.stub("GET", "/channels/300/messages", json)`으로 REST 응답을 지정합니다.
+
+`Response.texts`는 Components V2 메시지의 텍스트 목록입니다.

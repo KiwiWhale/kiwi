@@ -30,6 +30,6 @@ jobs:
         working-directory: website
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: website/build
+          path: target/site
       - id: deployment
         uses: actions/deploy-pages@v4

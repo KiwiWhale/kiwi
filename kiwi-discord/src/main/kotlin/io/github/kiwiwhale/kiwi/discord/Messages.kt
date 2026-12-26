@@ -1,7 +1,10 @@
 package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
@@ -141,23 +144,140 @@ class Upload internal constructor(val name: String, val content: ByteArray, val 
 private const val MAX_FILES = 10
 private const val MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
+private const val COMPONENTS_V2_FLAG = 1 shl 15
+private const val MAX_COMPONENTS = 40
+private const val MAX_TEXT = 4000
+
 class OutgoingMessage internal constructor(
     internal val json: JsonObject,
     val ephemeral: Boolean,
     internal val files: List<Upload> = emptyList(),
-)
+) {
+    // Turning an existing message into a layout message means clearing what layouts don't allow.
+    internal val editJson: JsonObject
+        get() = if ("flags" !in json) json
+        else JsonObject(json + ("content" to JsonNull) + ("embeds" to JsonArray(emptyList())))
+}
 
+/**
+ * What a message and a container can both hold. [text], [section], [gallery], [separator] and [fileCard] are
+ * Components V2: a message using them cannot also have `content` or embeds.
+ */
 @KiwiDsl
-class MessageBuilder {
+abstract class LayoutBuilder internal constructor() {
+    internal val components = ArrayList<JsonObject>()
+    internal var layout = false
+
+    fun row(block: RowBuilder.() -> Unit) {
+        val row = RowBuilder().apply(block).components
+        if (row.size !in 1..5) throw KiwiException("A row needs 1 to 5 buttons")
+        addRow(row)
+    }
+
+    fun stringSelect(
+        id: String, placeholder: String? = null, min: Int = 1, max: Int = 1, block: SelectBuilder.() -> Unit,
+    ) = addRow(listOf(selectJson(3, id, placeholder, min, max, SelectBuilder().apply(block).build())))
+
+    fun userSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) =
+        addRow(listOf(selectJson(5, id, placeholder, min, max, null)))
+
+    fun roleSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) =
+        addRow(listOf(selectJson(6, id, placeholder, min, max, null)))
+
+    fun channelSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) =
+        addRow(listOf(selectJson(8, id, placeholder, min, max, null)))
+
+    /** A block of Markdown. */
+    fun text(markdown: String) = addLayout(textJson(markdown))
+
+    /**
+     * Up to three texts with something beside them: a [thumbnail] image URL,
+     * or one button or link declared in [accessory].
+     */
+    fun section(vararg texts: String, thumbnail: String? = null, accessory: (RowBuilder.() -> Unit)? = null) {
+        if (texts.size !in 1..3) throw KiwiException("A section needs 1 to 3 texts")
+        val buttons = accessory?.let { RowBuilder().apply(it).components }.orEmpty()
+        if (buttons.size + (if (thumbnail != null) 1 else 0) != 1) {
+            throw KiwiException("A section needs a thumbnail or exactly one button")
+        }
+        addLayout(buildJsonObject {
+            put("type", 9)
+            putJsonArray("components") { texts.forEach { add(textJson(it)) } }
+            put("accessory", buttons.singleOrNull() ?: buildJsonObject {
+                put("type", 11)
+                putJsonObject("media") { put("url", thumbnail) }
+            })
+        })
+    }
+
+    /** One to ten images. Use `attachment://name` for a file sent with the message. */
+    fun gallery(vararg urls: String) {
+        if (urls.size !in 1..10) throw KiwiException("A gallery needs 1 to 10 images")
+        addLayout(buildJsonObject {
+            put("type", 12)
+            putJsonArray("items") { urls.forEach { url -> addJsonObject { putJsonObject("media") { put("url", url) } } } }
+        })
+    }
+
+    fun separator(divider: Boolean = true, large: Boolean = false) = addLayout(buildJsonObject {
+        put("type", 14)
+        put("divider", divider)
+        put("spacing", if (large) 2 else 1)
+    })
+
+    /** Shows a file added with `file(...)`. */
+    fun fileCard(name: String) = addLayout(buildJsonObject {
+        put("type", 13)
+        putJsonObject("file") { put("url", "attachment://$name") }
+    })
+
+    private fun addRow(children: List<JsonObject>) {
+        components += buildJsonObject {
+            put("type", 1)
+            put("components", buildJsonArray { children.forEach { add(it) } })
+        }
+    }
+
+    internal fun addLayout(component: JsonObject) {
+        layout = true
+        components += component
+    }
+
+    private fun textJson(markdown: String) = buildJsonObject {
+        put("type", 10)
+        put("content", limit(markdown, MAX_TEXT, "Text"))
+    }
+}
+
+class ContainerBuilder internal constructor() : LayoutBuilder()
+
+private fun JsonObject.nested(): Sequence<JsonObject> = sequence {
+    yield(this@nested)
+    (this@nested["components"] as? JsonArray)?.forEach { yieldAll((it as JsonObject).nested()) }
+    (this@nested["accessory"] as? JsonObject)?.let { yield(it) }
+}
+
+class MessageBuilder : LayoutBuilder() {
     var content: String? = null
     var ephemeral: Boolean = false
     private val embeds = ArrayList<Embed>()
-    private val rows = ArrayList<List<JsonObject>>()
     private val mentionUsers = LinkedHashSet<String>()
     private val mentionRoles = LinkedHashSet<String>()
     private val files = ArrayList<Upload>()
 
-    /** Show it inside an embed with `image = "attachment://name"`. */
+    /** A bordered box with an optional colored edge. Components V2. */
+    fun container(accent: Int? = null, spoiler: Boolean = false, block: ContainerBuilder.() -> Unit) {
+        val children = ContainerBuilder().apply(block).components
+        if (children.isEmpty()) throw KiwiException("A container needs at least one component")
+        addLayout(buildJsonObject {
+            put("type", 17)
+            accent?.let { put("accent_color", it) }
+            put("spoiler", spoiler)
+            put("components", buildJsonArray { children.forEach { add(it) } })
+        })
+    }
+
+    /** Show it inside an embed or gallery with `attachment://name`. */
     fun file(name: String, content: ByteArray, description: String? = null) {
         if (name.isBlank() || name.any { it == '"' || it == '/' || it == '\\' || it.isISOControl() }) {
             throw KiwiException("'$name' is not a usable file name")
@@ -177,30 +297,6 @@ class MessageBuilder {
         embeds += embed
     }
 
-    fun row(block: RowBuilder.() -> Unit) {
-        val row = RowBuilder().apply(block).components
-        if (row.size !in 1..5) throw KiwiException("A row needs 1 to 5 buttons")
-        rows += row
-    }
-
-    fun stringSelect(
-        id: String, placeholder: String? = null, min: Int = 1, max: Int = 1, block: SelectBuilder.() -> Unit,
-    ) {
-        rows += listOf(selectJson(3, id, placeholder, min, max, SelectBuilder().apply(block).build()))
-    }
-
-    fun userSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) {
-        rows += listOf(selectJson(5, id, placeholder, min, max, null))
-    }
-
-    fun roleSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) {
-        rows += listOf(selectJson(6, id, placeholder, min, max, null))
-    }
-
-    fun channelSelect(id: String, placeholder: String? = null, min: Int = 1, max: Int = 1) {
-        rows += listOf(selectJson(8, id, placeholder, min, max, null))
-    }
-
     /** Nobody is pinged unless listed here. */
     fun mentionUsers(vararg ids: String) {
         mentionUsers.addAll(ids)
@@ -211,23 +307,15 @@ class MessageBuilder {
     }
 
     internal fun build(): OutgoingMessage {
-        if (embeds.size > 10) throw KiwiException("A message has at most 10 embeds")
-        if (rows.size > 5) throw KiwiException("A message has at most 5 component rows")
-        if (files.size > MAX_FILES) throw KiwiException("A message has at most $MAX_FILES files")
-        if (files.sumOf { it.content.size.toLong() } > MAX_UPLOAD_BYTES) {
-            throw KiwiException("Files are larger than 25 MiB in total")
-        }
+        validate()
         val json = buildJsonObject {
-            put("content", limit(content.orEmpty(), 2000, "Content"))
-            putJsonArray("embeds") { embeds.forEach { add(it.json) } }
-            putJsonArray("components") {
-                rows.forEach { row ->
-                    addJsonObject {
-                        put("type", 1)
-                        put("components", buildJsonArray { row.forEach { add(it) } })
-                    }
-                }
+            if (layout) {
+                put("flags", COMPONENTS_V2_FLAG)
+            } else {
+                put("content", limit(content.orEmpty(), 2000, "Content"))
+                putJsonArray("embeds") { embeds.forEach { add(it.json) } }
             }
+            putJsonArray("components") { components.forEach { add(it) } }
             // Left out when there are no files, so editing a message keeps the ones it has.
             if (files.isNotEmpty()) putJsonArray("attachments") {
                 files.forEachIndexed { index, file ->
@@ -245,6 +333,25 @@ class MessageBuilder {
             }
         }
         return OutgoingMessage(json, ephemeral, files.toList())
+    }
+
+    private fun validate() {
+        if (embeds.size > 10) throw KiwiException("A message has at most 10 embeds")
+        if (layout) {
+            if (content != null || embeds.isNotEmpty()) {
+                throw KiwiException("A message with layout components can't have content or embeds. Use text() instead.")
+            }
+            val all = components.flatMap { it.nested().toList() }
+            if (all.size > MAX_COMPONENTS) throw KiwiException("A message has at most $MAX_COMPONENTS components")
+            val length = all.filter { "content" in it }.sumOf { (it["content"] as JsonPrimitive).content.length }
+            if (length > MAX_TEXT) throw KiwiException("Text is longer than $MAX_TEXT characters in total")
+        } else if (components.size > 5) {
+            throw KiwiException("A message has at most 5 component rows")
+        }
+        if (files.size > MAX_FILES) throw KiwiException("A message has at most $MAX_FILES files")
+        if (files.sumOf { it.content.size.toLong() } > MAX_UPLOAD_BYTES) {
+            throw KiwiException("Files are larger than 25 MiB in total")
+        }
     }
 }
 

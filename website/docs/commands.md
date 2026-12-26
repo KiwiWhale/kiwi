@@ -56,3 +56,20 @@ caller. A handler that returns nothing answers with a private ✅.
 ## Registration
 
 Commands are registered at startup, replacing the existing list. With no commands declared, nothing is changed.
+
+## Option rules
+
+```kotlin
+@Command("tag", "Create a tag")
+fun tag(
+    @Length(min = 2, max = 30) name: String,
+    @Range(min = 1, max = 10) priority: Int = 1,
+    @Choices("public", "private") visibility: String = "public",
+) = "$name $priority $visibility"
+```
+
+In the DSL use `.range(1, 10)`, `.length(2, 30)` and `.choices(...)`.
+
+## Help
+
+Set `helpCommand = true` in `kiwi<MyBot> { }` to add a `/help` that lists your slash commands.

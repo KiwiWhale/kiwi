@@ -18,6 +18,9 @@ class Dice(private val config: GameConfig)
 |---|---|
 | `discord.token` | 봇 토큰 |
 | `discord.devGuild` | 이 서버에만 명령어 등록 |
+| `discord.owners` | 쉼표로 구분한 소유자 id |
+| `kiwi.store` | 저장 파일 경로 |
+| `kiwi.banner` | `false`면 시작 배너 숨김 |
 
 나머지는 `kiwi<MyBot> { }` 블록에서 설정합니다: `intents`, `activity`, `shards`, `registerCommands`, `autoDeferAfter`,
 `messages`.

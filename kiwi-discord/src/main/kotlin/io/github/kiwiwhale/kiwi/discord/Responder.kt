@@ -2,6 +2,7 @@ package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -27,21 +28,31 @@ internal class Responder(
     private var state = State.NONE
     private var deferredEphemeral = false
 
+    /** Completes once Discord has an answer of any kind. */
+    val answered = CompletableDeferred<Unit>()
+
     private val original get() = "/webhooks/$applicationId/$token/messages/@original"
 
-    suspend fun reply(message: OutgoingMessage) = exclusive {
+    suspend fun reply(message: OutgoingMessage) {
+        send(message)
+    }
+
+    /** Replies and returns the path that edits that reply. */
+    suspend fun send(message: OutgoingMessage): String = locked {
         val ephemeral = message.ephemeral || ephemeralByDefault
         when (state) {
             State.NONE -> {
                 callback(4, message.json.withFlags(ephemeral), message.files)
                 state = State.REPLIED
+                original
             }
             State.DEFERRED -> {
                 if (ephemeral && !deferredEphemeral) {
                     throw KiwiException("The reply was already deferred publicly. Add @Ephemeral to the handler.")
                 }
-                rest.request("PATCH", original, message.json, message.files)
+                rest.request("PATCH", original, message.editJson, message.files)
                 state = State.REPLIED
+                original
             }
             State.DEFERRED_UPDATE, State.REPLIED -> followUpNow(message.json.withFlags(ephemeral), message.files)
         }
@@ -49,9 +60,18 @@ internal class Responder(
 
     suspend fun followUp(message: OutgoingMessage) = reply(message)
 
+    suspend fun edit(message: OutgoingMessage, path: String = original) = exclusive {
+        if (state == State.NONE) {
+            callback(4, message.json.withFlags(message.ephemeral || ephemeralByDefault), message.files)
+        } else {
+            rest.request("PATCH", path, message.editJson, message.files)
+        }
+        state = State.REPLIED
+    }
+
     suspend fun update(message: OutgoingMessage) = exclusive {
-        if (state == State.NONE) callback(7, message.json, message.files)
-        else rest.request("PATCH", original, message.json, message.files)
+        if (state == State.NONE) callback(7, message.editJson, message.files)
+        else rest.request("PATCH", original, message.editJson, message.files)
         state = State.REPLIED
     }
 
@@ -119,8 +139,10 @@ internal class Responder(
         state = State.DEFERRED_UPDATE
     }
 
-    private suspend fun followUpNow(json: JsonObject, files: List<Upload> = emptyList()) {
-        rest.request("POST", "/webhooks/$applicationId/$token", json, files)
+    private suspend fun followUpNow(json: JsonObject, files: List<Upload> = emptyList()): String {
+        val sent = rest.request("POST", "/webhooks/$applicationId/$token", json, files) as? JsonObject
+        val id = sent?.stringOrNull("id") ?: return original
+        return "/webhooks/$applicationId/$token/messages/$id"
     }
 
     private suspend fun callback(type: Int, data: JsonObject?, files: List<Upload> = emptyList()) {
@@ -130,10 +152,18 @@ internal class Responder(
         }, files)
     }
 
-    private fun JsonObject.withFlags(ephemeral: Boolean): JsonObject =
-        if (ephemeral) JsonObject(this + ("flags" to JsonPrimitive(EPHEMERAL_FLAG))) else this
+    private fun JsonObject.withFlags(ephemeral: Boolean): JsonObject {
+        if (!ephemeral) return this
+        val flags = (int("flags") ?: 0) or EPHEMERAL_FLAG
+        return JsonObject(this + ("flags" to JsonPrimitive(flags)))
+    }
+
+    private suspend fun exclusive(block: suspend () -> Unit): Unit = locked { block() }
 
     // A cancelled request may still have reached Discord, so a response is never abandoned halfway.
-    private suspend fun exclusive(block: suspend () -> Unit): Unit =
-        mutex.withLock { withContext(NonCancellable) { block() } }
+    private suspend fun <T> locked(block: suspend () -> T): T = mutex.withLock {
+        withContext(NonCancellable) {
+            block().also { if (state != State.NONE) answered.complete(Unit) }
+        }
+    }
 }

@@ -3,13 +3,15 @@ package example
 import io.github.kiwiwhale.kiwi.discord.Permission
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ExampleBotTest {
-    private val admin = TestUser(id = "1001", permissions = setOf(Permission.KICK_MEMBERS))
+    private val admin = TestUser(id = "1001", permissions = setOf(Permission.KICK_MEMBERS, Permission.MANAGE_MESSAGES))
     private val target = TestUser(id = "2002", username = "target")
 
     private fun bot(block: suspend io.github.kiwiwhale.kiwi.test.KiwiTestBot.() -> Unit) =
@@ -42,6 +44,25 @@ class ExampleBotTest {
         val response = submit("feedback", "title" to "Bug", "body" to "")
         assertEquals("Thanks! Received \"Bug\".", response.content)
         assertTrue(response.ephemeral)
+    }
+
+    @Test
+    fun `saves coins`() = bot {
+        assertContains(slash("work").content!!, "now have 10")
+        assertEquals("You have 10 coins.", slash("balance").content)
+    }
+
+    @Test
+    fun `clears messages after confirming`() = bot {
+        val recent = (System.currentTimeMillis() - 1_420_070_400_000) shl 22
+        val history = listOf(recent, recent + 1).joinToString(",", "[", "]") { """{"id":"$it","channel_id":"300"}""" }
+        discord.stub("GET", "/channels/300/messages", history)
+        coroutineScope {
+            val run = async { slash("admin clear", "count" to 5, user = admin) }
+            click(awaitComponents().first(), user = admin)
+            assertEquals("Deleted 2 messages.", run.await().content)
+        }
+        assertTrue(discord.calls.any { it.path.endsWith("/bulk-delete") })
     }
 
     @Test

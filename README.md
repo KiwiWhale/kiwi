@@ -1,17 +1,114 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="kiwi: Discord bots, made simple." width="100%">
+  <a href="https://kiwiwhale.github.io/kiwi/"><img src="assets/banner.png" alt="kiwi: Discord bots, made simple." width="100%"></a>
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.ko.md">한국어</a> · <a href="https://kiwiwhale.github.io/kiwi/">Documentation</a>
+  <a href="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml"><img src="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml/badge.svg" alt="build"></a>
 </p>
 
-# kiwi
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.5">
+  <img src="https://img.shields.io/badge/Java-21%2B-f89820?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21+">
+  <img src="https://img.shields.io/badge/Discord_API-v10-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord API v10">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6db33f?style=for-the-badge" alt="License Apache-2.0"></a>
+  <a href="https://jitpack.io/#KiwiWhale/kiwi"><img src="https://img.shields.io/jitpack/version/com.github.KiwiWhale/kiwi?style=for-the-badge&label=JitPack" alt="JitPack"></a>
+</p>
 
-A coroutine-native Kotlin framework for Discord bots. Spring-style components, one line to start, and its own
-gateway and REST client, so no JDA or Kord underneath.
+<p align="center">
+  <a href="https://kiwiwhale.github.io/kiwi/">Documentation</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#components">Components</a> ·
+  <a href="#more-examples">More examples</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
+
+---
+
+**kiwi** is a Spring-style Kotlin framework for Discord bots. Write classes, add annotations, and let the framework create, connect and register them.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<h3 align="center">Annotations</h3>
+<p align="center">Commands, buttons and events are plain functions with an annotation.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">One line to start</h3>
+<p align="center"><code>kiwi&lt;MyBot&gt;()</code> scans, wires, registers and connects.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">Every component</h3>
+<p align="center">Buttons, select menus, modals and Components V2 layouts.</p>
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<h3 align="center">Own client</h3>
+<p align="center">Its own gateway and REST client. No JDA or Kord underneath.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">Safe by default</h3>
+<p align="center">Nobody is pinged by accident and errors never reach users.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">Testable</h3>
+<p align="center">Run the whole bot in a test, without a token or network.</p>
+</td>
+</tr>
+</table>
+
+## Features
+
+| Feature | Annotations and API |
+|---|---|
+| Dependency injection | `@Component` `@Config` `@Primary` |
+| Lifecycle and scheduling | `@OnStart` `@OnStop` `@Every` |
+| Commands | `@Command` `@UserCommand` `@MessageCommand` or DSL, `/help` |
+| Options | `@Option` `@Range` `@Length` `@Choices` `@Autocomplete` |
+| Components | `@Button` `@Select` `@Modal`, rows and menus |
+| Layouts (Components V2) | `container` `section` `text` `gallery` `separator` `fileCard` |
+| Dialogs | `confirm` `paginate` `awaitComponent` `awaitEvent` |
+| Guards | `@RequirePermission` `@RequireBotPermission` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown` |
+| Events | `@Subscribe`, intents added automatically |
+| Server management | `DiscordClient`: messages, channels, threads, roles, moderation, webhooks |
+| Saved data | `Store` |
+| Testing | `kiwiTest` `FakeDiscord` |
+
+## Quick start
+
+`build.gradle.kts`
 
 ```kotlin
+plugins {
+    kotlin("jvm") version "2.5.0"
+    application
+}
+
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    implementation("com.github.KiwiWhale.kiwi:kiwi-discord:v0.1.0")
+    testImplementation("com.github.KiwiWhale.kiwi:kiwi-test:v0.1.0")
+    testImplementation(kotlin("test"))
+}
+
+application {
+    mainClass.set("mybot.MyBotKt")
+}
+```
+
+> The coordinates work once the `v0.1.0` tag is released. Until then, run `./gradlew publishToMavenLocal` in this repository, add `mavenLocal()`, and use `io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0`.
+
+`src/main/kotlin/mybot/MyBot.kt`
+
+```kotlin
+package mybot
+
 @KiwiApplication
 class MyBot
 
@@ -21,65 +118,310 @@ fun main() = kiwi<MyBot>()
 class Commands {
     @Command("ping", "Check that the bot is alive")
     fun ping() = "pong"
-
-    @Command("dice", "Roll a dice")
-    fun dice(@Option("Number of sides") sides: Int = 6) = "You rolled ${(1..sides).random()}."
 }
 ```
 
-## Features
+`kiwi.properties`
 
-- **Commands:** slash commands, subcommands, user and message menus, autocomplete, annotations or DSL
-- **Components:** buttons, select menus, modals, custom id parameters such as `kick:{target}`, `@InvokerOnly`
-- **Replies:** automatic defer, ephemeral replies, embeds, file uploads, Markdown helpers
-- **Guards:** permissions, guild only, per-user cooldown, interceptors
-- **Events:** `@Subscribe` with intents added automatically
-- **Application:** constructor injection, `@Primary`, configuration binding, `@OnStart`, `@OnStop`, `@Every`
-- **Safety:** nobody is pinged by default, errors are not leaked to users, problems are reported at startup
-- **Testing:** run your bot without a token or network
+```properties
+discord.token=YOUR_TOKEN
+discord.devGuild=YOUR_SERVER_ID
+```
 
-## Installation
+Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. Keep `kiwi.properties` out of git, or use the `DISCORD_TOKEN` environment variable.
 
-Requires JDK 21 or newer. Releases are distributed through [JitPack](https://jitpack.io) once a tag is published.
+> Registration **replaces** the application's command list with the commands in your code.
+
+<details>
+<summary><b>Startup log of the example bot</b></summary>
+<br>
+
+```text
+ _    _          _
+| | _(_)_      _(_)
+| |/ / \ \ /\ / / |
+|   <| |\ V  V /| |
+|_|\_\_| \_/\_/ |_|
+ :: kiwi ::
+INFO kiwi.discord - Registered 16 command(s) globally
+INFO kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
+INFO kiwi - ExampleBot started in 548 ms (9 components)
+INFO example - Logged in as kiwi
+```
+
+</details>
+
+## Components
+
+Lay a message out with containers, sections and galleries, and handle clicks with `@Button` and `@Select`.
+
+<p align="center">
+  <img src="assets/components.svg" alt="Diagram of a container holding text, separators, a section, a gallery, a select menu and buttons" width="100%">
+</p>
+
+<p align="center"><sub>A diagram of the layout. Discord draws it in its own style.</sub></p>
 
 ```kotlin
-repositories {
-    mavenCentral()
-    maven("https://jitpack.io")
-}
+private const val IMAGES = "https://example.com"
 
-dependencies {
-    implementation("com.github.KiwiWhale.kiwi:kiwi-discord:v0.1.0")
-    testImplementation("com.github.KiwiWhale.kiwi:kiwi-test:v0.1.0")
+@Component
+class Status {
+    @Command("status", "Server status")
+    fun status() = message {
+        container(accent = Colors.KIWI) {
+            text("## Server status\nEverything is running.")
+            separator()
+            section("**Season 3 has started**\nJoin before Friday to get the early bird badge.", thumbnail = "$IMAGES/kiwi.png")
+            separator()
+            gallery("$IMAGES/1.png", "$IMAGES/2.png", "$IMAGES/3.png")
+            stringSelect("region", placeholder = "Choose your region") {
+                option("asia", "Asia")
+                option("europe", "Europe")
+            }
+            row {
+                button("join", "Join", ButtonStyle.SUCCESS)
+                button("rules", "Rules", ButtonStyle.SECONDARY)
+                button("leave", "Leave", ButtonStyle.DANGER)
+            }
+        }
+    }
+
+    @Button("join")
+    fun join() = "Welcome!"
 }
 ```
 
-## Run the example
+A message that uses `container`, `section`, `text`, `gallery`, `separator` or `fileCard` cannot also have `content` or embeds; use `text()`.
 
-1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications) and copy
-   the bot token.
-2. Invite it with the `bot` and `applications.commands` scopes.
-3. Copy `kiwi.properties.example` to `kiwi.properties` and fill it in, or set `DISCORD_TOKEN`.
-4. Run `./gradlew :example:run`.
+### Buttons with values
 
-Set `discord.devGuild` while developing so that command changes show up immediately.
+```kotlin
+@Component
+class Vote(private val store: Store) {
+    @Command("vote", "Start a vote")
+    fun vote(topic: String) = message {
+        content = topic
+        row {
+            button("vote:yes", "Yes", ButtonStyle.SUCCESS)
+            button("vote:no", "No", ButtonStyle.DANGER)
+        }
+    }
 
-> Registration replaces the application's command list with the commands declared in your code.
+    @Button("vote:{answer}")
+    fun count(answer: String) = message {
+        content = "$answer: ${store.increment("vote.$answer")}"
+        ephemeral = true
+    }
+}
+```
+
+### Select menus and modals
+
+```kotlin
+@Component
+class Tickets {
+    @Command("ticket", "Open a ticket")
+    fun ticket() = message {
+        stringSelect("kind", placeholder = "What is it about?") {
+            option("bug", "Bug")
+            option("idea", "Idea")
+        }
+    }
+
+    @Select("kind")
+    suspend fun kind(context: ComponentContext, values: List<String>) =
+        context.showModal("ticket:${values.first()}", "New ticket") {
+            short("title", "Title")
+            paragraph("body", "Details", required = false)
+        }
+
+    @Ephemeral
+    @Modal("ticket:{kind}")
+    fun submit(kind: String, title: String, body: String?) = "Created a $kind ticket: $title"
+}
+```
+
+## More examples
+
+Click to open.
+
+<details>
+<summary><b>Option rules, subcommands and user menus</b></summary>
+<br>
+
+```kotlin
+@Component
+class Tools {
+    @Command("roll", "Roll dice")
+    fun roll(@Range(min = 1, max = 10) count: Int = 1) = List(count) { (1..6).random() }.joinToString()
+
+    @Command("tag add", "Add a tag")
+    fun addTag(
+        @Length(min = 2, max = 30) name: String,
+        @Choices("public", "private") scope: String = "public",
+    ) = "$name ($scope)"
+
+    @UserCommand("Wave")
+    fun wave(user: User) = "👋 ${user.mention}"
+}
+```
+
+</details>
+
+<details>
+<summary><b>Confirmations and pages</b></summary>
+<br>
+
+Only the person who ran the command can press these buttons.
+
+```kotlin
+@Component
+class Dialogs {
+    @Command("reset", "Reset your data")
+    suspend fun reset(context: CommandContext) {
+        if (!context.confirm("Really reset?")) return
+        context.reply("Done.")
+    }
+
+    @Command("rules", "Server rules")
+    suspend fun rules(context: CommandContext) = context.paginate(
+        listOf(embed { title = "1. Be kind" }, embed { title = "2. No spam" }),
+    )
+}
+```
+
+</details>
+
+<details>
+<summary><b>Events</b></summary>
+<br>
+
+`MemberJoin` needs the Server Members intent, enabled in the Developer Portal.
+
+```kotlin
+@Component
+class Welcome(private val client: DiscordClient) {
+    @Subscribe
+    suspend fun joined(event: MemberJoin) {
+        client.send("CHANNEL_ID", "Welcome ${event.member.displayName}!")
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Moderation</b></summary>
+<br>
+
+```kotlin
+@Component
+class Moderation(private val client: DiscordClient) {
+    @GuildOnly
+    @Ephemeral
+    @RequirePermission(Permission.MODERATE_MEMBERS)
+    @RequireBotPermission(Permission.MODERATE_MEMBERS)
+    @Command("mute", "Time a member out")
+    suspend fun mute(context: CommandContext, member: Member, @Range(min = 1, max = 1440) minutes: Int): String {
+        client.timeout(context.guildId!!, member.user.id, minutes.minutes)
+        return "${member.displayName} is muted for $minutes minutes."
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Saved data and scheduled tasks</b></summary>
+<br>
+
+`Store` is a small file in `data/`. Use a database for large data.
+
+```kotlin
+@Component
+class Coins(private val store: Store, private val bot: DiscordBot) {
+    @Command("work", "Earn coins")
+    fun work(context: CommandContext) = "${store.increment("coins.${context.user.id}", 10)} coins"
+
+    @Every("10m")
+    suspend fun status() = bot.presence("${bot.guildCount} servers", ActivityType.WATCHING)
+}
+```
+
+</details>
+
+<details>
+<summary><b>Webhooks</b></summary>
+<br>
+
+A webhook URL is a secret; read it from configuration (`NEWS_WEBHOOK`).
+
+```kotlin
+@Config("news")
+data class NewsConfig(val webhook: String)
+
+@Component
+class News(private val client: DiscordClient, private val config: NewsConfig) {
+    @OnStart
+    suspend fun announce() {
+        client.send(Webhook.fromUrl(config.webhook), "The bot is up.", username = "kiwi news")
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Testing</b></summary>
+<br>
+
+No token or network is needed.
+
+```kotlin
+class BotTest {
+    @Test
+    fun ping() = kiwiTest<MyBot> {
+        assertEquals("pong", slash("ping").content)
+    }
+}
+```
+
+</details>
 
 ## Modules
 
-| Module | Contents |
+| Module | Role |
 |---|---|
-| `kiwi-core` | Application, dependency injection, configuration, scheduling |
-| `kiwi-discord` | Gateway, REST, commands, components, events |
-| `kiwi-test` | `kiwiTest` and a fake Discord |
-| `example` | A complete bot |
+| [`kiwi-core`](kiwi-core) | Application, dependency injection, configuration, scheduling, store |
+| [`kiwi-discord`](kiwi-discord) | Gateway, REST, commands, components, events |
+| [`kiwi-test`](kiwi-test) | Tests against a fake Discord |
+| [`example`](example) | A complete bot |
+
+Run the example with `./gradlew :example:run`. All build output goes to `target/`.
+
+## Documentation
+
+| Page | What is in it |
+|---|---|
+| [Getting started](https://kiwiwhale.github.io/kiwi/docs/getting-started) | Install and run your first bot |
+| [Commands](https://kiwiwhale.github.io/kiwi/docs/commands) | Slash commands, options, subcommands |
+| [Components](https://kiwiwhale.github.io/kiwi/docs/components) | Buttons, menus, modals, layouts |
+| [Asking and waiting](https://kiwiwhale.github.io/kiwi/docs/interactive) | Confirmations, pages, waiting |
+| [Managing the server](https://kiwiwhale.github.io/kiwi/docs/actions) | Moderation, channels, webhooks |
+| [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) | Testing without Discord |
 
 ## Not supported yet
 
-Voice, Components V2 layouts, and most cache or management endpoints. Use `DiscordClient.request`
-for endpoints without a helper.
+Voice, localised command names, an entity cache and a database module. Use `DiscordClient.request` for endpoints without a helper.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in [PUBLISHING.md](PUBLISHING.md).
 
 ## License
 
 [Apache License 2.0](LICENSE)
+
+---
+
+<p align="center"><sub>Not affiliated with Discord or Spring.</sub></p>

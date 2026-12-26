@@ -24,7 +24,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
-import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -36,11 +35,12 @@ import java.time.Duration
 import java.util.concurrent.CompletionStage
 import kotlin.random.Random
 
-internal data class Identity(val token: String, val intents: Int, val shard: Int, val shards: Int, val activity: String?)
+internal data class Identity(val token: String, val intents: Int, val shard: Int, val shards: Int)
 
 internal class Gateway(
     private val url: String,
     private val identity: Identity,
+    presence: JsonObject?,
     private val onDispatch: (String, JsonObject) -> Unit,
 ) {
     private sealed interface Frame {
@@ -56,6 +56,25 @@ internal class Gateway(
     private var resumeUrl: String? = null
     private var sequence: Int? = null
     private var failures = 0
+    private var heartbeatSentAt = 0L
+
+    @Volatile
+    private var presence = presence
+
+    @Volatile
+    private var socket: WebSocket? = null
+
+    /** Round trip of the last heartbeat, or null before the first one. */
+    @Volatile
+    var latencyNanos: Long? = null
+        private set
+
+    suspend fun updatePresence(presence: JsonObject) {
+        this.presence = presence
+        val current = socket ?: return
+        // If the connection just dropped, the next identify carries it.
+        runCatching { send(current, 3, presence) }.onFailure { if (it is CancellationException) throw it }
+    }
 
     /** Completes on the first READY, or fails if the connection can never succeed. */
     val ready = CompletableDeferred<Unit>()
@@ -96,6 +115,7 @@ internal class Gateway(
             stopping = true
             throw e
         } finally {
+            this.socket = null
             if (stopping) withContext(NonCancellable) {
                 withTimeoutOrNull(2000) { socket.sendClose(WebSocket.NORMAL_CLOSURE, "shutdown").await() }
             }
@@ -128,7 +148,11 @@ internal class Gateway(
         }
 
         try {
-            if (sessionId == null) identify(socket) else resume(socket)
+            if (sessionId == null) identify(socket) else {
+                resume(socket)
+                presence?.let { send(socket, 3, it) }
+            }
+            this@Gateway.socket = socket
             for (frame in frames) {
                 if (frame is Frame.Closed) {
                     closed(frame)
@@ -139,7 +163,10 @@ internal class Gateway(
                 val op = payload.int("op")
                 if (op == 0) dispatch(payload.string("t"), payload.obj("d") ?: JsonObject(emptyMap()))
                 if (op == 1) heartbeat(socket)
-                if (op == 11) acknowledged = true
+                if (op == 11) {
+                    acknowledged = true
+                    latencyNanos = System.nanoTime() - heartbeatSentAt
+                }
                 if (op == 7) break
                 if (op == 9) {
                     if (payload.stringOrNull("d") != "true") reset()
@@ -185,8 +212,10 @@ internal class Gateway(
         sequence = null
     }
 
-    private suspend fun heartbeat(socket: WebSocket) =
+    private suspend fun heartbeat(socket: WebSocket) {
+        heartbeatSentAt = System.nanoTime()
         send(socket, 1, sequence?.let { JsonPrimitive(it) } ?: JsonNull)
+    }
 
     private suspend fun identify(socket: WebSocket) = send(socket, 2, buildJsonObject {
         put("token", identity.token)
@@ -200,19 +229,7 @@ internal class Gateway(
             add(identity.shard)
             add(identity.shards)
         }
-        identity.activity?.let { activity ->
-            putJsonObject("presence") {
-                put("status", "online")
-                put("afk", false)
-                put("since", JsonNull)
-                putJsonArray("activities") {
-                    addJsonObject {
-                        put("name", activity)
-                        put("type", 0)
-                    }
-                }
-            }
-        }
+        presence?.let { put("presence", it) }
     })
 
     private suspend fun resume(socket: WebSocket) = send(socket, 6, buildJsonObject {

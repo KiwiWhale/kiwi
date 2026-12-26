@@ -23,14 +23,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
 
 typealias Interceptor = suspend (InteractionContext, proceed: suspend () -> Any?) -> Any?
 
@@ -54,6 +59,10 @@ class DiscordBot internal constructor(
     private val completers = HashMap<Pair<String, String>, suspend (AutocompleteContext) -> List<Choice>>()
     private val subscriptions = ArrayList<Subscription>()
     private val interceptors = ArrayList<Interceptor>()
+    private val clicks = Waiters<ComponentContext>()
+    private val eventWaiters = Waiters<DiscordEvent>()
+    private val gateways = CopyOnWriteArrayList<Gateway>()
+    private val guilds = ConcurrentHashMap.newKeySet<String>()
     private var errorListener: (suspend (InteractionContext, Throwable) -> Unit)? = null
     private val cooldowns = ConcurrentHashMap<String, Long>()
 
@@ -63,6 +72,41 @@ class DiscordBot internal constructor(
 
     @Volatile
     private var applicationId = ""
+
+    /** Servers the bot is in, as far as the gateway has reported. */
+    val guildCount: Int get() = guilds.size
+
+    /** Gateway round trip, or null right after connecting. */
+    val latency: Duration?
+        get() = gateways.firstNotNullOfOrNull { it.latencyNanos }?.nanoseconds
+
+    /** Changes the status shown under the bot's name. Don't call it more than a few times a minute. */
+    suspend fun presence(activity: String, type: ActivityType = ActivityType.PLAYING, status: Status = Status.ONLINE) {
+        val json = presenceJson(activity, type, status)
+        gateways.forEach { it.updatePresence(json) }
+    }
+
+    /** The link that adds this bot to a server, asking for every permission the bot declares. */
+    fun inviteUrl(): String {
+        val wanted = config.invitePermissions + commands.flatMap { it.guards.botPermissions } +
+            listOf(Permission.VIEW_CHANNEL, Permission.SEND_MESSAGES, Permission.EMBED_LINKS)
+        val bits = wanted.fold(0L) { all, p -> all or p.bit }
+        return "https://discord.com/oauth2/authorize?client_id=$applicationId" +
+            "&scope=bot+applications.commands&permissions=$bits"
+    }
+
+    /**
+     * Waits for the next matching event. Returns null on timeout.
+     * The intents for it must be enabled, by a subscriber or in `intents`.
+     */
+    @Suppress("UNCHECKED_CAST")
+    suspend fun <E : DiscordEvent> awaitEvent(
+        type: KClass<E>, timeout: Duration = 1.minutes, predicate: (E) -> Boolean = { true },
+    ): E? = eventWaiters.expect { type.isInstance(it) && predicate(it as E) }.await(timeout) as E?
+
+    suspend inline fun <reified E : DiscordEvent> awaitEvent(
+        timeout: Duration = 1.minutes, noinline predicate: (E) -> Boolean = { true },
+    ): E? = awaitEvent(E::class, timeout, predicate)
 
     fun slash(name: String, description: String = "No description", block: CommandBuilder.() -> Unit) {
         commands += CommandBuilder(name, description).apply(block).build()
@@ -95,11 +139,18 @@ class DiscordBot internal constructor(
 
     override suspend fun start(handlers: List<Handler>) {
         register(handlers)
+        if (config.helpCommand && commands.none { it.type == 1 && it.name == "help" }) {
+            commands += helpCommand()
+            validateCommands(commands)
+        }
         subscriptions.forEach { config.intents.addAll(intentsFor(it.type)) }
         applicationId = (rest.request("GET", "/applications/@me") as? JsonObject)?.stringOrNull("id")
             ?: throw KiwiException("Could not read the application id")
         if (config.registerCommands) registerCommands()
-        if (connectGateway) connect()
+        if (connectGateway) {
+            connect()
+            log.info("Invite the bot: ${inviteUrl()}")
+        }
     }
 
     override suspend fun stop() {
@@ -141,6 +192,32 @@ class DiscordBot internal constructor(
         validateCommands(commands)
     }
 
+    private fun helpCommand() = CommandDefinition(
+        "help", "List the commands", 1, emptyList(), Guards(ephemeral = true),
+    ) { context ->
+        val lines = commands.filter { it.type == 1 && it.name != "help" }.sortedBy { it.name }
+            .map { "**/${it.name}** ${it.description}" }
+        val pages = lines.chunked(15).ifEmpty { listOf(listOf("No commands yet.")) }
+        context.paginate(pages.map { embed { title = "Commands"; description = it.joinToString("\n"); color = Colors.KIWI } })
+    }
+
+    private fun presenceJson(activity: String?, type: ActivityType, status: Status) = buildJsonObject {
+        put("since", JsonNull)
+        put("afk", false)
+        put("status", status.value)
+        putJsonArray("activities") {
+            if (activity != null) addJsonObject {
+                put("type", type.code)
+                if (type == ActivityType.CUSTOM) {
+                    put("name", "Custom Status")
+                    put("state", activity)
+                } else {
+                    put("name", activity)
+                }
+            }
+        }
+    }
+
     private fun subscription(handler: Handler): Subscription {
         val parameter = handler.parameters.singleOrNull()
         val type = parameter?.type?.classifier as? KClass<*>
@@ -165,8 +242,11 @@ class DiscordBot internal constructor(
             ?: (rest.request("GET", "/gateway/bot") as JsonObject).string("url")
         val intents = config.intents.fold(0) { all, intent -> all or intent.bit }
         for (shard in 0 until config.shards) {
-            val identity = Identity(token, intents, shard, config.shards, config.activity)
-            val gateway = Gateway(url, identity, ::receive)
+            val identity = Identity(token, intents, shard, config.shards)
+            val presence = if (config.activity == null && config.status == Status.ONLINE) null
+            else presenceJson(config.activity, config.activityType, config.status)
+            val gateway = Gateway(url, identity, presence, ::receive)
+            gateways += gateway
             connections += application.scope.launch {
                 try {
                     gateway.run()
@@ -183,9 +263,11 @@ class DiscordBot internal constructor(
     }
 
     private fun receive(name: String, data: JsonObject) {
+        // Tracked here, in gateway order: a GUILD_CREATE handled before READY would look like a new server.
+        val join = trackGuilds(name, data)
         work.launch {
             try {
-                if (name == "INTERACTION_CREATE") handleInteraction(data) else publish(name, data)
+                if (name == "INTERACTION_CREATE") handleInteraction(data) else deliver(name, data, join)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -195,12 +277,26 @@ class DiscordBot internal constructor(
     }
 
     /** Feeds a gateway dispatch to subscribers and returns when they have finished. */
-    suspend fun publish(name: String, data: JsonObject) {
+    suspend fun publish(name: String, data: JsonObject) = deliver(name, data, trackGuilds(name, data))
+
+    private suspend fun deliver(name: String, data: JsonObject, join: GuildJoin?) {
         publish(RawEvent(name, data))
+        join?.let { publish(it) }
         parseEvent(name, data)?.let { publish(it) }
     }
 
+    // READY lists the servers the bot is already in, so any other GUILD_CREATE is a new one.
+    private fun trackGuilds(name: String, data: JsonObject): GuildJoin? {
+        when (name) {
+            "READY" -> guilds.addAll(data.objects("guilds").map { it.string("id") })
+            "GUILD_CREATE" -> if (guilds.add(data.string("id"))) return GuildJoin(data.string("id"), data.string("name"))
+            "GUILD_DELETE" -> if (!data.flag("unavailable")) guilds.remove(data.string("id"))
+        }
+        return null
+    }
+
     suspend fun publish(event: DiscordEvent): Unit = coroutineScope {
+        eventWaiters.offerAll(event)
         subscriptions.filter { it.type.isInstance(event) }.forEach { subscription ->
             launch {
                 try {
@@ -215,7 +311,7 @@ class DiscordBot internal constructor(
 
     /** Handles one INTERACTION_CREATE payload and returns when the handler has finished. */
     suspend fun handleInteraction(json: JsonObject) {
-        val interaction = Interaction(json)
+        val interaction = Interaction(json, clicks)
         when (json.int("type")) {
             2 -> command(interaction)
             3 -> component(interaction)
@@ -252,10 +348,22 @@ class DiscordBot internal constructor(
 
     private suspend fun component(interaction: Interaction) {
         val id = interaction.data.string("custom_id")
+        val waiting = responder(interaction, false)
+        if (clicks.offer(ComponentContext(interaction, waiting, client, emptyMap()))) {
+            if (withTimeoutOrNull(config.autoDeferAfter) { waiting.answered.await() } == null) {
+                waiting.autoDefer(update = true)
+            }
+            return
+        }
         val routes = if (interaction.data.int("component_type") == 2) buttons else selects
         val found = routes.find(id)
         val responder = responder(interaction, found?.first?.guards?.ephemeral == true)
-        if (found == null) return responder.fail(config.messages.unknown)
+        if (found == null) {
+            // Buttons made by confirm and paginate belong to whoever ran the command.
+            val owner = interaction.invokerId
+            val foreign = id.startsWith("kiwi:") && owner != null && owner != interaction.user.id
+            return responder.fail(if (foreign) config.messages.notInvoker else config.messages.unknown)
+        }
         val (handler, path) = found
         val context = ComponentContext(interaction, responder, client, path)
         execute(context, "component:${System.identityHashCode(handler)}", handler.guards, component = true) {
@@ -305,7 +413,15 @@ class DiscordBot internal constructor(
         val member = context.member
         if (guards.permissions.any { member?.has(it) != true }) return config.messages.missingPermission
 
-        if (guards.invokerOnly && invoker(context) != context.user.id) return config.messages.notInvoker
+        if (guards.ownerOnly && context.user.id !in config.owners) return config.messages.notOwner
+        if (guards.botPermissions.isNotEmpty()) {
+            val granted = context.interaction.json.stringOrNull("app_permissions")?.toLongOrNull() ?: 0
+            val missing = guards.botPermissions.filter {
+                granted and Permission.ADMINISTRATOR.bit == 0L && granted and it.bit == 0L
+            }
+            if (missing.isNotEmpty()) return config.messages.missingBotPermission(missing.joinToString { it.name })
+        }
+        if (guards.invokerOnly && context.interaction.invokerId != context.user.id) return config.messages.notInvoker
 
         val cooldown = guards.cooldown ?: return null
         val now = System.nanoTime()
@@ -319,10 +435,6 @@ class DiscordBot internal constructor(
         if (cooldowns.size > 10_000) cooldowns.values.removeIf { it <= now }
         return if (left > 0) config.messages.cooldown((left + 999_999_999) / 1_000_000_000) else null
     }
-
-    // Discord fills this in on the server, unlike anything a custom_id could carry.
-    private fun invoker(context: InteractionContext): String? =
-        context.interaction.json.obj("message")?.obj("interaction_metadata")?.obj("user")?.stringOrNull("id")
 
     private suspend fun execute(
         context: InteractionContext,

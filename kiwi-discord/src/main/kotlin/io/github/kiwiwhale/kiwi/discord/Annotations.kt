@@ -39,6 +39,18 @@ annotation class Subscribe
 @Target(AnnotationTarget.VALUE_PARAMETER)
 annotation class Option(val description: String = "", val name: String = "")
 
+/** Bounds for a number option. */
+@Target(AnnotationTarget.VALUE_PARAMETER)
+annotation class Range(val min: Long = Long.MIN_VALUE, val max: Long = Long.MAX_VALUE)
+
+/** Length limits for a String option. */
+@Target(AnnotationTarget.VALUE_PARAMETER)
+annotation class Length(val min: Int = 0, val max: Int = 6000)
+
+/** The values a user can pick for a String option. */
+@Target(AnnotationTarget.VALUE_PARAMETER)
+annotation class Choices(vararg val value: String)
+
 @Target(AnnotationTarget.FUNCTION)
 annotation class RequirePermission(vararg val value: Permission)
 
@@ -52,6 +64,14 @@ annotation class Ephemeral
 /** Only the person whose interaction created the message may use this button or select menu. */
 @Target(AnnotationTarget.FUNCTION)
 annotation class InvokerOnly
+
+/** Permissions the bot itself needs in the channel. Also added to the invite link. */
+@Target(AnnotationTarget.FUNCTION)
+annotation class RequireBotPermission(vararg val value: Permission)
+
+/** Only the users in `discord.owners`. */
+@Target(AnnotationTarget.FUNCTION)
+annotation class OwnerOnly
 
 /** Per user. */
 @Target(AnnotationTarget.FUNCTION)

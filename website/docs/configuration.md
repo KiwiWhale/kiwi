@@ -18,6 +18,9 @@ Lists are comma separated. A missing required value stops startup.
 |---|---|
 | `discord.token` | Bot token |
 | `discord.devGuild` | Register commands to this server only |
+| `discord.owners` | Owner ids, comma separated |
+| `kiwi.store` | Path of the store file |
+| `kiwi.banner` | `false` hides the startup banner |
 
 Everything else is set in the `kiwi<MyBot> { }` block: `intents`, `activity`, `shards`, `registerCommands`,
-`autoDeferAfter`, `messages`.
+`autoDeferAfter`, `messages`, `activityType`, `status`, `owners`, `helpCommand`, `invitePermissions`.

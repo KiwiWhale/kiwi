@@ -3,6 +3,7 @@ package io.github.kiwiwhale.kiwi.discord.http
 import io.github.kiwiwhale.kiwi.discord.Upload
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.net.URI
+import java.net.URLEncoder
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
@@ -18,6 +19,7 @@ data class HttpCall(
     val path: String,
     val body: String? = null,
     val files: List<Upload> = emptyList(),
+    val reason: String? = null,
 )
 
 data class HttpReply(val status: Int, val body: String = "", val headers: Map<String, String> = emptyMap())
@@ -54,6 +56,11 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
             .header("User-Agent", "DiscordBot (https://github.com/KiwiWhale/kiwi, 0.1.0)")
             .header("Content-Type", type)
             .method(call.method, publisher)
+            .apply {
+                call.reason?.let {
+                    header("X-Audit-Log-Reason", URLEncoder.encode(it.take(512), Charsets.UTF_8).replace("+", "%20"))
+                }
+            }
             .build()
         val response = client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
         val headers = response.headers().map().entries.associate { it.key.lowercase() to it.value.first() }

@@ -28,7 +28,12 @@ class CommandOption<T> internal constructor(
     internal var choices: List<Choice> = emptyList()
     internal var completer: (suspend (AutocompleteContext) -> List<Choice>)? = null
 
+    internal var min: Long? = null
+    internal var max: Long? = null
+
     internal fun <R> withRequired(required: Boolean) = CommandOption<R>(name, description, kind, required).also {
+        it.min = min
+        it.max = max
         it.choices = choices
         it.completer = completer
     }
@@ -40,6 +45,8 @@ internal class Guards(
     val ephemeral: Boolean = false,
     val cooldown: Duration? = null,
     val invokerOnly: Boolean = false,
+    val botPermissions: Set<Permission> = emptySet(),
+    val ownerOnly: Boolean = false,
 )
 
 internal class CommandDefinition(
@@ -76,6 +83,16 @@ internal fun validateCommands(commands: List<CommandDefinition>) {
         }
         if (command.options.size > 25) throw KiwiException("'${command.name}' has more than 25 options")
         command.options.forEach { validateName(it.name, "Option name") }
+        command.options.forEach {
+            val numeric = it.kind in setOf(ValueKind.INT, ValueKind.LONG, ValueKind.NUMBER)
+            if ((it.min != null || it.max != null) && !numeric && it.kind != ValueKind.STRING) {
+                throw KiwiException("'${it.name}' of '${command.name}' cannot have limits")
+            }
+            if ((it.min ?: Long.MIN_VALUE) > (it.max ?: Long.MAX_VALUE)) {
+                throw KiwiException("'${it.name}' of '${command.name}' has min above max")
+            }
+            if (it.choices.size > 25) throw KiwiException("'${it.name}' of '${command.name}' has more than 25 choices")
+        }
         if (command.options.map { it.name }.toSet().size != command.options.size) {
             throw KiwiException("'${command.name}' has duplicate option names")
         }
@@ -90,9 +107,15 @@ private fun optionJson(option: CommandOption<*>) = buildJsonObject {
     put("name", option.name)
     put("description", option.description.ifBlank { option.name }.take(100))
     put("required", option.required)
-    if (option.kind == ValueKind.INT) {
-        put("min_value", Int.MIN_VALUE)
-        put("max_value", Int.MAX_VALUE)
+    if (option.kind == ValueKind.STRING) {
+        option.min?.let { put("min_length", it) }
+        option.max?.let { put("max_length", it) }
+    } else if (option.kind == ValueKind.INT) {
+        put("min_value", option.min ?: Int.MIN_VALUE.toLong())
+        put("max_value", option.max ?: Int.MAX_VALUE.toLong())
+    } else {
+        option.min?.let { put("min_value", it) }
+        option.max?.let { put("max_value", it) }
     }
     if (option.completer != null) put("autocomplete", true)
     else if (option.choices.isNotEmpty()) putJsonArray("choices") {

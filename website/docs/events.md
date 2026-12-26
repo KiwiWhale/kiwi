@@ -15,8 +15,10 @@ class Listeners(private val client: DiscordClient) {
 }
 ```
 
-Events: `Ready`, `GuildAvailable`, `GuildLeft`, `MessageCreate`, `MessageUpdate`, `MessageDelete`, `MemberJoin`,
-`MemberLeave`, `ReactionAdd`, `ReactionRemove` and `RawEvent` for everything else.
+Events (`RawEvent` covers everything else):
+
+`Ready` `GuildAvailable` `GuildJoin` `GuildLeft` `MessageCreate` `MessageUpdate` `MessageDelete` `MessageBulkDelete` `MemberJoin` `MemberUpdate` `MemberLeave` `BanAdd` `BanRemove` `ReactionAdd`
+`ReactionRemove` `ChannelCreate` `ChannelUpdate` `ChannelDelete` `ThreadCreate` `RoleCreate` `RoleDelete` `VoiceStateUpdate` `RawEvent`
 
 Intents for subscribed events are added automatically. `MESSAGE_CONTENT` must be added by you. It and
 `GUILD_MEMBERS` are privileged: enable them in the Developer Portal. `RawEvent` adds no intents.

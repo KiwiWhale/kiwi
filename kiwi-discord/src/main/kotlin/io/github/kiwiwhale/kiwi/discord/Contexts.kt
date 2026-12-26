@@ -2,12 +2,20 @@ package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
-internal class Interaction(val json: JsonObject) {
+internal class Interaction(val json: JsonObject, val clicks: Waiters<ComponentContext> = Waiters()) {
+    val id: String = json.string("id")
     val data: JsonObject = json.obj("data") ?: JsonObject(emptyMap())
     private val memberJson = json.obj("member")
     val user: User = parseUser(memberJson?.obj("user") ?: json.obj("user")!!)
     val member: Member? = memberJson?.let { parseMember(it) }
+
+    /** Who started the interaction behind this message. Discord fills it in, unlike anything a custom_id carries. */
+    val invokerId: String?
+        get() = json.obj("message")?.obj("interaction_metadata")?.obj("user")?.stringOrNull("id")
 
     fun resolved(kind: String, id: String): JsonObject? = data.obj("resolved")?.obj(kind)?.obj(id)
 }
@@ -36,7 +44,92 @@ abstract class InteractionContext internal constructor(
 
     suspend fun defer(ephemeral: Boolean = responder.ephemeralByDefault) = responder.defer(ephemeral)
 
+    /** Changes the first reply. */
+    suspend fun edit(block: MessageBuilder.() -> Unit) = responder.edit(message(block))
+
     suspend fun deleteReply() = responder.delete()
+
+    /**
+     * Runs [send], then waits for this user to use one of [ids]. Returns null on timeout.
+     * Put something unique in the ids if the command can run twice at once.
+     */
+    suspend fun awaitComponent(
+        vararg ids: String, timeout: Duration = 1.minutes, send: suspend () -> Unit,
+    ): ComponentContext? {
+        val pending = expect(ids.toSet())
+        try {
+            send()
+        } catch (e: Throwable) {
+            pending.cancel()
+            throw e
+        }
+        return pending.await(timeout)
+    }
+
+    /** Asks with two buttons. False when cancelled or not answered in time. */
+    suspend fun confirm(
+        question: String, yes: String = "Confirm", no: String = "Cancel",
+        style: ButtonStyle = ButtonStyle.DANGER, timeout: Duration = 30.seconds, ephemeral: Boolean = false,
+    ): Boolean {
+        val accept = "kiwi:${interaction.id}:yes"
+        val pending = expect(setOf(accept, "kiwi:${interaction.id}:no"))
+        val path = try {
+            responder.send(message {
+                content = question
+                this.ephemeral = ephemeral
+                row {
+                    button(accept, yes, style)
+                    button("kiwi:${interaction.id}:no", no, ButtonStyle.SECONDARY)
+                }
+            })
+        } catch (e: Throwable) {
+            pending.cancel()
+            throw e
+        }
+        val click = pending.await(timeout)
+        if (click == null) responder.edit(message { content = question }, path)
+        else click.update { content = question }
+        return click?.customId == accept
+    }
+
+    /** Shows one embed at a time with previous and next buttons. Returns once the buttons expire. */
+    suspend fun paginate(pages: List<Embed>, timeout: Duration = 2.minutes, ephemeral: Boolean = false) {
+        if (pages.isEmpty()) throw KiwiException("paginate needs at least one page")
+        if (timeout > 14.minutes) throw KiwiException("Discord only allows edits for 15 minutes")
+        val previous = "kiwi:${interaction.id}:previous"
+        val next = "kiwi:${interaction.id}:next"
+        var index = 0
+        fun page(buttons: Boolean) = message {
+            embed(pages[index])
+            this.ephemeral = ephemeral
+            if (buttons && pages.size > 1) row {
+                button(previous, "◀", ButtonStyle.SECONDARY, disabled = index == 0)
+                button("kiwi:${interaction.id}:page", "${index + 1} / ${pages.size}", ButtonStyle.SECONDARY, true)
+                button(next, "▶", ButtonStyle.SECONDARY, disabled = index == pages.lastIndex)
+            }
+        }
+        var pending = expect(setOf(previous, next))
+        val path = try {
+            responder.send(page(true))
+        } catch (e: Throwable) {
+            pending.cancel()
+            throw e
+        }
+        if (pages.size == 1) return pending.cancel()
+        while (true) {
+            val click = pending.await(timeout) ?: break
+            index = (index + if (click.customId == next) 1 else -1).coerceIn(0, pages.lastIndex)
+            pending = expect(setOf(previous, next))
+            click.responder.update(page(true))
+        }
+        responder.edit(page(false), path)
+    }
+
+    private fun expect(ids: Set<String>): Waiters<ComponentContext>.Pending {
+        val userId = user.id
+        val channel = channelId
+        return interaction.clicks.expect { it.customId in ids && it.user.id == userId && it.channelId == channel }
+    }
 }
 
 class CommandContext internal constructor(

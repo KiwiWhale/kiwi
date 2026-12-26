@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "start": "docusaurus start",
-    "build": "docusaurus build",
-    "serve": "docusaurus serve",
+    "build": "docusaurus build --out-dir ../target/site",
+    "serve": "docusaurus serve --dir ../target/site",
     "clear": "docusaurus clear",
     "typecheck": "tsc"
   },
@@ -26,8 +26,18 @@
     "typescript": "~5.9.0"
   },
   "browserslist": {
-    "production": [">0.5%", "not dead", "not op_mini all"],
-    "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

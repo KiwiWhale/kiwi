@@ -61,3 +61,25 @@ suspend fun page(context: ComponentContext, number: Int) = context.update { cont
 다른 사람이 누르면 본인에게만 보이는 거절 메시지(`messages.notInvoker`)가 나갑니다. 주인은 디스코드의 interaction
 메타데이터에서 가져오므로 `custom_id`에 사용자 id를 넣을 필요가 없습니다. `DiscordClient.send`로 보낸 메시지에는
 주인이 없어서 `@InvokerOnly` 버튼을 아무도 쓸 수 없습니다. 애너테이션 핸들러에서만 동작합니다.
+
+## 레이아웃 (Components V2)
+
+컨테이너와 섹션으로 메시지를 꾸밉니다.
+
+```kotlin
+val card = message {
+    container(accent = Colors.KIWI) {
+        text("## Title")
+        section("Text beside a button") { button("more", "More") }
+        separator()
+        gallery("attachment://chart.png")
+        fileCard("report.txt")
+    }
+    file("chart.png", png)
+    file("report.txt", "ok")
+}
+```
+
+`section`에는 텍스트 1~3개와 `thumbnail` 또는 버튼 하나가 필요합니다. 이 컴포넌트를 쓰는 메시지에는 `content`와 임베드를
+넣을 수 없고, 첨부 파일은 `gallery`, `section`, `fileCard`로 보여 줘야 합니다. 메시지 하나에 컴포넌트 40개, 글자 4000자까지입니다.
+레이아웃 메시지를 수정할 때는 `content` 대신 `text()`를 쓰세요.

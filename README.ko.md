@@ -1,17 +1,114 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="kiwi: Discord bots, made simple." width="100%">
+  <a href="https://kiwiwhale.github.io/kiwi/ko/"><img src="assets/banner.png" alt="kiwi: Discord bots, made simple." width="100%"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>한국어</b> · <a href="https://kiwiwhale.github.io/kiwi/ko/">문서</a>
+  <a href="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml"><img src="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml/badge.svg" alt="build"></a>
 </p>
 
-# kiwi
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.5">
+  <img src="https://img.shields.io/badge/Java-21%2B-f89820?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21+">
+  <img src="https://img.shields.io/badge/Discord_API-v10-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord API v10">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6db33f?style=for-the-badge" alt="License Apache-2.0"></a>
+  <a href="https://jitpack.io/#KiwiWhale/kiwi"><img src="https://img.shields.io/jitpack/version/com.github.KiwiWhale/kiwi?style=for-the-badge&label=JitPack" alt="JitPack"></a>
+</p>
 
-디스코드 봇을 위한 코루틴 기반 Kotlin 프레임워크입니다. Spring 스타일 컴포넌트를 쓰고 한 줄로 시작하며,
-게이트웨이와 REST 클라이언트를 직접 구현해 JDA나 Kord에 의존하지 않습니다.
+<p align="center">
+  <a href="https://kiwiwhale.github.io/kiwi/ko/">문서</a> ·
+  <a href="#빠른-시작">빠른 시작</a> ·
+  <a href="#컴포넌트">컴포넌트</a> ·
+  <a href="#더-많은-예제">더 많은 예제</a> ·
+  <a href="CHANGELOG.md">변경 기록</a>
+</p>
+
+<p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
+
+---
+
+**kiwi**는 디스코드 봇을 위한 Spring 스타일 Kotlin 프레임워크입니다. 클래스를 쓰고 어노테이션을 붙이면 프레임워크가 만들고, 연결하고, 등록합니다.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<h3 align="center">어노테이션</h3>
+<p align="center">명령어, 버튼, 이벤트는 어노테이션을 붙인 평범한 함수입니다.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">한 줄로 시작</h3>
+<p align="center"><code>kiwi&lt;MyBot&gt;()</code> 하나로 스캔, 주입, 등록, 연결까지 합니다.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">모든 컴포넌트</h3>
+<p align="center">버튼, 선택 메뉴, 모달, Components V2 레이아웃.</p>
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<h3 align="center">자체 클라이언트</h3>
+<p align="center">게이트웨이와 REST를 직접 구현했습니다. JDA, Kord를 쓰지 않습니다.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">기본이 안전</h3>
+<p align="center">실수로 멘션이 가지 않고, 내부 오류가 사용자에게 보이지 않습니다.</p>
+</td>
+<td width="33%" valign="top">
+<h3 align="center">쉬운 테스트</h3>
+<p align="center">토큰과 네트워크 없이 봇 전체를 테스트합니다.</p>
+</td>
+</tr>
+</table>
+
+## 기능
+
+| 기능 | 어노테이션과 API |
+|---|---|
+| 의존성 주입 | `@Component` `@Config` `@Primary` |
+| 라이프사이클과 스케줄 | `@OnStart` `@OnStop` `@Every` |
+| 명령어 | `@Command` `@UserCommand` `@MessageCommand` 또는 DSL, `/help` |
+| 옵션 | `@Option` `@Range` `@Length` `@Choices` `@Autocomplete` |
+| 컴포넌트 | `@Button` `@Select` `@Modal`, 버튼 줄과 메뉴 |
+| 레이아웃 (Components V2) | `container` `section` `text` `gallery` `separator` `fileCard` |
+| 대화 | `confirm` `paginate` `awaitComponent` `awaitEvent` |
+| 보호 장치 | `@RequirePermission` `@RequireBotPermission` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown` |
+| 이벤트 | `@Subscribe`, 인텐트 자동 추가 |
+| 서버 관리 | `DiscordClient`: 메시지, 채널, 스레드, 역할, 제재, 웹훅 |
+| 데이터 저장 | `Store` |
+| 테스트 | `kiwiTest` `FakeDiscord` |
+
+## 빠른 시작
+
+`build.gradle.kts`
 
 ```kotlin
+plugins {
+    kotlin("jvm") version "2.5.0"
+    application
+}
+
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    implementation("com.github.KiwiWhale.kiwi:kiwi-discord:v0.1.0")
+    testImplementation("com.github.KiwiWhale.kiwi:kiwi-test:v0.1.0")
+    testImplementation(kotlin("test"))
+}
+
+application {
+    mainClass.set("mybot.MyBotKt")
+}
+```
+
+> 위 좌표는 `v0.1.0` 태그를 배포한 뒤부터 동작합니다. 그 전에는 이 저장소에서 `./gradlew publishToMavenLocal`을 실행하고, `mavenLocal()`을 추가한 뒤 `io.github.kiwiwhale.kiwi:kiwi-discord:0.1.0`을 사용하세요.
+
+`src/main/kotlin/mybot/MyBot.kt`
+
+```kotlin
+package mybot
+
 @KiwiApplication
 class MyBot
 
@@ -21,64 +118,310 @@ fun main() = kiwi<MyBot>()
 class Commands {
     @Command("ping", "봇이 살아 있는지 확인")
     fun ping() = "pong"
-
-    @Command("dice", "주사위 굴리기")
-    fun dice(@Option("면의 수") sides: Int = 6) = "주사위 결과: ${(1..sides).random()}"
 }
 ```
 
-## 기능
+`kiwi.properties`
 
-- **명령어:** 슬래시 명령, 하위 명령, 유저/메시지 메뉴, 자동완성, 어노테이션 또는 DSL
-- **컴포넌트:** 버튼, 선택 메뉴, 모달, `kick:{target}` 같은 custom id 파라미터, `@InvokerOnly`
-- **응답:** 자동 defer, 나만 보기 답장, 임베드, 파일 첨부, 마크다운 도우미
-- **보호 장치:** 권한, 서버 전용, 사용자별 쿨다운, 인터셉터
-- **이벤트:** `@Subscribe`, 필요한 인텐트 자동 추가
-- **애플리케이션:** 생성자 주입, `@Primary`, 설정 바인딩, `@OnStart`, `@OnStop`, `@Every`
-- **안전:** 기본적으로 아무도 멘션하지 않고, 내부 오류를 사용자에게 노출하지 않으며, 설정 실수는 시작할 때 알려줍니다
-- **테스트:** 토큰과 네트워크 없이 봇을 실행
+```properties
+discord.token=YOUR_TOKEN
+discord.devGuild=YOUR_SERVER_ID
+```
 
-## 설치
+`./gradlew run`으로 실행하고, 로그에 나온 초대 링크를 연 다음 `/ping`을 입력합니다. `kiwi.properties`는 git에 올리지 말고, 원하면 `DISCORD_TOKEN` 환경 변수를 쓰세요.
 
-JDK 21 이상이 필요합니다. 태그를 올리면 [JitPack](https://jitpack.io)으로 배포됩니다.
+> 명령어 등록은 애플리케이션의 명령어 목록을 코드에 있는 것으로 **교체**합니다.
+
+<details>
+<summary><b>예제 봇의 시작 로그</b></summary>
+<br>
+
+```text
+ _    _          _
+| | _(_)_      _(_)
+| |/ / \ \ /\ / / |
+|   <| |\ V  V /| |
+|_|\_\_| \_/\_/ |_|
+ :: kiwi ::
+INFO kiwi.discord - Registered 16 command(s) globally
+INFO kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
+INFO kiwi - ExampleBot started in 548 ms (9 components)
+INFO example - Logged in as kiwi
+```
+
+</details>
+
+## 컴포넌트
+
+컨테이너, 섹션, 갤러리로 메시지를 꾸미고, 클릭은 `@Button`과 `@Select`로 받습니다.
+
+<p align="center">
+  <img src="assets/components.svg" alt="컨테이너 안에 텍스트, 구분선, 섹션, 갤러리, 선택 메뉴, 버튼이 배치된 그림" width="100%">
+</p>
+
+<p align="center"><sub>레이아웃 구성을 보여 주는 그림입니다. 실제 모양은 디스코드 스타일로 그려집니다.</sub></p>
 
 ```kotlin
-repositories {
-    mavenCentral()
-    maven("https://jitpack.io")
-}
+private const val IMAGES = "https://example.com"
 
-dependencies {
-    implementation("com.github.KiwiWhale.kiwi:kiwi-discord:v0.1.0")
-    testImplementation("com.github.KiwiWhale.kiwi:kiwi-test:v0.1.0")
+@Component
+class Status {
+    @Command("status", "서버 상태")
+    fun status() = message {
+        container(accent = Colors.KIWI) {
+            text("## 서버 상태\n모두 정상입니다.")
+            separator()
+            section("**시즌 3 시작**\n금요일 전에 참가하면 얼리버드 배지를 드립니다.", thumbnail = "$IMAGES/kiwi.png")
+            separator()
+            gallery("$IMAGES/1.png", "$IMAGES/2.png", "$IMAGES/3.png")
+            stringSelect("region", placeholder = "지역을 고르세요") {
+                option("asia", "아시아")
+                option("europe", "유럽")
+            }
+            row {
+                button("join", "참가", ButtonStyle.SUCCESS)
+                button("rules", "규칙", ButtonStyle.SECONDARY)
+                button("leave", "나가기", ButtonStyle.DANGER)
+            }
+        }
+    }
+
+    @Button("join")
+    fun join() = "환영합니다!"
 }
 ```
 
-## 예제 실행
+`container`, `section`, `text`, `gallery`, `separator`, `fileCard`를 쓰는 메시지에는 `content`와 임베드를 함께 넣을 수 없습니다. `text()`를 사용하세요.
 
-1. [Discord Developer Portal](https://discord.com/developers/applications)에서 애플리케이션을 만들고 봇 토큰을 복사합니다.
-2. `bot`, `applications.commands` 스코프로 서버에 초대합니다.
-3. `kiwi.properties.example`을 `kiwi.properties`로 복사해 채우거나 `DISCORD_TOKEN` 환경 변수를 설정합니다.
-4. `./gradlew :example:run`을 실행합니다.
+### 값이 있는 버튼
 
-개발 중에는 `discord.devGuild`를 설정하면 명령어 변경이 바로 반영됩니다.
+```kotlin
+@Component
+class Vote(private val store: Store) {
+    @Command("vote", "투표 시작")
+    fun vote(topic: String) = message {
+        content = topic
+        row {
+            button("vote:yes", "찬성", ButtonStyle.SUCCESS)
+            button("vote:no", "반대", ButtonStyle.DANGER)
+        }
+    }
 
-> 명령어 등록은 애플리케이션의 명령어 목록을 코드에 선언된 것으로 **교체**합니다.
+    @Button("vote:{answer}")
+    fun count(answer: String) = message {
+        content = "$answer: ${store.increment("vote.$answer")}"
+        ephemeral = true
+    }
+}
+```
+
+### 선택 메뉴와 모달
+
+```kotlin
+@Component
+class Tickets {
+    @Command("ticket", "문의하기")
+    fun ticket() = message {
+        stringSelect("kind", placeholder = "어떤 내용인가요?") {
+            option("bug", "버그")
+            option("idea", "아이디어")
+        }
+    }
+
+    @Select("kind")
+    suspend fun kind(context: ComponentContext, values: List<String>) =
+        context.showModal("ticket:${values.first()}", "새 문의") {
+            short("title", "제목")
+            paragraph("body", "내용", required = false)
+        }
+
+    @Ephemeral
+    @Modal("ticket:{kind}")
+    fun submit(kind: String, title: String, body: String?) = "$kind 문의를 등록했습니다: $title"
+}
+```
+
+## 더 많은 예제
+
+눌러서 펼쳐 보세요.
+
+<details>
+<summary><b>옵션 규칙, 하위 명령, 유저 메뉴</b></summary>
+<br>
+
+```kotlin
+@Component
+class Tools {
+    @Command("roll", "주사위 굴리기")
+    fun roll(@Range(min = 1, max = 10) count: Int = 1) = List(count) { (1..6).random() }.joinToString()
+
+    @Command("tag add", "태그 추가")
+    fun addTag(
+        @Length(min = 2, max = 30) name: String,
+        @Choices("public", "private") scope: String = "public",
+    ) = "$name ($scope)"
+
+    @UserCommand("손 흔들기")
+    fun wave(user: User) = "👋 ${user.mention}"
+}
+```
+
+</details>
+
+<details>
+<summary><b>확인창과 페이지</b></summary>
+<br>
+
+이 버튼들은 명령을 실행한 사람만 누를 수 있습니다.
+
+```kotlin
+@Component
+class Dialogs {
+    @Command("reset", "데이터 초기화")
+    suspend fun reset(context: CommandContext) {
+        if (!context.confirm("정말 초기화할까요?")) return
+        context.reply("초기화했습니다.")
+    }
+
+    @Command("rules", "서버 규칙")
+    suspend fun rules(context: CommandContext) = context.paginate(
+        listOf(embed { title = "1. 서로 존중하기" }, embed { title = "2. 도배 금지" }),
+    )
+}
+```
+
+</details>
+
+<details>
+<summary><b>이벤트</b></summary>
+<br>
+
+`MemberJoin`은 Developer Portal에서 Server Members 인텐트를 켜야 합니다.
+
+```kotlin
+@Component
+class Welcome(private val client: DiscordClient) {
+    @Subscribe
+    suspend fun joined(event: MemberJoin) {
+        client.send("CHANNEL_ID", "${event.member.displayName}님, 환영합니다!")
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>제재</b></summary>
+<br>
+
+```kotlin
+@Component
+class Moderation(private val client: DiscordClient) {
+    @GuildOnly
+    @Ephemeral
+    @RequirePermission(Permission.MODERATE_MEMBERS)
+    @RequireBotPermission(Permission.MODERATE_MEMBERS)
+    @Command("mute", "타임아웃")
+    suspend fun mute(context: CommandContext, member: Member, @Range(min = 1, max = 1440) minutes: Int): String {
+        client.timeout(context.guildId!!, member.user.id, minutes.minutes)
+        return "${member.displayName}님을 ${minutes}분 동안 타임아웃했습니다."
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>데이터 저장과 주기 작업</b></summary>
+<br>
+
+`Store`는 `data/`에 저장되는 작은 파일입니다. 데이터가 많으면 데이터베이스를 쓰세요.
+
+```kotlin
+@Component
+class Coins(private val store: Store, private val bot: DiscordBot) {
+    @Command("work", "코인 벌기")
+    fun work(context: CommandContext) = "${store.increment("coins.${context.user.id}", 10)} 코인"
+
+    @Every("10m")
+    suspend fun status() = bot.presence("${bot.guildCount} 개 서버", ActivityType.WATCHING)
+}
+```
+
+</details>
+
+<details>
+<summary><b>웹훅</b></summary>
+<br>
+
+웹훅 URL은 비밀 값이므로 설정(`NEWS_WEBHOOK`)에서 읽으세요.
+
+```kotlin
+@Config("news")
+data class NewsConfig(val webhook: String)
+
+@Component
+class News(private val client: DiscordClient, private val config: NewsConfig) {
+    @OnStart
+    suspend fun announce() {
+        client.send(Webhook.fromUrl(config.webhook), "봇이 켜졌습니다.", username = "kiwi news")
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>테스트</b></summary>
+<br>
+
+토큰과 네트워크가 필요 없습니다.
+
+```kotlin
+class BotTest {
+    @Test
+    fun ping() = kiwiTest<MyBot> {
+        assertEquals("pong", slash("ping").content)
+    }
+}
+```
+
+</details>
 
 ## 모듈
 
-| 모듈 | 내용 |
+| 모듈 | 역할 |
 |---|---|
-| `kiwi-core` | 애플리케이션, 의존성 주입, 설정, 스케줄링 |
-| `kiwi-discord` | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
-| `kiwi-test` | `kiwiTest`와 가짜 디스코드 |
-| `example` | 전체 예제 봇 |
+| [`kiwi-core`](kiwi-core) | 애플리케이션, 의존성 주입, 설정, 스케줄, 저장소 |
+| [`kiwi-discord`](kiwi-discord) | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
+| [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
+| [`example`](example) | 전체 예제 봇 |
+
+예제는 `./gradlew :example:run`으로 실행합니다. 모든 빌드 결과물은 `target/`에 생깁니다.
+
+## 문서
+
+| 페이지 | 내용 |
+|---|---|
+| [시작하기](https://kiwiwhale.github.io/kiwi/ko/docs/getting-started) | 설치하고 첫 봇 실행 |
+| [명령어](https://kiwiwhale.github.io/kiwi/ko/docs/commands) | 슬래시 명령, 옵션, 하위 명령 |
+| [컴포넌트](https://kiwiwhale.github.io/kiwi/ko/docs/components) | 버튼, 메뉴, 모달, 레이아웃 |
+| [묻고 기다리기](https://kiwiwhale.github.io/kiwi/ko/docs/interactive) | 확인창, 페이지, 대기 |
+| [서버 관리](https://kiwiwhale.github.io/kiwi/ko/docs/actions) | 제재, 채널, 웹훅 |
+| [테스트](https://kiwiwhale.github.io/kiwi/ko/docs/testing) | 디스코드 없이 테스트 |
 
 ## 아직 지원하지 않는 것
 
-음성, Components V2 레이아웃, 대부분의 캐시와 관리 API. 도우미가 없는 API는
-`DiscordClient.request`를 사용하세요.
+음성, 명령어 이름 현지화, 엔티티 캐시, 데이터베이스 모듈. 도우미가 없는 API는 `DiscordClient.request`를 사용하세요.
+
+## 기여
+
+[CONTRIBUTING.ko.md](CONTRIBUTING.ko.md)를 참고하세요. 배포 방법은 [PUBLISHING.md](PUBLISHING.md)에 있습니다.
 
 ## 라이선스
 
 [Apache License 2.0](LICENSE)
+
+---
+
+<p align="center"><sub>Discord, Spring과 관련이 없는 프로젝트입니다.</sub></p>

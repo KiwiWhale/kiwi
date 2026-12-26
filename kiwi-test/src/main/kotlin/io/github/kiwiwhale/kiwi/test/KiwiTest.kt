@@ -2,6 +2,7 @@ package io.github.kiwiwhale.kiwi.test
 
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.Configuration
+import io.github.kiwiwhale.kiwi.Store
 import io.github.kiwiwhale.kiwi.setupKiwi
 import io.github.kiwiwhale.kiwi.discord.Channel
 import io.github.kiwiwhale.kiwi.discord.Discord
@@ -14,7 +15,9 @@ import io.github.kiwiwhale.kiwi.discord.Role
 import io.github.kiwiwhale.kiwi.discord.http.HttpCall
 import io.github.kiwiwhale.kiwi.discord.http.HttpReply
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -32,10 +35,20 @@ import kotlin.reflect.KClass
 /** Records REST calls instead of sending them. */
 class FakeDiscord : HttpTransport {
     val calls = CopyOnWriteArrayList<HttpCall>()
+    private val stubs = CopyOnWriteArrayList<Triple<String, String, HttpReply>>()
+
+    /** Answers [method] calls whose path ends with [path], for REST reads such as `client.history`. */
+    fun stub(method: String, path: String, body: String, status: Int = 200) {
+        stubs.add(0, Triple(method, path, HttpReply(status, body)))
+    }
 
     override suspend fun send(call: HttpCall): HttpReply {
         calls.add(call)
+        stubs.firstOrNull { (method, path) -> call.method == method && call.path.substringBefore('?').endsWith(path) }
+            ?.let { return it.third }
         return when {
+            call.method == "POST" && call.path.substringBefore('?').count { it == '/' } == 3 && call.path.startsWith("/webhooks/") ->
+                HttpReply(200, """{"id":"901","channel_id":"300","content":""}""")
             call.path == "/applications/@me" -> HttpReply(200, """{"id":"1"}""")
             call.method == "POST" && call.path.endsWith("/messages") ->
                 HttpReply(200, """{"id":"900","channel_id":"300","content":""}""")
@@ -69,18 +82,18 @@ class Response(val calls: List<HttpCall>) {
             val body = call.body?.let { Json.parseToJsonElement(it) as? JsonObject } ?: continue
             if (!call.path.endsWith("/callback")) {
                 message = body
-                if (call.method == "POST") ephemeral = body.flags() == 64
+                if (call.method == "POST") ephemeral = body.isEphemeral()
                 continue
             }
             val data = body["data"] as? JsonObject
             when (body.text("type")) {
                 "4", "7" -> {
                     message = data
-                    ephemeral = data?.flags() == 64
+                    ephemeral = data?.isEphemeral() == true
                 }
                 "5" -> {
                     deferred = true
-                    ephemeral = data?.flags() == 64
+                    ephemeral = data?.isEphemeral() == true
                 }
                 "6" -> deferred = true
                 "8" -> choiceList = data?.array("choices").orEmpty().map { it.text("value")!! }
@@ -92,20 +105,43 @@ class Response(val calls: List<HttpCall>) {
     val content: String? get() = message?.text("content")
     val files: List<String> get() = message?.array("attachments").orEmpty().mapNotNull { it.text("filename") }
     val embeds: List<JsonObject> get() = message?.array("embeds").orEmpty()
-    val componentIds: List<String>
-        get() = message?.array("components").orEmpty()
-            .flatMap { it.array("components") }
-            .mapNotNull { it.text("custom_id") }
+    val componentIds: List<String> get() = components().mapNotNull { it.text("custom_id") }
+
+    /** The text blocks of a Components V2 message. */
+    val texts: List<String>
+        get() = components().filter { it.text("type") == "10" }.mapNotNull { it.text("content") }
     val modalId: String? get() = modal?.text("custom_id")
     val choices: List<String> get() = choiceList
 
     private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull
-    private fun JsonObject.flags() = text("flags")?.toInt() ?: 0
+    private fun JsonObject.isEphemeral() = (text("flags")?.toInt() ?: 0) and 64 != 0
+
+    private fun components(): List<JsonObject> {
+        fun walk(component: JsonObject): List<JsonObject> = listOf(component) +
+            component.array("components").flatMap(::walk) + listOfNotNull(component["accessory"] as? JsonObject)
+        return message?.array("components").orEmpty().flatMap(::walk)
+    }
     private fun JsonObject.array(key: String) = (this[key] as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
 }
 
 class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
     private val ids = AtomicInteger()
+    private var seen = 0
+
+    /** What Discord reports the bot may do. Narrow it to test `@RequireBotPermission`. */
+    var botPermissions: Set<Permission> = Permission.entries.toSet()
+
+    /** Waits until the bot sends a message with components, for `confirm`, `paginate` and `awaitComponent`. */
+    suspend fun awaitComponents(): List<String> = withTimeout(5000) {
+        while (true) {
+            while (seen < discord.calls.size) {
+                val ids = Response(listOf(discord.calls[seen++])).componentIds
+                if (ids.isNotEmpty()) return@withTimeout ids
+            }
+            delay(5)
+        }
+        error("unreachable")
+    }
     val bot: DiscordBot = application.plugin(Discord)
 
     inline fun <reified T : Any> component(): T = application.container.get<T>()
@@ -263,6 +299,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
             put("data", buildJsonObject(data))
             put("channel_id", "300")
             put("locale", "en-US")
+            put("app_permissions", botPermissions.fold(0L) { all, p -> all or p.bit }.toString())
             if (invoker != null) putJsonObject("message") {
                 put("id", "900")
                 put("channel_id", "300")
@@ -291,6 +328,7 @@ fun kiwiTest(
     val application = Application(root, Configuration(configuration))
     val discord = FakeDiscord()
     application.provide(DiscordBackend(discord, connectGateway = false))
+    application.provide(Store.inMemory())
     try {
         application.setupKiwi(setup)
         application.startSuspending()

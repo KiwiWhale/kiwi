@@ -39,3 +39,8 @@ kiwi<MyBot> {
     messages.cooldown = { "${it}초 뒤에 다시 시도하세요." }
 }
 ```
+
+## 봇 권한과 소유자
+
+`@RequireBotPermission`은 봇에게 권한이 없으면 핸들러를 실행하지 않고 알려 주며, 시작할 때 출력하는 초대 링크에도
+그 권한이 들어갑니다. `@OwnerOnly`는 `discord.owners`(쉼표 구분)나 `owners.add(id)`에 있는 사용자만 허용합니다.

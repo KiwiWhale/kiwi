@@ -1,3 +1,4 @@
 discord.token=
 discord.devGuild=
+discord.owners=
 game.maxSides=100

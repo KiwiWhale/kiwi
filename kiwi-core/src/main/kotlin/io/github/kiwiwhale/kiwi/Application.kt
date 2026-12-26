@@ -6,6 +6,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
+import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.reflect.KClass
 import kotlin.reflect.KVisibility
@@ -25,6 +26,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     init {
         container.provide(configuration)
         container.provide(this)
+        container.provide(Store(Path.of(configuration["kiwi.store"] ?: "data/store.properties")))
     }
 
     fun <C : Any, P : PluginInstance> install(plugin: Plugin<C, P>, configure: C.() -> Unit = {}): P {
@@ -39,8 +41,10 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     fun provide(instance: Any) = container.provide(instance)
 
     suspend fun startSuspending() {
+        val began = System.nanoTime()
         container.register(*scanComponents(root).toTypedArray())
-        val handlers = findHandlers(container.createAll())
+        val components = container.createAll()
+        val handlers = findHandlers(components)
 
         val supported = plugins.keys.flatMap { it.handles }.toSet() + OnStart::class + OnStop::class
         handlers.firstOrNull { it.annotation.annotationClass !in supported }?.let {
@@ -56,7 +60,9 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
             instance.start(handlers.filter { it.annotation.annotationClass in plugin.handles })
         }
         handlers.filter { it.annotation is OnStart }.forEach { it.call() }
-        log.info("${root.simpleName} started")
+        val millis = (System.nanoTime() - began) / 1_000_000
+        val noun = if (components.size == 1) "component" else "components"
+        log.info("${root.simpleName} started in $millis ms (${components.size} $noun)")
     }
 
     suspend fun stopSuspending() {

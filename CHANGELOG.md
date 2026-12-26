@@ -8,4 +8,11 @@
 - Events, embeds, Markdown helpers, permissions, cooldowns, interceptors
 - File uploads in replies, updates and `DiscordClient`
 - `@InvokerOnly` for buttons and select menus
+- `confirm`, `paginate`, `awaitComponent` and `awaitEvent`
+- `@Range`, `@Length`, `@Choices`, `@RequireBotPermission`, `@OwnerOnly`
+- REST helpers for messages, channels, threads, roles and moderation, with audit log reasons
+- More events, including `GuildJoin`
+- `Store`, built-in `/help`, presence updates, invite link and startup banner
+- Components V2 layouts and webhooks
 - Test module
+- Build output in `target/`

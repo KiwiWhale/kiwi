@@ -39,3 +39,8 @@ kiwi<MyBot> {
     messages.cooldown = { "${it}초 뒤에 다시 시도하세요." }
 }
 ```
+
+## Bot permissions and owners
+
+`@RequireBotPermission` stops the handler early when the bot lacks a permission, and the printed invite link asks for
+it. `@OwnerOnly` allows only the ids in `discord.owners` (comma separated) or `owners.add(id)`.

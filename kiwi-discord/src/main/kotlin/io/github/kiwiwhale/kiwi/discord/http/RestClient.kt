@@ -29,8 +29,9 @@ internal class RestClient(private val transport: HttpTransport) {
 
     suspend fun request(
         method: String, path: String, body: JsonElement? = null, files: List<Upload> = emptyList(),
+        reason: String? = null,
     ): JsonElement? {
-        val call = HttpCall(method, path, body?.toString(), files)
+        val call = HttpCall(method, path, body?.toString(), files, reason)
         // Interaction routes carry one-time tokens, so they are not worth tracking per bucket.
         if (path.startsWith("/interactions/") || path.startsWith("/webhooks/")) return execute(call, null)
         val bucket = buckets.getOrPut(routeKey(method, path)) { Bucket() }

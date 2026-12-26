@@ -63,3 +63,25 @@ suspend fun page(context: ComponentContext, number: Int) = context.update { cont
 Anyone else gets an ephemeral refusal (`messages.notInvoker`). The owner comes from Discord's interaction
 metadata, so you don't need to put a user id in the `custom_id`. A message sent with `DiscordClient.send` has no
 owner, so nobody can use an `@InvokerOnly` button on it. Annotated handlers only.
+
+## Layouts (Components V2)
+
+Arrange a message with containers and sections.
+
+```kotlin
+val card = message {
+    container(accent = Colors.KIWI) {
+        text("## Title")
+        section("Text beside a button") { button("more", "More") }
+        separator()
+        gallery("attachment://chart.png")
+        fileCard("report.txt")
+    }
+    file("chart.png", png)
+    file("report.txt", "ok")
+}
+```
+
+A `section` takes one to three texts and either a `thumbnail` or one button. A message using these cannot have
+`content` or embeds, and attached files only show through `gallery`, `section` or `fileCard`. The limits are 40
+components and 4000 characters per message. When editing a layout message, use `text()` rather than `content`.

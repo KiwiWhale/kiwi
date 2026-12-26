@@ -7,10 +7,12 @@ import kotlin.time.Duration
 class CommandBuilder internal constructor(private val name: String, private val description: String) {
     private val options = ArrayList<CommandOption<*>>()
     private val permissions = LinkedHashSet<Permission>()
+    private val botPermissions = LinkedHashSet<Permission>()
     private var handler: (suspend CommandContext.() -> Any?)? = null
 
     var guildOnly: Boolean = false
     var ephemeral: Boolean = false
+    var ownerOnly: Boolean = false
     var cooldown: Duration? = null
 
     fun string(name: String, description: String = ""): CommandOption<String> = add(name, description, ValueKind.STRING)
@@ -35,6 +37,20 @@ class CommandBuilder internal constructor(private val name: String, private val 
     fun CommandOption<String>.suggest(block: suspend (AutocompleteContext) -> List<String>): CommandOption<String> =
         apply { completer = { context -> block(context).map { Choice(it) } } }
 
+    fun <T : Number?> CommandOption<T>.range(min: Long? = null, max: Long? = null): CommandOption<T> = apply {
+        this.min = min
+        this.max = max
+    }
+
+    fun <T : String?> CommandOption<T>.length(min: Int? = null, max: Int? = null): CommandOption<T> = apply {
+        this.min = min?.toLong()
+        this.max = max?.toLong()
+    }
+
+    fun requireBotPermission(vararg required: Permission) {
+        botPermissions.addAll(required)
+    }
+
     fun requirePermission(vararg required: Permission) {
         permissions.addAll(required)
     }
@@ -55,7 +71,10 @@ class CommandBuilder internal constructor(private val name: String, private val 
         val block = handler ?: throw KiwiException("Command '$name' has no execute block")
         val declared = options.toList()
         return CommandDefinition(
-            name, description, 1, declared, Guards(permissions, guildOnly, ephemeral, cooldown),
+            name, description, 1, declared, Guards(
+                permissions, guildOnly, ephemeral, cooldown,
+                botPermissions = botPermissions, ownerOnly = ownerOnly,
+            ),
         ) { context ->
             for (option in declared) {
                 val value = context.options[option.name]

@@ -19,6 +19,8 @@ private fun Handler.guards(): Guards {
         ephemeral = annotations.any { it is Ephemeral },
         cooldown = cooldown?.let { kotlin.time.Duration.parse("${it}s") },
         invokerOnly = annotations.any { it is InvokerOnly },
+        botPermissions = annotations.filterIsInstance<RequireBotPermission>().firstOrNull()?.value?.toSet().orEmpty(),
+        ownerOnly = annotations.any { it is OwnerOnly },
     )
 }
 
@@ -69,6 +71,20 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
                 optionName, meta?.description.orEmpty(), valueKind(handler, parameter),
                 required = !parameter.isOptional && !parameter.type.isMarkedNullable,
             )
+            parameter.findAnnotation<Range>()?.let { range ->
+                if (option.kind == ValueKind.STRING) throw KiwiException("${handler.name}: use @Length for text")
+                option.min = range.min.takeIf { it != Long.MIN_VALUE }
+                option.max = range.max.takeIf { it != Long.MAX_VALUE }
+            }
+            parameter.findAnnotation<Length>()?.let { length ->
+                if (option.kind != ValueKind.STRING) throw KiwiException("${handler.name}: @Length is for String")
+                option.min = length.min.toLong()
+                option.max = length.max.toLong()
+            }
+            parameter.findAnnotation<Choices>()?.let { choices ->
+                if (parameter.kClass != String::class) throw KiwiException("${handler.name}: @Choices is for String")
+                option.choices = choices.value.map { Choice(it) }
+            }
             if (parameter.kClass.java.isEnum) {
                 option.choices = parameter.kClass.java.enumConstants.map {
                     val constant = (it as Enum<*>).name

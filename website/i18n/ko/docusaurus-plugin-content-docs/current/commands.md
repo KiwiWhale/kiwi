@@ -56,3 +56,20 @@ fun main() = kiwi<MyBot> {
 ## 등록
 
 명령어는 시작할 때 등록되며 기존 목록을 교체합니다. 선언된 명령어가 없으면 아무것도 바꾸지 않습니다.
+
+## 옵션 규칙
+
+```kotlin
+@Command("tag", "태그 만들기")
+fun tag(
+    @Length(min = 2, max = 30) name: String,
+    @Range(min = 1, max = 10) priority: Int = 1,
+    @Choices("public", "private") visibility: String = "public",
+) = "$name $priority $visibility"
+```
+
+DSL에서는 `.range(1, 10)`, `.length(2, 30)`, `.choices(...)`를 사용합니다.
+
+## 도움말
+
+`kiwi<MyBot> { }`에서 `helpCommand = true`로 설정하면 슬래시 명령 목록을 보여 주는 `/help`가 추가됩니다.
