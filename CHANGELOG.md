@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- Entity cache, member loading and permission calculation
+- Typed events for nearly every gateway dispatch, with previous values on updates
+- Server API: emojis, stickers, scheduled events, AutoMod, invites, stages, audit log, forum posts and more
+- Polls, component emojis, selects, files and checkboxes in modals
+- Command translations, user-installable commands, channel type filters, automatic sharding
+- English log levels on every system language and a new banner
 - Core: dependency injection, configuration binding, lifecycle hooks, scheduling
 - Discord: own gateway and REST client with resume and rate limit handling
 - Slash, user and message commands, buttons, select menus, modals, autocomplete
@@ -15,4 +21,4 @@
 - `Store`, built-in `/help`, presence updates, invite link and startup banner
 - Components V2 layouts and webhooks
 - Test module
-- Build output in `target/`
+- Built jars in `target/`

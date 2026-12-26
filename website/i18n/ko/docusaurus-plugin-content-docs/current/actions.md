@@ -26,3 +26,21 @@ class Moderation(private val client: DiscordClient) {
 
 `reason`은 감사 로그에 남습니다. `purge`는 디스코드가 한꺼번에 지울 수 없는 2주 지난 메시지를 건너뜁니다.
 나머지는 `request`를 사용하세요.
+
+## `DiscordClient`의 전체 기능
+
+| 분야 | 함수 |
+|---|---|
+| 메시지 | `send` `reply` `edit` `delete` `history` `purge` `bulkDelete` `pin` `unpin` `pins` `react` `unreact` `reactionUsers` `removeReaction` `clearReactions` `forward` `crosspost` `endPoll` `pollVoters` `typing` `directMessage` |
+| 채널 | `channel` `channels` `createChannel` `editChannel` `moveChannel` `deleteChannel` `setPermissions` `removePermissions` `follow` |
+| 스레드 | `startThread` `createThread` `createPost` `editThread` `joinThread` `leaveThread` `addThreadMember` `removeThreadMember` `threadMemberIds` `activeThreads` `archivedThreads` |
+| 멤버 | `member` `members` `searchMembers` `setNickname` `setMyNickname` `addRole` `removeRole` `setRoles` `moveMember` `serverMute` `serverDeafen` |
+| 제재 | `timeout` `removeTimeout` `kick` `ban` `unban` `bans` `banOf` `bulkBan` `pruneCount` `prune` `auditLog` |
+| 역할 | `roles` `createRole` `editRole` `moveRole` `deleteRole` |
+| 서버 | `guild` `editGuild` `leaveGuild` `vanityCode` `integrations` `deleteIntegration` |
+| 이모지, 스티커 | `emojis` `createEmoji` `renameEmoji` `deleteEmoji` `applicationEmojis` `createApplicationEmoji` `deleteApplicationEmoji` `stickers` `editSticker` `deleteSticker` |
+| 일정 | `scheduledEvents` `scheduledEvent` `createExternalEvent` `createVoiceEvent` `editEvent` `deleteEvent` `eventUsers` |
+| 자동 관리 | `autoModRules` `createKeywordRule` `setRuleEnabled` `deleteRule` |
+| 초대, 스테이지 | `invites` `invite` `createInvite` `deleteInvite` `stage` `startStage` `setStageTopic` `endStage` |
+| 웹훅 | `createWebhook` `webhooks` `send` `edit` `delete` `deleteWebhook` |
+| 봇, 유료 기능 | `me` `editMe` `application` `myGuildIds` `skus` `entitlements` `consumeEntitlement` `createTestEntitlement` `deleteTestEntitlement` |

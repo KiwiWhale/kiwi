@@ -73,3 +73,23 @@ In the DSL use `.range(1, 10)`, `.length(2, 30)` and `.choices(...)`.
 ## Help
 
 Set `helpCommand = true` in `kiwi<MyBot> { }` to add a `/help` that lists your slash commands.
+
+## Translations, user apps and channel filters
+
+```kotlin
+@Component
+class Weather {
+    @Command("weather", "Show the weather")
+    @Localized("ko", "날씨", "날씨를 보여줍니다")
+    @UserInstall
+    fun weather(
+        @Localized("ko", "도시") city: String,
+        @ChannelTypes(ChannelType.TEXT) channel: Channel? = null,
+    ) = "$city ${channel?.mention.orEmpty()}"
+}
+```
+
+- `@Localized` renames a command or option for users of that Discord language. Repeat it for more languages.
+- `@UserInstall` also lets people add the command to their account. It applies to global commands, so leave
+  `discord.devGuild` empty, and enable user installs in the Developer Portal.
+- `@ChannelTypes` limits the channels a `Channel` option offers.

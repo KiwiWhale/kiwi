@@ -73,3 +73,23 @@ DSL에서는 `.range(1, 10)`, `.length(2, 30)`, `.choices(...)`를 사용합니�
 ## 도움말
 
 `kiwi<MyBot> { }`에서 `helpCommand = true`로 설정하면 슬래시 명령 목록을 보여 주는 `/help`가 추가됩니다.
+
+## 다국어, 사용자 설치, 채널 제한
+
+```kotlin
+@Component
+class Weather {
+    @Command("weather", "Show the weather")
+    @Localized("ko", "날씨", "날씨를 보여줍니다")
+    @UserInstall
+    fun weather(
+        @Localized("ko", "도시") city: String,
+        @ChannelTypes(ChannelType.TEXT) channel: Channel? = null,
+    ) = "$city ${channel?.mention.orEmpty()}"
+}
+```
+
+- `@Localized`는 해당 언어 사용자에게 보이는 명령어와 옵션 이름을 바꿉니다. 여러 번 붙일 수 있습니다.
+- `@UserInstall`은 사용자가 자기 계정에도 명령어를 설치할 수 있게 합니다. 전역 명령어에만 적용되므로
+  `discord.devGuild`를 비우고, Developer Portal에서 사용자 설치를 켜세요.
+- `@ChannelTypes`는 `Channel` 옵션에서 고를 수 있는 채널 종류를 제한합니다.

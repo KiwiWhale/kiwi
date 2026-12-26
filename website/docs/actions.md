@@ -26,3 +26,21 @@ class Moderation(private val client: DiscordClient) {
 
 `reason` appears in the audit log. `purge` skips messages older than two weeks, which Discord cannot bulk delete.
 Anything else goes through `request`.
+
+## Everything on `DiscordClient`
+
+| Area | Functions |
+|---|---|
+| Messages | `send` `reply` `edit` `delete` `history` `purge` `bulkDelete` `pin` `unpin` `pins` `react` `unreact` `reactionUsers` `removeReaction` `clearReactions` `forward` `crosspost` `endPoll` `pollVoters` `typing` `directMessage` |
+| Channels | `channel` `channels` `createChannel` `editChannel` `moveChannel` `deleteChannel` `setPermissions` `removePermissions` `follow` |
+| Threads | `startThread` `createThread` `createPost` `editThread` `joinThread` `leaveThread` `addThreadMember` `removeThreadMember` `threadMemberIds` `activeThreads` `archivedThreads` |
+| Members | `member` `members` `searchMembers` `setNickname` `setMyNickname` `addRole` `removeRole` `setRoles` `moveMember` `serverMute` `serverDeafen` |
+| Moderation | `timeout` `removeTimeout` `kick` `ban` `unban` `bans` `banOf` `bulkBan` `pruneCount` `prune` `auditLog` |
+| Roles | `roles` `createRole` `editRole` `moveRole` `deleteRole` |
+| Server | `guild` `editGuild` `leaveGuild` `vanityCode` `integrations` `deleteIntegration` |
+| Emojis, stickers | `emojis` `createEmoji` `renameEmoji` `deleteEmoji` `applicationEmojis` `createApplicationEmoji` `deleteApplicationEmoji` `stickers` `editSticker` `deleteSticker` |
+| Events | `scheduledEvents` `scheduledEvent` `createExternalEvent` `createVoiceEvent` `editEvent` `deleteEvent` `eventUsers` |
+| AutoMod | `autoModRules` `createKeywordRule` `setRuleEnabled` `deleteRule` |
+| Invites, stages | `invites` `invite` `createInvite` `deleteInvite` `stage` `startStage` `setStageTopic` `endStage` |
+| Webhooks | `createWebhook` `webhooks` `send` `edit` `delete` `deleteWebhook` |
+| Bot, paid features | `me` `editMe` `application` `myGuildIds` `skus` `entitlements` `consumeEntitlement` `createTestEntitlement` `deleteTestEntitlement` |

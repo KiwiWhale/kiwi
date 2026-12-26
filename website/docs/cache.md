@@ -1,0 +1,67 @@
+# Cache and permissions
+
+`bot.cache` holds what the gateway has reported: servers, channels, threads, roles, members, emojis, stickers,
+voice states and presences. Reading it never calls Discord.
+
+```kotlin
+@Component
+class Info(private val bot: DiscordBot) {
+    @GuildOnly
+    @Command("whois", "Show a member")
+    fun whois(context: CommandContext, member: Member): String {
+        val guildId = context.guildId!!
+        val roles = member.roleIds.mapNotNull { bot.cache.role(guildId, it)?.name }
+        val manages = bot.cache.permissions(guildId, member.user.id)?.contains(Permission.MANAGE_GUILD) == true
+        return "${member.displayName}: ${roles.joinToString()}" + if (manages) " (manager)" else ""
+    }
+}
+```
+
+| Call | Returns |
+|---|---|
+| `guilds` `guild(id)` | servers the bot is in |
+| `channel(id)` `channels(guildId)` | channels and active threads |
+| `role(guildId, id)` `roles(guildId)` | roles, highest first |
+| `member(guildId, userId)` `members(guildId)` `user(id)` | cached members |
+| `voiceState(guildId, userId)` `voiceMembers(channelId)` | who is in voice |
+| `permissions(guildId, userId, channelId)` | effective permissions, with channel overwrites and timeouts |
+| `canModerate(guildId, actorId, targetId)` | whether role order allows it |
+
+A lookup returns null when the thing isn't cached.
+
+## All members
+
+Discord sends only a few members at startup. `loadMembers` fetches the rest and needs the privileged
+`GUILD_MEMBERS` intent. Voice states need `GUILD_VOICE_STATES`, presences `GUILD_PRESENCES`.
+
+```kotlin
+@Component
+class Counter(private val bot: DiscordBot) {
+    @GuildOnly
+    @Command("bots", "Count the bots")
+    suspend fun bots(context: CommandContext): String {
+        context.defer()
+        val members = bot.loadMembers(context.guildId!!)
+        return "${members.count { it.user.bot }} bots"
+    }
+}
+
+fun main() = kiwi<MyBot> {
+    intents += Intent.GUILD_MEMBERS
+}
+```
+
+## What changed
+
+Update events carry the cached value from before:
+
+```kotlin
+@Component
+class Renames(private val client: DiscordClient) {
+    @Subscribe
+    suspend fun renamed(event: ChannelUpdate) {
+        val before = event.old?.name ?: return
+        if (before != event.channel.name) client.send(event.channel.id, "$before → ${event.channel.name}")
+    }
+}
+```

@@ -67,12 +67,14 @@
 | Lifecycle and scheduling | `@OnStart` `@OnStop` `@Every` |
 | Commands | `@Command` `@UserCommand` `@MessageCommand` or DSL, `/help` |
 | Options | `@Option` `@Range` `@Length` `@Choices` `@Autocomplete` |
-| Components | `@Button` `@Select` `@Modal`, rows and menus |
+| Components | `@Button` `@Select` `@Modal`, rows and menus, emojis, polls, selects and files in modals |
 | Layouts (Components V2) | `container` `section` `text` `gallery` `separator` `fileCard` |
 | Dialogs | `confirm` `paginate` `awaitComponent` `awaitEvent` |
 | Guards | `@RequirePermission` `@RequireBotPermission` `@GuildOnly` `@OwnerOnly` `@InvokerOnly` `@Cooldown` |
-| Events | `@Subscribe`, intents added automatically |
-| Server management | `DiscordClient`: messages, channels, threads, roles, moderation, webhooks |
+| Cache and permissions | `bot.cache` `loadMembers` `permissions` `canModerate` |
+| Reach | `@Localized` `@UserInstall` `@ChannelTypes`, automatic sharding |
+| Events | `@Subscribe`, 58 typed events, intents added automatically |
+| Server management | `DiscordClient`: messages, channels, threads, roles, moderation, webhooks, emojis, events, AutoMod, invites |
 | Saved data | `Store` |
 | Testing | `kiwiTest` `FakeDiscord` |
 
@@ -128,7 +130,7 @@ discord.token=YOUR_TOKEN
 discord.devGuild=YOUR_SERVER_ID
 ```
 
-Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. Keep `kiwi.properties` out of git, or use the `DISCORD_TOKEN` environment variable.
+Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. If it stops with `Cannot register commands`, the bot is not in that server yet: invite it and run again. Keep `kiwi.properties` out of git, or use the `DISCORD_TOKEN` environment variable.
 
 > Registration **replaces** the application's command list with the commands in your code.
 
@@ -137,16 +139,14 @@ Run `./gradlew run`, open the invite link printed in the log, and type `/ping`. 
 <br>
 
 ```text
- _    _          _
-| | _(_)_      _(_)
-| |/ / \ \ /\ / / |
-|   <| |\ V  V /| |
-|_|\_\_| \_/\_/ |_|
- :: kiwi ::
-INFO kiwi.discord - Registered 16 command(s) globally
-INFO kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
-INFO kiwi - ExampleBot started in 548 ms (9 components)
-INFO example - Logged in as kiwi
+  ╻┏ ╻╻ ╻╻
+  ┣┻┓┃┃╻┃┃   Discord bots, made simple.
+  ╹ ╹╹┗┻┛╹
+
+INFO  kiwi.discord - Invite the bot: https://discord.com/oauth2/authorize?client_id=...
+INFO  kiwi.discord - Registered 19 command(s) globally
+INFO  example - Logged in as kiwi
+INFO  kiwi - ExampleBot started in 475 ms (10 components)
 ```
 
 </details>
@@ -351,6 +351,26 @@ class Coins(private val store: Store, private val bot: DiscordBot) {
 </details>
 
 <details>
+<summary><b>Cache and permissions</b></summary>
+<br>
+
+```kotlin
+@Component
+class Info(private val bot: DiscordBot) {
+    @GuildOnly
+    @Command("whois", "Show a member")
+    fun whois(context: CommandContext, member: Member): String {
+        val guildId = context.guildId!!
+        val roles = member.roleIds.mapNotNull { bot.cache.role(guildId, it)?.name }
+        val manages = bot.cache.permissions(guildId, member.user.id)?.contains(Permission.MANAGE_GUILD) == true
+        return "${member.displayName}: ${roles.joinToString()}" + if (manages) " (manager)" else ""
+    }
+}
+```
+
+</details>
+
+<details>
 <summary><b>Webhooks</b></summary>
 <br>
 
@@ -397,7 +417,7 @@ class BotTest {
 | [`kiwi-test`](kiwi-test) | Tests against a fake Discord |
 | [`example`](example) | A complete bot |
 
-Run the example with `./gradlew :example:run`. All build output goes to `target/`.
+Run the example with `./gradlew :example:run`. `./gradlew build` puts the jars in `target/`.
 
 ## Documentation
 
@@ -408,11 +428,12 @@ Run the example with `./gradlew :example:run`. All build output goes to `target/
 | [Components](https://kiwiwhale.github.io/kiwi/docs/components) | Buttons, menus, modals, layouts |
 | [Asking and waiting](https://kiwiwhale.github.io/kiwi/docs/interactive) | Confirmations, pages, waiting |
 | [Managing the server](https://kiwiwhale.github.io/kiwi/docs/actions) | Moderation, channels, webhooks |
+| [Cache and permissions](https://kiwiwhale.github.io/kiwi/docs/cache) | Servers, channels, members, permissions |
 | [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) | Testing without Discord |
 
 ## Not supported yet
 
-Voice, localised command names, an entity cache and a database module. Use `DiscordClient.request` for endpoints without a helper.
+Voice, sticker uploads and a database module. Use `DiscordClient.request` for endpoints without a helper.
 
 ## Contributing
 

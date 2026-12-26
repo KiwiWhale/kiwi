@@ -9,7 +9,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Discord',
       collapsed: false,
-      items: ['commands', 'components', 'interactive', 'messages', 'events', 'guards', 'actions'],
+      items: ['commands', 'components', 'interactive', 'messages', 'events', 'cache', 'guards', 'actions'],
     },
     'testing',
     'plugins',

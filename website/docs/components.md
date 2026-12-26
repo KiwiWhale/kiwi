@@ -85,3 +85,53 @@ val card = message {
 A `section` takes one to three texts and either a `thumbnail` or one button. A message using these cannot have
 `content` or embeds, and attached files only show through `gallery`, `section` or `fileCard`. The limits are 40
 components and 4000 characters per message. When editing a layout message, use `text()` rather than `content`.
+
+## Emojis
+
+`button`, `link` and select `option` take `emoji`, either a Unicode emoji or `<:name:id>`.
+A button with an emoji may have an empty label.
+
+## Modal fields
+
+Besides `short` and `paragraph`: `select`, `userSelect`, `roleSelect`, `channelSelect`, `mentionableSelect`,
+`files`, `radio`, `checkboxes`, `checkbox` and `text`. Parameters are filled by field id.
+
+```kotlin
+@Component
+class Report {
+    @Command("bug", "Report a bug")
+    suspend fun bug(context: CommandContext) = context.showModal("bug", "Bug report") {
+        select("area", "Where") {
+            option("chat", "Chat", emoji = "💬")
+            option("voice", "Voice", emoji = "🔊")
+        }
+        radio("severity", "How bad") {
+            option("low", "Minor")
+            option("high", "Serious")
+        }
+        files("shots", "Screenshots", max = 3, required = false, types = listOf("image"))
+        checkbox("contact", "You may contact me")
+    }
+
+    @Modal("bug")
+    fun submitted(area: List<String>, severity: String, shots: List<Attachment>, contact: Boolean) =
+        "${area.first()} / $severity / ${shots.size} / $contact"
+}
+```
+
+## Polls
+
+```kotlin
+@Component
+class Lunch {
+    @Command("lunch", "Vote for lunch")
+    fun lunch() = message {
+        poll("Lunch?", duration = 2.hours, multiple = true) {
+            answer("Ramen", "🍜")
+            answer("Pizza", "🍕")
+        }
+    }
+}
+```
+
+`PollVoteAdd` reports votes, and `client.endPoll` closes one early.

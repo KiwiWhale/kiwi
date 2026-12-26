@@ -83,3 +83,53 @@ val card = message {
 `section`에는 텍스트 1~3개와 `thumbnail` 또는 버튼 하나가 필요합니다. 이 컴포넌트를 쓰는 메시지에는 `content`와 임베드를
 넣을 수 없고, 첨부 파일은 `gallery`, `section`, `fileCard`로 보여 줘야 합니다. 메시지 하나에 컴포넌트 40개, 글자 4000자까지입니다.
 레이아웃 메시지를 수정할 때는 `content` 대신 `text()`를 쓰세요.
+
+## 이모지
+
+`button`, `link`, 선택 메뉴의 `option`에 `emoji`를 넣을 수 있습니다. 유니코드 이모지나 `<:이름:아이디>`를 씁니다.
+이모지가 있는 버튼은 글자를 비워도 됩니다.
+
+## 모달 입력
+
+`short`, `paragraph` 말고도 `select`, `userSelect`, `roleSelect`, `channelSelect`, `mentionableSelect`,
+`files`, `radio`, `checkboxes`, `checkbox`, `text`를 쓸 수 있습니다. 매개변수는 입력 id로 채워집니다.
+
+```kotlin
+@Component
+class Report {
+    @Command("bug", "버그 신고")
+    suspend fun bug(context: CommandContext) = context.showModal("bug", "버그 신고") {
+        select("area", "어디서") {
+            option("chat", "채팅", emoji = "💬")
+            option("voice", "음성", emoji = "🔊")
+        }
+        radio("severity", "심각도") {
+            option("low", "가벼움")
+            option("high", "심각함")
+        }
+        files("shots", "스크린샷", max = 3, required = false, types = listOf("image"))
+        checkbox("contact", "연락해도 됩니다")
+    }
+
+    @Modal("bug")
+    fun submitted(area: List<String>, severity: String, shots: List<Attachment>, contact: Boolean) =
+        "${area.first()} / $severity / ${shots.size} / $contact"
+}
+```
+
+## 투표
+
+```kotlin
+@Component
+class Lunch {
+    @Command("lunch", "점심 투표")
+    fun lunch() = message {
+        poll("점심 뭐 먹지?", duration = 2.hours, multiple = true) {
+            answer("라면", "🍜")
+            answer("피자", "🍕")
+        }
+    }
+}
+```
+
+`PollVoteAdd`로 투표를 받고, `client.endPoll`로 일찍 끝낼 수 있습니다.
