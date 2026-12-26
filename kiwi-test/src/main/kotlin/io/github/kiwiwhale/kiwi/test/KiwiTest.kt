@@ -191,7 +191,11 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
             putJsonArray("values") { values.forEach { add(JsonPrimitive(it)) } }
         }
 
-    suspend fun submit(customId: String, vararg fields: Pair<String, String>, user: TestUser = TestUser()): Response =
+    /**
+     * Submits a modal. A String answers a text field or radio group, a Boolean a checkbox,
+     * and a List a select menu, checkbox group or file upload (file names).
+     */
+    suspend fun submit(customId: String, vararg fields: Pair<String, Any>, user: TestUser = TestUser()): Response =
         interact(5, user) {
             put("custom_id", customId)
             putJsonArray("components") {
@@ -199,14 +203,32 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
                     addJsonObject {
                         put("type", 18)
                         putJsonObject("component") {
-                            put("type", 4)
                             put("custom_id", id)
-                            put("value", value)
+                            when (value) {
+                                is List<*> -> putJsonArray("values") { value.forEach { add(JsonPrimitive(it.toString())) } }
+                                is Boolean -> put("value", value)
+                                else -> put("value", value.toString())
+                            }
+                        }
+                    }
+                }
+            }
+            putJsonObject("resolved") {
+                putJsonObject("attachments") {
+                    fields.map { it.second }.filterIsInstance<List<*>>().flatten().forEach { name ->
+                        putJsonObject(name.toString()) {
+                            put("id", name.toString())
+                            put("filename", name.toString())
+                            put("url", "https://cdn.example/$name")
                         }
                     }
                 }
             }
         }
+
+    /** Feeds a raw gateway event, which also updates `bot.cache`. [data] is the event's JSON. */
+    suspend fun dispatch(name: String, data: String) =
+        bot.publish(name, Json.parseToJsonElement(data) as JsonObject)
 
     suspend fun emit(event: DiscordEvent) = bot.publish(event)
 
