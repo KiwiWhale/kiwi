@@ -19,7 +19,7 @@ class Moderation(private val client: DiscordClient) {
 | Area | Methods |
 |---|---|
 | Messages | `send` `reply` `edit` `delete` `message` `history` `purge` `pin` `unpin` `react` `unreact` `typing` `directMessage` |
-| Channels | `channel` `channels` `createChannel` `editChannel` `deleteChannel` `startThread` `createThread` |
+| Channels | `channel` `channels` `createChannel` `editChannel` `moveChannels` `deleteChannel` `startThread` `createThread` |
 | Members and roles | `guild` `user` `member` `roles` `createRole` `deleteRole` `addRole` `removeRole` `setNickname` |
 | Moderation | `timeout` `removeTimeout` `kick` `ban` `unban` |
 | Webhooks | `createWebhook` `send(webhook)` `edit(webhook)` `delete(webhook)` |

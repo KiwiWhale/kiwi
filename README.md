@@ -77,6 +77,8 @@ No token, no network: slash commands, buttons, modals and events against a fake 
 
 - **Restarts skip registration** when the global commands have not changed.
 - **Requests are checked against Discord's OpenAPI description** in kiwi's own tests.
+- **Act on objects** with `message.reply()` or `channel.send()`, and take a `VoiceChannel` as a command option.
+- **Forums** with `@Post`, and `context.choose` or `context.awaitModal` to ask without extra handlers.
 - **Music, database and translations** are modules of the same project, wired by dependency injection.
 - **Safe by default:** nobody is pinged by accident, and exception text never reaches users.
 

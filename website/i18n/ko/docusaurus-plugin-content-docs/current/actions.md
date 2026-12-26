@@ -19,7 +19,7 @@ class Moderation(private val client: DiscordClient) {
 | 분류 | 메서드 |
 |---|---|
 | 메시지 | `send` `reply` `edit` `delete` `message` `history` `purge` `pin` `unpin` `react` `unreact` `typing` `directMessage` |
-| 채널 | `channel` `channels` `createChannel` `editChannel` `deleteChannel` `startThread` `createThread` |
+| 채널 | `channel` `channels` `createChannel` `editChannel` `moveChannels` `deleteChannel` `startThread` `createThread` |
 | 멤버와 역할 | `guild` `user` `member` `roles` `createRole` `deleteRole` `addRole` `removeRole` `setNickname` |
 | 제재 | `timeout` `removeTimeout` `kick` `ban` `unban` |
 | 웹훅 | `createWebhook` `send(webhook)` `edit(webhook)` `delete(webhook)` |

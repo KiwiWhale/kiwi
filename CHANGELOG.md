@@ -1,7 +1,14 @@
 # Changelog
 
-## 1.1.0
+## 1.1.0 (2026-12-27)
 
+- Forums: `@Post` for new posts, tags, close, pin and listing posts
+- `context.choose` and `context.awaitModal`, `member.can` and `member.canModerate`
+- Act on objects: `message.reply()`, `channel.send()`, `member.kick()` and more
+- Channel kinds (`VoiceChannel`, `ForumChannel` and others), also as command parameters
+- `moveChannels` to reorder channels and move them between categories
+- More on messages (type, embeds, buttons, stickers, replied and forwarded messages), channels, members, roles and servers
+- Embeds can be read, not only built
 - `.env` files, and a message that says where to put a missing setting
 - The example and the template build one runnable jar (`shadowJar`)
 - Startup check that names the privileged intent switches that are off
@@ -16,7 +23,7 @@
 - Shared rate limit buckets, the global limit, the gateway command limit and identify spacing for shards
 - `AudioSource.file` and `url` take a start position and volume
 - `DiscordClient.fetchMessage` is deprecated in favour of `message`
-- `User`, `Member` and `Channel` have new properties: recompile code built against 1.0.0
+- `User`, `Member`, `Channel`, `Role`, `Guild` and `Message` have new properties: recompile code built against 1.0.0
 
 ## 1.0.0 (2026-12-27)
 
