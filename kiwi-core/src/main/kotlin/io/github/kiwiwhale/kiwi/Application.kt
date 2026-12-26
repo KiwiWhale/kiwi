@@ -11,6 +11,7 @@ import java.util.ServiceLoader
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.reflect.KClass
 import kotlin.reflect.KVisibility
+import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.memberFunctions
 
@@ -24,11 +25,15 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val container = Container(configuration)
+    val events = EventPublisher()
+    val translations = Translations(root.java.classLoader, configuration["kiwi.language"] ?: "en")
 
     init {
         container.provide(configuration)
         container.provide(this)
         container.provide(Store(Path.of(configuration["kiwi.store"] ?: "data/store.properties")))
+        container.provide(events)
+        container.provide(translations)
     }
 
     fun <C : Any, P : PluginInstance> install(plugin: Plugin<C, P>, configure: C.() -> Unit = {}): P {
@@ -52,11 +57,15 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     suspend fun startSuspending() {
         val began = System.nanoTime()
         ServiceLoader.load(AutoConfiguration::class.java, root.java.classLoader).forEach { it.configure(this) }
-        container.register(*scanComponents(root).toTypedArray())
+        val active = scanComponents(root).filter { type ->
+            type.findAnnotation<Profile>()?.let { configuration.matches(*it.value) } != false
+        }
+        container.register(*active.toTypedArray())
         val components = container.createAll()
         val handlers = findHandlers(components)
 
-        val supported = plugins.keys.flatMap { it.handles }.toSet() + OnStart::class + OnStop::class
+        val supported = plugins.keys.flatMap { it.handles }.toSet() +
+            OnStart::class + OnStop::class + EventListener::class
         handlers.firstOrNull { it.annotation.annotationClass !in supported }?.let {
             throw KiwiException("Install a plugin for @${it.annotation.annotationClass.simpleName} used by ${it.name}")
         }
@@ -64,6 +73,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
             if (it.parameters.isNotEmpty()) throw KiwiException("${it.name} must not take parameters")
         }
         stopHandlers = handlers.filter { it.annotation is OnStop }
+        events.register(handlers.filter { it.annotation is EventListener })
 
         plugins.forEach { (plugin, instance) ->
             started.add(instance)
@@ -71,6 +81,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         }
         handlers.filter { it.annotation is OnStart }.forEach { it.call() }
         val millis = (System.nanoTime() - began) / 1_000_000
+        if (configuration.profiles.isNotEmpty()) log.info("Profile: ${configuration.profiles.joinToString()}")
         val noun = if (components.size == 1) "component" else "components"
         log.info("${root.simpleName} started in $millis ms (${components.size} $noun)")
     }
