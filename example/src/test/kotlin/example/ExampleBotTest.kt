@@ -82,4 +82,17 @@ class ExampleBotTest {
         assertEquals("Done.", click("kick:2002", user = admin).content)
         assertTrue(discord.calls.any { it.method == "DELETE" && it.path.endsWith("/members/2002") })
     }
+
+    @Test
+    fun `invite link asks for what buttons need`() = bot {
+        val permissions = bot.inviteUrl().substringAfter("permissions=").toLong()
+        assertTrue(permissions and Permission.KICK_MEMBERS.bit != 0L)
+    }
+
+    @Test
+    fun `answers a survey`() = bot {
+        assertEquals("survey", slash("survey").modalId)
+        val answer = submit("survey", "language" to listOf("kotlin"), "experience" to "new", "again" to true)
+        assertEquals("Got it: kotlin, new (will ask again)", answer.content)
+    }
 }
