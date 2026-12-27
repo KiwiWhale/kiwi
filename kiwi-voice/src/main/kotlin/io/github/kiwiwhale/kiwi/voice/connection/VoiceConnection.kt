@@ -17,7 +17,7 @@ import java.io.BufferedOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.coroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The bot's presence in one server's voice channel. */
 class VoiceConnection internal constructor(
@@ -104,7 +104,7 @@ class VoiceConnection internal constructor(
         when (outcome) {
             // Cancelled by the next server if this was only a move.
             Outcome.DISCONNECTED -> {
-                delay(5000)
+                delay(5000.milliseconds)
                 log.info("Disconnected from voice in server $guildId")
                 owner.forget(this)
             }
@@ -161,9 +161,9 @@ class VoiceConnection internal constructor(
     suspend fun play(source: AudioSource) {
         try {
             enqueue(source).await()
-        } catch (e: CancellationException) {
+        } catch (_: CancellationException) {
             // Skipping is not a failure of the caller.
-            coroutineContext.ensureActive()
+            currentCoroutineContext().ensureActive()
         }
     }
 
@@ -192,7 +192,7 @@ class VoiceConnection internal constructor(
         var sent: Link? = null
         try {
             while (true) {
-                coroutineContext.ensureActive()
+                currentCoroutineContext().ensureActive()
                 if (paused.value) {
                     sent?.let { silence(it) }
                     paused.first { !it }
@@ -202,7 +202,7 @@ class VoiceConnection internal constructor(
                 // Wait for the encryption keys if anyone is there to hear, but not for ever.
                 if (!current.ready && current.others && held < 500) {
                     held++
-                    delay(20)
+                    delay(20.milliseconds)
                     due = System.nanoTime()
                     continue
                 }
@@ -211,18 +211,22 @@ class VoiceConnection internal constructor(
                 sent = current
                 due += opusSamples(packet) * 1_000_000_000L / 48_000
                 val behind = System.nanoTime() - due
-                if (behind > 200_000_000) due += behind else if (behind < 0) delay(-behind / 1_000_000)
+                if (behind > 200_000_000) due += behind else if (behind < 0) delay((-behind / 1_000_000).milliseconds)
             }
         } finally {
             // Tells the listeners the audio ended, so their players don't stretch the last sound.
-            sent?.let { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { silence(it) } }
+            sent?.let { withContext(NonCancellable) { silence(it) } }
         }
     }
 
     private suspend fun silence(target: Link) {
         repeat(5) {
-            runCatching { target.send(SILENCE) }
-            delay(20)
+            runCatching { target.send(SILENCE) }.onFailure {
+                if (it is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+            }
+            delay(20.milliseconds)
         }
     }
 
@@ -236,7 +240,7 @@ class VoiceConnection internal constructor(
         val writer = OggOpusWriter(BufferedOutputStream(Files.newOutputStream(path)))
         val task = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             var expected: Int? = null
-            try {
+            writer.use { writer ->
                 frames.asSharedFlow().filter { it.userId == userId }.collect { frame ->
                     var gap = expected?.let { frame.timestamp - it } ?: 0
                     // Longer than an hour means the clock restarted, not that someone was quiet.
@@ -247,8 +251,6 @@ class VoiceConnection internal constructor(
                     writer.write(frame.opus)
                     expected = frame.timestamp + opusSamples(frame.opus)
                 }
-            } finally {
-                writer.close()
             }
         }
         return Recording(task)

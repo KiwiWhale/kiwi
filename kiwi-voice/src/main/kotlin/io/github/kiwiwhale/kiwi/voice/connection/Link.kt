@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 /** What Discord gives out for one voice connection. */
 internal data class VoiceServer(val endpoint: String, val token: String, val sessionId: String)
@@ -50,7 +51,7 @@ private suspend fun <T> CompletableFuture<T>.await(): T = suspendCancellableCoro
 /** The connection to one voice server: the websocket, the UDP socket and the keys. */
 internal class Link(
     private val guildId: String,
-    private val channelId: String,
+    channelId: String,
     private val selfId: String,
     private val server: VoiceServer,
     private val lib: LibDave,
@@ -104,7 +105,7 @@ internal class Link(
             while (true) {
                 val closed = try {
                     session(resume)
-                } catch (e: kotlinx.coroutines.CancellationException) {
+                } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Message.Closed(1006, e.message ?: e.javaClass.simpleName)
@@ -123,7 +124,7 @@ internal class Link(
                 failures = if (resume) failures + 1 else failures + 2
                 if (failures > 6) return Outcome.RESTART
                 log.warn("Voice connection closed (${closed.code} ${closed.reason}), reconnecting")
-                delay(minOf(8000L, 250L shl failures))
+                delay(minOf(8000L, 250L shl failures).milliseconds)
             }
         } finally {
             release()
@@ -178,7 +179,7 @@ internal class Link(
             heartbeat?.cancel()
             socket = null
             if (closing) withContext(NonCancellable) {
-                withTimeoutOrNull(1000) { webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "").await() }
+                withTimeoutOrNull(1000.milliseconds) { webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "").await() }
             }
             webSocket.abort()
         }
@@ -186,7 +187,7 @@ internal class Link(
 
     private suspend fun beat(interval: Long) {
         while (true) {
-            delay(interval)
+            delay(interval.milliseconds)
             sendJson(3, buildJsonObject {
                 put("t", System.currentTimeMillis())
                 put("seq_ack", sequenceAck)
@@ -207,7 +208,7 @@ internal class Link(
                 udp?.close()
                 val opened = withContext(Dispatchers.IO) { VoiceSocket(data.text("ip"), data.number("port").toInt()) }
                 udp = opened
-                val (address, port) = withContext(Dispatchers.IO) { opened.discover(ssrc) }
+                val [address, port] = withContext(Dispatchers.IO) { opened.discover(ssrc) }
                 sendJson(1, buildJsonObject {
                     put("protocol", "udp")
                     putJsonObject("data") {

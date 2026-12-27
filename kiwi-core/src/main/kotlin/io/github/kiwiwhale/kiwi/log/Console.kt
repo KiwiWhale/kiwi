@@ -31,7 +31,7 @@ internal fun colorsSupported(environment: Map<String, String> = System.getenv())
 internal fun banner(color: Boolean, charset: Charset, version: String? = null, java: Int = Runtime.version().feature()): String {
     // Some Windows code pages lack the block character.
     val lines = if (art.all(charset.newEncoder()::canEncode)) art else listOf("KIWI")
-    val (green, gray, end) = if (color) Triple(GREEN, GRAY, RESET) else Triple("", "", "")
+    val [green, gray, end] = if (color) Triple(GREEN, GRAY, RESET) else Triple("", "", "")
     val logo = lines.joinToString("\n") { "  $green$it$end" }
     val details = listOfNotNull(version?.let { "v$it" }, "Java $java").joinToString(" · ")
     return "\n$logo\n\n  Discord bots, made simple.   $gray$details$end\n"
@@ -42,7 +42,7 @@ internal class LogFormatter(private val color: Boolean) : Formatter() {
     private val time = DateTimeFormatter.ofPattern("HH:mm:ss")
 
     override fun format(record: LogRecord): String {
-        val (level, tint) = when {
+        val [level, tint] = when {
             record.level.intValue() >= Level.SEVERE.intValue() -> "ERROR" to RED
             record.level.intValue() >= Level.WARNING.intValue() -> "WARN " to YELLOW
             record.level.intValue() >= Level.INFO.intValue() -> "INFO " to GREEN

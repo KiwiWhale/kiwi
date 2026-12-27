@@ -26,7 +26,7 @@ class EventPublisher internal constructor() {
 
     /** Runs every listener for [event] at once and returns when they have finished. */
     suspend fun publish(event: Any): Unit = coroutineScope {
-        for ((type, handler) in listeners) {
+        for ([type, handler] in listeners) {
             if (!type.isInstance(event)) continue
             launch {
                 try {

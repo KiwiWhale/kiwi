@@ -22,6 +22,7 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 object Notes : ExposedTable("note") {
     val id = integer("id").autoIncrement()
@@ -88,10 +89,10 @@ class ExposedDatabaseTest {
         sqlite().use { database ->
             database.create(Wallets)
             val first = database.transaction { Wallet.getOrCreate("1", "2").updatedAt }
-            delay(20)
+            delay(20.milliseconds)
             database.transaction { Wallet.getOrCreate("1", "2").coins += 100 }
             database.transaction { Wallet.getOrCreate("1", "3") }
-            val (coins, changed, members) = database.transaction {
+            val [coins, changed, members] = database.transaction {
                 val wallet = Wallet.getOrCreate("1", "2")
                 Triple(wallet.coins, wallet.updatedAt, Wallet.inGuild("1").size)
             }

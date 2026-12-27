@@ -13,11 +13,15 @@ import io.github.kiwiwhale.kiwi.plugin.PluginInstance
 import io.github.kiwiwhale.kiwi.voice.connection.VoiceConnection
 import io.github.kiwiwhale.kiwi.voice.connection.VoiceServer
 import io.github.kiwiwhale.kiwi.voice.dave.LibDave
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Joins voice channels, plays audio and records. Inject it into a component. Needs Java 22 or
@@ -96,7 +100,7 @@ class Voice internal constructor(
         var joined = false
         try {
             bot.updateVoiceState(guildId, channelId, deaf = deaf)
-            withTimeoutOrNull(15_000) { connection.connected.await() }
+            withTimeoutOrNull(15_000.milliseconds) { connection.connected.await() }
                 ?: throw KiwiException("Could not join voice. Check the bot's Connect permission for that channel")
             joined = true
         } finally {
@@ -121,7 +125,11 @@ class Voice internal constructor(
     private suspend fun close(connection: VoiceConnection) {
         if (!connections.remove(connection.guildId, connection)) return
         connection.markClosed()
-        runCatching { bot.updateVoiceState(connection.guildId, null) }
+        runCatching { bot.updateVoiceState(connection.guildId, null) }.onFailure {
+            if (it is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
+        }
         // Not waited for here: the caller may be the connection's own coroutine.
         application.scope.launch { connection.shutdown() }
     }
@@ -167,16 +175,18 @@ class Voice internal constructor(
 
     private fun publish(connection: VoiceConnection) {
         val session = sessions[connection.guildId] ?: return
-        val (endpoint, token) = servers[connection.guildId] ?: return
+        val [endpoint, token] = servers[connection.guildId] ?: return
         connection.serverChanged(VoiceServer(endpoint, token, session))
     }
 
     override suspend fun stop() {
-        workerVoices.values.forEach { it.stop() }
-        connections.values.toList().forEach {
-            connections.remove(it.guildId)
-            runCatching { bot.updateVoiceState(it.guildId, null) }
-            it.shutdown()
+        workerVoices.values.forEach { worker -> worker.stop() }
+        connections.values.toList().forEach { connection ->
+            connections.remove(connection.guildId)
+            runCatching { bot.updateVoiceState(connection.guildId, null) }.onFailure { error ->
+                if (error is CancellationException) currentCoroutineContext().ensureActive()
+            }
+            connection.shutdown()
         }
     }
 }

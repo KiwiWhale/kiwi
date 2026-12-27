@@ -5,7 +5,7 @@ import io.github.kiwiwhale.kiwi.discord.internal.*
 import kotlinx.serialization.json.*
 import java.time.Instant
 
-/** Built with [embed] to send, and read from [Message.embeds] when received. */
+/** Built with [embed] to send, and read from [io.github.kiwiwhale.kiwi.discord.entity.Message.embeds] when received. */
 class Embed internal constructor(internal val json: JsonObject) {
     val title: String? get() = json.stringOrNull("title")
     val description: String? get() = json.stringOrNull("description")
@@ -61,7 +61,7 @@ class EmbedBuilder {
             footer?.let { putJsonObject("footer") { put("text", limit(it, 2048, "Footer")) } }
             author?.let { putJsonObject("author") { put("name", limit(it, 256, "Author")) } }
             if (fields.isNotEmpty()) putJsonArray("fields") {
-                fields.forEach { (name, value, inline) ->
+                fields.forEach { [name, value, inline] ->
                     addJsonObject {
                         put("name", name)
                         put("value", value)

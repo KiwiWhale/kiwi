@@ -80,7 +80,7 @@ class FileStore(private val path: Path?) : StoreBackend {
         temporary.bufferedWriter().use { values.store(it, null) }
         try {
             Files.move(temporary, target, ATOMIC_MOVE, REPLACE_EXISTING)
-        } catch (e: AtomicMoveNotSupportedException) {
+        } catch (_: AtomicMoveNotSupportedException) {
             Files.move(temporary, target, REPLACE_EXISTING)
         }
     }

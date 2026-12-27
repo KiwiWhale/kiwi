@@ -11,9 +11,9 @@ private val SWITCHES = mapOf(
 
 /** What to switch on before Discord will accept the connection, or null when all is well. */
 internal fun missingSwitches(applicationId: String, flags: Int, intents: Set<Intent>): String? {
-    val missing = SWITCHES.filter { (intent, switch) -> intent in intents && flags and switch.first == 0 }
+    val missing = SWITCHES.filter { [intent, switch] -> intent in intents && flags and switch.first == 0 }
     if (missing.isEmpty()) return null
     return "Switch these on before the bot can connect:\n" +
-        missing.entries.joinToString("\n") { (intent, switch) -> "  - ${switch.second} (for ${intent.name})" } +
+        missing.entries.joinToString("\n") { [intent, switch] -> "  - ${switch.second} (for ${intent.name})" } +
         "\nhttps://discord.com/developers/applications/$applicationId/bot  ->  Privileged Gateway Intents"
 }

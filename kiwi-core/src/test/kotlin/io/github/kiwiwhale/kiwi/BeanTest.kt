@@ -39,7 +39,7 @@ class BeanTest {
         assertEquals("real UTC", reader.quotes.name)
         assertEquals(1, reader.all.size)
         assertEquals(1, production.get<Settings>().made)
-        assertTrue(reader.clock === production.get<Clock>())
+        assertSame(reader.clock, production.get<Clock>())
         assertEquals("fake", container("dev").get<Reader>().quotes.name)
     }
 

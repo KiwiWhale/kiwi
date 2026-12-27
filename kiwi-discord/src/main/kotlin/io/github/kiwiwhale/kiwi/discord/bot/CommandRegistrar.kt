@@ -53,7 +53,7 @@ internal class CommandRegistrar(
         }.sorted()
         val found = try {
             rest.request("GET", path) as? JsonArray
-        } catch (e: DiscordHttpException) {
+        } catch (_: DiscordHttpException) {
             // Not invited, for one: registering says so in words.
             null
         }

@@ -49,6 +49,10 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // The SQLite driver loads a native library.
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
+        // The whole stack trace, so that a failure can be told from the console.
+        testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 
     if (name != "example") {

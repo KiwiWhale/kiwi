@@ -38,7 +38,7 @@ class VoiceTest {
             assertTrue(opened.payload.contentEquals(payload))
 
             packet[13] = (packet[13] + 1).toByte()
-            assertTrue(VoiceCrypto(mode, key).open(packet, packet.size) == null)
+            assertEquals(null, VoiceCrypto(mode, key).open(packet, packet.size))
         }
     }
 
@@ -58,6 +58,6 @@ class VoiceTest {
 
         val reader = OggOpusReader(ByteArrayInputStream(out.toByteArray()))
         for (expected in packets) assertTrue(reader.next()!!.contentEquals(expected))
-        assertTrue(reader.next() == null)
+        assertEquals(null, reader.next())
     }
 }

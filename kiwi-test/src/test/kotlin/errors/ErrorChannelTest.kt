@@ -10,6 +10,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 @KiwiApplication
 class ErrorBot
@@ -27,14 +28,14 @@ class ErrorChannelTest {
     private fun KiwiTestBot.reports() =
         discord.calls.filter { it.method == "POST" && it.path == "/channels/77/messages" }.map { it.body!! }
 
-    private suspend fun until(done: () -> Boolean) = withTimeout(5000) { while (!done()) delay(5) }
+    private suspend fun until(done: () -> Boolean) = withTimeout(5000.milliseconds) { while (!done()) delay(5.milliseconds) }
 
     @Test
     fun sendsAnErrorOnceAndHidesTheToken() = kiwiTest<ErrorBot>(mapOf("discord.errorChannel" to "77")) {
         slash("fail")
         slash("fail")
         until { reports().isNotEmpty() }
-        delay(100)
+        delay(100.milliseconds)
         val report = reports().single()
         assertTrue("boom" in report && "IllegalStateException" in report)
         assertTrue("test-token" !in report)
@@ -44,14 +45,14 @@ class ErrorChannelTest {
     fun stopsAtFiveAMinute() = kiwiTest<ErrorBot>(mapOf("discord.errorChannel" to "77")) {
         repeat(8) { slash("many", "number" to it) }
         until { reports().size == 5 }
-        delay(100)
+        delay(100.milliseconds)
         assertEquals(5, reports().size)
     }
 
     @Test
     fun saysNothingWithoutAChannel() = kiwiTest<ErrorBot> {
         slash("fail")
-        delay(100)
+        delay(100.milliseconds)
         assertTrue(discord.calls.none { it.path.startsWith("/channels/") })
     }
 }

@@ -11,6 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 @KiwiApplication
 class FeatureApp
@@ -49,7 +50,7 @@ class AppTest {
         application.install(Scheduling)
         application.startSuspending()
         application.container.get<EventPublisher>().publish(LevelUp(2))
-        delay(1300)
+        delay(1300.milliseconds)
         val entries = application.container.get<Journal>().entries
         assertTrue("level 2" in entries)
         assertTrue("tick" in entries)

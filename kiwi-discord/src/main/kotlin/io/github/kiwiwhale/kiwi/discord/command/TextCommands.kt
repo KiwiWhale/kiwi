@@ -64,7 +64,7 @@ internal class TextDefinition(
                 parameter.type.classifier == User::class -> user(word.text, context.message, cache) ?: return null
                 else -> try {
                     convertValue(word.text, parameter.type)
-                } catch (e: KiwiException) {
+                } catch (_: KiwiException) {
                     return null
                 }
             }
@@ -83,7 +83,7 @@ internal class TextDefinition(
 private fun KParameter.isContext() =
     type.classifier in setOf(TextContext::class, CallContext::class, Message::class)
 
-private val SIMPLE = setOf<KClass<*>>(
+private val SIMPLE = setOf(
     String::class, Int::class, Long::class, Double::class, Boolean::class, Duration::class, User::class,
 )
 

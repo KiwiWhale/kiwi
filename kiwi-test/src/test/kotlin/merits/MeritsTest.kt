@@ -33,7 +33,7 @@ class MeritsTest {
     fun runsOnceTheCallerAgrees() = bot {
         coroutineScope {
             val run = async { slash("wipe") }
-            val (yes, _) = awaitComponents()
+            val [yes, _] = awaitComponents()
             assertEquals(0, component<DangerousCommands>().wiped)
             click(yes)
             run.await()
@@ -46,7 +46,7 @@ class MeritsTest {
     fun doesNothingWhenTheCallerSaysNo() = bot {
         coroutineScope {
             val run = async { slash("wipe") }
-            val (_, no) = awaitComponents()
+            val [_, no] = awaitComponents()
             click(no)
             run.await()
             assertEquals(0, component<DangerousCommands>().wiped)

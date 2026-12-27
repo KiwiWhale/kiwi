@@ -20,15 +20,19 @@ private fun optionJson(option: CommandOption<*>) = buildJsonObject {
     if (option.channelTypes.isNotEmpty()) putJsonArray("channel_types") {
         option.channelTypes.forEach { add(JsonPrimitive(it.code)) }
     }
-    if (option.kind == ValueKind.STRING) {
-        option.min?.let { put("min_length", it) }
-        option.max?.let { put("max_length", it) }
-    } else if (option.kind == ValueKind.INT) {
-        put("min_value", option.min ?: Int.MIN_VALUE.toLong())
-        put("max_value", option.max ?: Int.MAX_VALUE.toLong())
-    } else {
-        option.min?.let { put("min_value", it) }
-        option.max?.let { put("max_value", it) }
+    when (option.kind) {
+        ValueKind.STRING -> {
+            option.min?.let { put("min_length", it) }
+            option.max?.let { put("max_length", it) }
+        }
+        ValueKind.INT -> {
+            put("min_value", option.min ?: Int.MIN_VALUE.toLong())
+            put("max_value", option.max ?: Int.MAX_VALUE.toLong())
+        }
+        else -> {
+            option.min?.let { put("min_value", it) }
+            option.max?.let { put("max_value", it) }
+        }
     }
     if (option.completer != null) put("autocomplete", true)
     else if (option.choices.isNotEmpty()) putJsonArray("choices") {
@@ -46,8 +50,8 @@ private fun options(command: CommandDefinition): List<JsonObject> =
 
 internal fun registrationPayload(commands: List<CommandDefinition>, global: Boolean): List<JsonObject> =
     commands.groupBy { it.type to (if (it.type == 1) it.name.substringBefore(' ') else it.name) }
-        .map { (key, group) ->
-            val (type, name) = key
+        .map { [key, group] ->
+            val [type, name] = key
             val leaf = group.singleOrNull { it.name == name }
             buildJsonObject {
                 put("type", type)
@@ -57,7 +61,7 @@ internal fun registrationPayload(commands: List<CommandDefinition>, global: Bool
                     put("description", leaf?.description ?: "$name commands")
                     putJsonArray("options") {
                         if (leaf != null) options(leaf).forEach { add(it) }
-                        else group.groupBy { it.name.split(' ')[1] }.forEach { (second, children) ->
+                        else group.groupBy { it.name.split(' ')[1] }.forEach { [second, children] ->
                             add(subcommand(second, children))
                         }
                     }

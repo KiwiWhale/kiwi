@@ -55,7 +55,7 @@ class Panels internal constructor(private val client: DiscordClient, private val
     internal fun start(scope: CoroutineScope, saved: Store, mine: (String?) -> Boolean = { true }) {
         this.mine = mine
         store = saved
-        for ((name, definition) in definitions) {
+        for ([name, definition] in definitions) {
             loops += scope.launch(CurrentClient(client)) {
                 do {
                     refresh(name)

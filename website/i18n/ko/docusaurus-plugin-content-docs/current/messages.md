@@ -69,3 +69,11 @@ class Private {
 | `client.directHistory(userId)` | 그 대화의 최근 메시지를 읽습니다 |
 
 DM을 읽는 데에는 특권 인텐트가 필요 없습니다. example 봇의 `/verify`가 이 방법으로 코드를 확인합니다.
+
+## 색
+
+```kotlin
+embed {
+    color = Colors.hex("#12343B")   // 0x12343B, Colors.rgb(18, 52, 59), Colors.KIWI도 됩니다
+}
+```

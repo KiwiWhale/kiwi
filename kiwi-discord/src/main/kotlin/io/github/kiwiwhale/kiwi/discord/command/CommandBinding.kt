@@ -127,7 +127,7 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
         handler.function.localizations(), handler.userInstall,
     ) { context ->
         val arguments = HashMap<KParameter, Any?>()
-        for ((parameter, option) in bindings) {
+        for ([parameter, option] in bindings) {
             if (option == null) {
                 arguments[parameter] = context
                 continue

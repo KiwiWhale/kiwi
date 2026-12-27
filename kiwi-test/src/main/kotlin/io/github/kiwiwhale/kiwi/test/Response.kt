@@ -54,9 +54,13 @@ class Response(val calls: List<HttpCall>) {
     private fun JsonObject.isEphemeral() = (text("flags")?.toInt() ?: 0) and 64 != 0
 
     private fun components(): List<JsonObject> {
-        fun walk(component: JsonObject): List<JsonObject> = listOf(component) +
-            component.array("components").flatMap(::walk) + listOfNotNull(component["accessory"] as? JsonObject)
+        fun walk(component: JsonObject): List<JsonObject> = buildList {
+            add(component)
+            component.array("components").forEach { addAll(walk(it)) }
+            (component["accessory"] as? JsonObject)?.let { add(it) }
+        }
         return message?.array("components").orEmpty().flatMap(::walk)
     }
+
     private fun JsonObject.array(key: String) = (this[key] as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
 }

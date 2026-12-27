@@ -31,6 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val ID = "1234567890123456789"
 
@@ -96,7 +97,7 @@ class OpenApiTest {
             arguments[parameter] = if (parameter == function.instanceParameter) client else value(parameter)
         }
         runCatching {
-            withTimeoutOrNull(2_000) {
+            withTimeoutOrNull(2_000.milliseconds) {
                 val result = if (function.isSuspend) function.callSuspendBy(arguments) else function.callBy(arguments)
                 if (result is Flow<*>) result.take(1).toList()
             }
@@ -182,7 +183,7 @@ class OpenApiTest {
         fun check(call: HttpCall): List<String> {
             val path = call.path.substringBefore('?')
             val method = call.method.lowercase()
-            val item = paths.firstOrNull { (pattern, item) -> pattern.matches(path) && method in item }?.second
+            val item = paths.firstOrNull { [pattern, item] -> pattern.matches(path) && method in item }?.second
                 ?: return listOf("no such endpoint")
             val operation = item[method] as JsonObject
             val problems = ArrayList<String>()
@@ -191,7 +192,7 @@ class OpenApiTest {
             call.path.substringAfter('?', "").split('&').filter { it.isNotEmpty() }
                 .map { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8") }
                 .groupBy({ it.first }, { it.second })
-                .forEach { (name, values) ->
+                .forEach { [name, values] ->
                     val parameter = parameters[name]
                     if (parameter == null) problems += "unknown query parameter $name"
                     else {
@@ -204,7 +205,7 @@ class OpenApiTest {
             val schema = (content?.get("application/json") as? JsonObject)?.get("schema") as? JsonObject
             if (call.body != null && call.form.isEmpty()) {
                 if (schema == null) problems += "takes no JSON body"
-                else problems += validate(Json.parseToJsonElement(call.body!!), schema, "body")
+                else problems += validate(Json.parseToJsonElement(call.body), schema, "body")
             }
             return problems
         }
@@ -217,7 +218,7 @@ class OpenApiTest {
         }
 
         private fun resolve(schema: JsonObject): JsonObject {
-            val reference = schema.text("\$ref") ?: return schema
+            val reference = schema.text($$"$ref") ?: return schema
             return resolve(reference.removePrefix("#/").split('/').fold(root) { at, key -> at[key] as JsonObject })
         }
 
@@ -261,7 +262,7 @@ class OpenApiTest {
             (schema["enum"] as? JsonArray)?.let { if (value !in it) problems += "$at: $value is not one of $it" }
             if (value is JsonObject && "properties" in schema) {
                 val properties = schema["properties"] as JsonObject
-                value.forEach { (key, child) ->
+                value.forEach { [key, child] ->
                     val property = properties[key] as? JsonObject
                     if (property == null) problems += "$at has unknown field $key"
                     else problems += validate(child, property, "$at.$key")

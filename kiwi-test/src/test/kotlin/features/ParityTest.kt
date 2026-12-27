@@ -152,7 +152,7 @@ class ParityTest {
         assertTrue(!can("12", "100", Permission.SEND_MESSAGES))
         assertTrue(can("11", "100", Permission.SEND_MESSAGES))
         assertTrue(!can("12", "200", Permission.SEND_MESSAGES))
-        assertEquals(emptySet<Permission>(), cache.permissions("1", "11", "101"))
+        assertEquals(emptySet(), cache.permissions("1", "11", "101"))
         assertNull(cache.permissions("1", "999"))
         assertTrue(cache.canModerate("1", "11", "12"))
         assertTrue(!cache.canModerate("1", "12", "11"))

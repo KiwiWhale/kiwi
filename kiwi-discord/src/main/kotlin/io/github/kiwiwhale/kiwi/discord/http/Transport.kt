@@ -27,6 +27,7 @@ fun interface HttpTransport {
 }
 
 internal class JdkTransport(private val baseUrl: String, private val token: String) : HttpTransport {
+    @Suppress("HttpUrlsUsage")
     private val client = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(10))
         .apply { if (baseUrl.startsWith("http://")) version(HttpClient.Version.HTTP_1_1) }
@@ -80,7 +81,7 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
                 part("name=\"files[$index]\"; filename=\"${file.name}\"", "application/octet-stream", file.content)
             }
         } else {
-            form.forEach { (name, value) -> part("name=\"$name\"", "text/plain; charset=utf-8", value.toByteArray()) }
+            form.forEach { [name, value] -> part("name=\"$name\"", "text/plain; charset=utf-8", value.toByteArray()) }
             files.forEach { part("name=\"file\"; filename=\"${it.name}\"", contentType(it.name), it.content) }
         }
         parts += "--$boundary--\r\n".toByteArray()

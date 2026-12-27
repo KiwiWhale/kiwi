@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
 
 class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
     private val ids = AtomicInteger()
@@ -21,15 +22,13 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
     var botPermissions: Set<Permission> = Permission.entries.toSet()
 
     /** Waits until the bot sends a message with components, for `confirm`, `paginate` and `awaitComponent`. */
-    suspend fun awaitComponents(): List<String> = withTimeout(5000) {
-        while (true) {
-            while (seen < discord.calls.size) {
-                val ids = Response(listOf(discord.calls[seen++])).componentIds
-                if (ids.isNotEmpty()) return@withTimeout ids
-            }
-            delay(5)
+    suspend fun awaitComponents(): List<String> = withTimeout(5000.milliseconds) {
+        var found = emptyList<String>()
+        while (found.isEmpty()) {
+            if (seen < discord.calls.size) found = Response(listOf(discord.calls[seen++])).componentIds
+            else delay(5.milliseconds)
         }
-        error("unreachable")
+        found
     }
     val bot: DiscordBot = application.plugin(Discord)
 
@@ -75,10 +74,10 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
     suspend fun select(
         customId: String, vararg values: String, user: TestUser = TestUser(), invoker: TestUser = user,
     ): Response = interact(3, user, invoker) {
-            put("custom_id", customId)
-            put("component_type", 3)
-            putJsonArray("values") { values.forEach { add(JsonPrimitive(it)) } }
-        }
+        put("custom_id", customId)
+        put("component_type", 3)
+        putJsonArray("values") { values.forEach { add(JsonPrimitive(it)) } }
+    }
 
     /**
      * Submits a modal. A String answers a text field or radio group, a Boolean a checkbox,
@@ -88,7 +87,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
         interact(5, user) {
             put("custom_id", customId)
             putJsonArray("components") {
-                fields.forEach { (id, value) ->
+                fields.forEach { [id, value] ->
                     addJsonObject {
                         put("type", 18)
                         putJsonObject("component") {
@@ -173,8 +172,8 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
         .mapNotNull { Response(listOf(it)).content }
 
     /** Waits until the bot has sent this user [count] direct messages and returns the last one. */
-    suspend fun awaitDirectMessage(userId: String, count: Int = 1): String = withTimeout(5000) {
-        while (directMessages(userId).size < count) delay(5)
+    suspend fun awaitDirectMessage(userId: String, count: Int = 1): String = withTimeout(5000.milliseconds) {
+        while (directMessages(userId).size < count) delay(5.milliseconds)
         directMessages(userId)[count - 1]
     }
 
@@ -211,7 +210,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
 
     private fun roleIds(user: TestUser) = user.roles.map { it.id } + grantId(user)
 
-    private fun kotlinx.serialization.json.JsonObjectBuilder.role(id: String, name: String, permissions: Long) {
+    private fun JsonObjectBuilder.role(id: String, name: String, permissions: Long) {
         put("id", id)
         put("name", name)
         put("permissions", permissions.toString())
@@ -223,16 +222,16 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
 
     suspend fun emit(event: DiscordEvent) = bot.publish(event)
 
-    private fun kotlinx.serialization.json.JsonObjectBuilder.user(user: TestUser) {
+    private fun JsonObjectBuilder.user(user: TestUser) {
         put("id", user.id)
         put("username", user.username)
     }
 
-    private fun kotlinx.serialization.json.JsonObjectBuilder.commandData(
+    private fun JsonObjectBuilder.commandData(
         command: String, options: List<Pair<String, Any>>, focused: String? = null,
     ) {
         val path = command.split(' ')
-        var level: JsonArray = JsonArray(options.map { (name, value) ->
+        var level = JsonArray(options.map { [name, value] ->
             buildJsonObject {
                 put("name", name)
                 put("type", typeOf(value))
@@ -312,7 +311,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
 
     private suspend fun interact(
         type: Int, user: TestUser, invoker: TestUser? = null,
-        data: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit,
+        data: JsonObjectBuilder.() -> Unit,
     ): Response {
         if (user.roles.isNotEmpty()) remember(user)
         val token = "token-${ids.incrementAndGet()}-end"

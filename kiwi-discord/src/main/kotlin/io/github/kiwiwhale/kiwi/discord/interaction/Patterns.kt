@@ -34,5 +34,5 @@ internal class Routes<T>(private val kind: String) {
     }
 
     fun find(id: String): Pair<T, Map<String, String>>? =
-        routes.firstNotNullOfOrNull { (pattern, value) -> pattern.match(id)?.let { value to it } }
+        routes.firstNotNullOfOrNull { [pattern, value] -> pattern.match(id)?.let { value to it } }
 }

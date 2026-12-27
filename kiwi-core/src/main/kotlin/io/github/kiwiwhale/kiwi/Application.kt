@@ -108,8 +108,12 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         val components = container.createAll()
         val handlers = findHandlers(components)
 
-        val supported = plugins.keys.flatMap { it.handles }.toSet() +
-            OnStart::class + OnStop::class + EventListener::class
+        val supported = buildSet {
+            addAll(this@Application.plugins.keys.flatMap { it.handles }.toSet())
+            add(OnStart::class)
+            add(OnStop::class)
+            add(EventListener::class)
+        }
         handlers.firstOrNull { it.annotation.annotationClass !in supported }?.let {
             throw KiwiException("Install a plugin for @${it.annotation.annotationClass.simpleName} used by ${it.name}")
         }
@@ -120,7 +124,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         events.register(handlers.filter { it.annotation is EventListener })
 
         plugins.values.forEach { it.prepare() }
-        plugins.forEach { (plugin, instance) ->
+        plugins.forEach { [plugin, instance] ->
             started.add(instance)
             instance.start(handlers.filter { it.annotation.annotationClass in plugin.handles })
         }

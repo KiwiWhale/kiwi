@@ -27,7 +27,7 @@ class LavalinkTest {
         assertTrue(single is LoadResult.Single && single.track.title == "Song" && single.track.length == 2.seconds)
         val playlist = load("""{"loadType":"playlist","data":{"info":{"name":"Mix"},"tracks":[$track]}}""")
         assertTrue(playlist is LoadResult.Playlist && playlist.name == "Mix" && playlist.first?.encoded == "abc")
-        assertTrue(load("""{"loadType":"search","data":[$track]}""").first?.encoded == "abc")
+        assertEquals("abc", load("""{"loadType":"search","data":[$track]}""").first?.encoded)
         assertEquals(LoadResult.Empty, load("""{"loadType":"empty","data":null}"""))
         assertEquals(LoadResult.Failed("broken"), load("""{"loadType":"error","data":{"message":"broken"}}"""))
     }

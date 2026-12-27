@@ -11,6 +11,7 @@ Forms that fill themselves in, your own variables, a written philosophy, and wha
 - `discord.shardIds` splits the shards over several processes, with `bot.isPrimary`
 - Commands are registered while the gateway connects, so the bot starts sooner
 - Unchanged commands are no longer sent again to `discord.devGuild` either, which ran into rate limits
+- `Colors.hex("#9BD33F")`, `Colors.rgb` and more named colors
 - `/health` and `/metrics` through `kiwi.metrics.port`, and `Metrics` for your own numbers
 
 - `@Variable`: your own `{name}` values, with `fill`, `translate` and `Variables`

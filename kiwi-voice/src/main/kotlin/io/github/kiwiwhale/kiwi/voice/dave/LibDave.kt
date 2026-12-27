@@ -10,13 +10,19 @@ import java.lang.invoke.MethodType
 import java.nio.file.Files
 import java.nio.file.Path
 
-private const val AUDIO = 0
-
-private const val OPUS = 1
+// Values from libdave's enums.
+private const val MEDIA_AUDIO = 0
+private const val CODEC_OPUS = 1
+private const val LOG_ERROR = 3
+private const val SUCCESS = 0
 
 /**
- * The C API of Discord's libdave (https://github.com/discord/libdave), which does the end-to-end
- * encryption that voice requires. Handles are opaque pointers.
+ * Kotlin calls into Discord's libdave (https://github.com/discord/libdave), the C library for the
+ * end-to-end encryption that voice requires. It only translates: [Dave] decides what to call and when.
+ *
+ * A call has one session, which agrees on keys, one encryptor for what the bot sends, and a decryptor
+ * for each user it hears. A key ratchet carries a user's keys from the session to the other two.
+ * Sessions, encryptors and decryptors are pointers, and each one created must be destroyed.
  */
 internal class LibDave private constructor(private val symbols: SymbolLookup) {
     private val linker = Linker.nativeLinker()
@@ -26,50 +32,60 @@ internal class LibDave private constructor(private val symbols: SymbolLookup) {
         descriptor,
     )
 
-    private fun void(name: String, vararg arguments: java.lang.foreign.MemoryLayout) =
+    private fun void(name: String, vararg arguments: MemoryLayout) =
         function(name, FunctionDescriptor.ofVoid(*arguments))
 
-    private val maxVersion = function("daveMaxSupportedProtocolVersion", FunctionDescriptor.of(JAVA_SHORT))
-    private val free = void("daveFree", ADDRESS)
-    private val sessionCreate = function("daveSessionCreate", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS))
-    private val sessionDestroy = void("daveSessionDestroy", ADDRESS)
-    private val sessionInit = void("daveSessionInit", ADDRESS, JAVA_SHORT, JAVA_LONG, ADDRESS)
-    private val sessionReset = void("daveSessionReset", ADDRESS)
-    private val sessionSetVersion = void("daveSessionSetProtocolVersion", ADDRESS, JAVA_SHORT)
-    private val sessionVersion = function("daveSessionGetProtocolVersion", FunctionDescriptor.of(JAVA_SHORT, ADDRESS))
-    private val setExternalSender = void("daveSessionSetExternalSender", ADDRESS, ADDRESS, JAVA_LONG)
-    private val addUser = void("daveSessionAddRecognizedUser", ADDRESS, ADDRESS)
-    private val removeUser = void("daveSessionRemoveRecognizedUser", ADDRESS, ADDRESS)
-    private val processProposals = void("daveSessionProcessProposals", ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS)
-    private val processCommit = function("daveSessionProcessCommit", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, JAVA_LONG))
-    private val processWelcome = function("daveSessionProcessWelcome", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, JAVA_LONG))
-    private val keyPackage = void("daveSessionGetMarshalledKeyPackage", ADDRESS, ADDRESS, ADDRESS)
-    private val keyRatchet = function("daveSessionGetKeyRatchet", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS))
-    private val ratchetDestroy = void("daveKeyRatchetDestroy", ADDRESS)
-    private val commitFailed = function("daveCommitResultIsFailed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS))
-    private val commitIgnored = function("daveCommitResultIsIgnored", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS))
-    private val commitDestroy = void("daveCommitResultDestroy", ADDRESS)
-    private val welcomeDestroy = void("daveWelcomeResultDestroy", ADDRESS)
-    private val encryptorCreate = function("daveEncryptorCreate", FunctionDescriptor.of(ADDRESS))
-    private val encryptorDestroy = void("daveEncryptorDestroy", ADDRESS)
-    private val encryptorSetRatchet = void("daveEncryptorSetKeyRatchet", ADDRESS, ADDRESS)
-    private val encryptorPassthrough = void("daveEncryptorSetPassthroughMode", ADDRESS, JAVA_BOOLEAN)
-    private val assignSsrc = void("daveEncryptorAssignSsrcToCodec", ADDRESS, JAVA_INT, JAVA_INT)
-    private val maxCiphertext = function("daveEncryptorGetMaxCiphertextByteSize", FunctionDescriptor.of(JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG))
-    private val encrypt = function(
+    private val daveMaxSupportedProtocolVersion = function("daveMaxSupportedProtocolVersion", FunctionDescriptor.of(JAVA_SHORT))
+    private val daveFree = void("daveFree", ADDRESS)
+
+    // Session
+    private val daveSessionCreate = function("daveSessionCreate", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS))
+    private val daveSessionDestroy = void("daveSessionDestroy", ADDRESS)
+    private val daveSessionInit = void("daveSessionInit", ADDRESS, JAVA_SHORT, JAVA_LONG, ADDRESS)
+    private val daveSessionReset = void("daveSessionReset", ADDRESS)
+    private val daveSessionSetProtocolVersion = void("daveSessionSetProtocolVersion", ADDRESS, JAVA_SHORT)
+    private val daveSessionGetProtocolVersion = function("daveSessionGetProtocolVersion", FunctionDescriptor.of(JAVA_SHORT, ADDRESS))
+    private val daveSessionSetExternalSender = void("daveSessionSetExternalSender", ADDRESS, ADDRESS, JAVA_LONG)
+    private val daveSessionAddRecognizedUser = void("daveSessionAddRecognizedUser", ADDRESS, ADDRESS)
+    private val daveSessionRemoveRecognizedUser = void("daveSessionRemoveRecognizedUser", ADDRESS, ADDRESS)
+    private val daveSessionProcessProposals = void("daveSessionProcessProposals", ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS)
+    private val daveSessionProcessCommit = function("daveSessionProcessCommit", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, JAVA_LONG))
+    private val daveSessionProcessWelcome = function("daveSessionProcessWelcome", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, JAVA_LONG))
+    private val daveSessionGetMarshalledKeyPackage = void("daveSessionGetMarshalledKeyPackage", ADDRESS, ADDRESS, ADDRESS)
+    private val daveSessionGetKeyRatchet = function("daveSessionGetKeyRatchet", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS))
+    private val daveKeyRatchetDestroy = void("daveKeyRatchetDestroy", ADDRESS)
+
+    // Results of a commit or welcome
+    private val daveCommitResultIsFailed = function("daveCommitResultIsFailed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS))
+    private val daveCommitResultIsIgnored = function("daveCommitResultIsIgnored", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS))
+    private val daveCommitResultDestroy = void("daveCommitResultDestroy", ADDRESS)
+    private val daveWelcomeResultDestroy = void("daveWelcomeResultDestroy", ADDRESS)
+
+    // Encryptor
+    private val daveEncryptorCreate = function("daveEncryptorCreate", FunctionDescriptor.of(ADDRESS))
+    private val daveEncryptorDestroy = void("daveEncryptorDestroy", ADDRESS)
+    private val daveEncryptorSetKeyRatchet = void("daveEncryptorSetKeyRatchet", ADDRESS, ADDRESS)
+    private val daveEncryptorSetPassthroughMode = void("daveEncryptorSetPassthroughMode", ADDRESS, JAVA_BOOLEAN)
+    private val daveEncryptorAssignSsrcToCodec = void("daveEncryptorAssignSsrcToCodec", ADDRESS, JAVA_INT, JAVA_INT)
+    private val daveEncryptorGetMaxCiphertextByteSize = function("daveEncryptorGetMaxCiphertextByteSize", FunctionDescriptor.of(JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG))
+    private val daveEncryptorEncrypt = function(
         "daveEncryptorEncrypt",
         FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS),
     )
-    private val decryptorCreate = function("daveDecryptorCreate", FunctionDescriptor.of(ADDRESS))
-    private val decryptorDestroy = void("daveDecryptorDestroy", ADDRESS)
-    private val decryptorRatchet = void("daveDecryptorTransitionToKeyRatchet", ADDRESS, ADDRESS)
-    private val decryptorPassthrough = void("daveDecryptorTransitionToPassthroughMode", ADDRESS, JAVA_BOOLEAN)
-    private val maxPlaintext = function("daveDecryptorGetMaxPlaintextByteSize", FunctionDescriptor.of(JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG))
-    private val decrypt = function(
+
+    // Decryptor
+    private val daveDecryptorCreate = function("daveDecryptorCreate", FunctionDescriptor.of(ADDRESS))
+    private val daveDecryptorDestroy = void("daveDecryptorDestroy", ADDRESS)
+    private val daveDecryptorTransitionToKeyRatchet = void("daveDecryptorTransitionToKeyRatchet", ADDRESS, ADDRESS)
+    private val daveDecryptorTransitionToPassthroughMode = void("daveDecryptorTransitionToPassthroughMode", ADDRESS, JAVA_BOOLEAN)
+    private val daveDecryptorGetMaxPlaintextByteSize = function("daveDecryptorGetMaxPlaintextByteSize", FunctionDescriptor.of(JAVA_LONG, ADDRESS, JAVA_INT, JAVA_LONG))
+    private val daveDecryptorDecrypt = function(
         "daveDecryptorDecrypt",
         FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS),
     )
-    private val setLogSink = void("daveSetLogSinkCallback", ADDRESS)
+
+    // Library
+    private val daveSetLogSinkCallback = void("daveSetLogSinkCallback", ADDRESS)
 
     private fun MethodHandle.call(vararg arguments: Any): Any? = invokeWithArguments(*arguments)
 
@@ -77,144 +93,144 @@ internal class LibDave private constructor(private val symbols: SymbolLookup) {
         allocate(maxOf(1, value.size).toLong()).also { MemorySegment.copy(value, 0, it, JAVA_BYTE, 0, value.size) }
 
     /** Reads an array the library allocated through `uint8_t** data, size_t* length`, then frees it. */
-    private fun take(fill: (data: MemorySegment, length: MemorySegment) -> Unit): ByteArray = Arena.ofConfined().use { arena ->
+    private fun readArray(fill: (data: MemorySegment, length: MemorySegment) -> Unit): ByteArray = Arena.ofConfined().use { arena ->
         val data = arena.allocate(ADDRESS)
         val length = arena.allocate(JAVA_LONG)
         fill(data, length)
         val pointer = data.get(ADDRESS, 0)
         if (pointer.address() == 0L) return ByteArray(0)
         val bytes = pointer.reinterpret(length.get(JAVA_LONG, 0)).toArray(JAVA_BYTE)
-        free.call(pointer)
+        daveFree.call(pointer)
         bytes
     }
 
-    val protocolVersion: Int get() = (maxVersion.call() as Short).toInt()
+    val protocolVersion: Int get() = (daveMaxSupportedProtocolVersion.call() as Short).toInt()
 
     fun createSession(): MemorySegment =
-        sessionCreate.call(MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL) as MemorySegment
+        daveSessionCreate.call(MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL) as MemorySegment
 
     fun destroySession(session: MemorySegment) {
-        sessionDestroy.call(session)
+        daveSessionDestroy.call(session)
     }
 
-    fun init(session: MemorySegment, version: Int, groupId: Long, selfId: String) {
-        Arena.ofConfined().use { sessionInit.call(session, version.toShort(), groupId, it.allocateFrom(selfId)) }
+    fun initSession(session: MemorySegment, version: Int, groupId: Long, selfId: String) {
+        Arena.ofConfined().use { daveSessionInit.call(session, version.toShort(), groupId, it.allocateFrom(selfId)) }
     }
 
-    fun reset(session: MemorySegment) {
-        sessionReset.call(session)
+    fun resetSession(session: MemorySegment) {
+        daveSessionReset.call(session)
     }
 
-    fun setVersion(session: MemorySegment, version: Int) {
-        sessionSetVersion.call(session, version.toShort())
+    fun setSessionVersion(session: MemorySegment, version: Int) {
+        daveSessionSetProtocolVersion.call(session, version.toShort())
     }
 
-    fun version(session: MemorySegment): Int = (sessionVersion.call(session) as Short).toInt()
+    fun sessionVersion(session: MemorySegment): Int = (daveSessionGetProtocolVersion.call(session) as Short).toInt()
 
-    fun externalSender(session: MemorySegment, value: ByteArray) {
-        Arena.ofConfined().use { setExternalSender.call(session, it.bytes(value), value.size.toLong()) }
+    fun setExternalSender(session: MemorySegment, value: ByteArray) {
+        Arena.ofConfined().use { daveSessionSetExternalSender.call(session, it.bytes(value), value.size.toLong()) }
     }
 
     fun addUser(session: MemorySegment, userId: String) {
-        Arena.ofConfined().use { addUser.call(session, it.allocateFrom(userId)) }
+        Arena.ofConfined().use { daveSessionAddRecognizedUser.call(session, it.allocateFrom(userId)) }
     }
 
     fun removeUser(session: MemorySegment, userId: String) {
-        Arena.ofConfined().use { removeUser.call(session, it.allocateFrom(userId)) }
+        Arena.ofConfined().use { daveSessionRemoveRecognizedUser.call(session, it.allocateFrom(userId)) }
     }
 
     /** Returns the commit (and welcome) to send, or nothing. */
-    fun proposals(session: MemorySegment, value: ByteArray): ByteArray = Arena.ofConfined().use { arena ->
-        take { data, length -> processProposals.call(session, arena.bytes(value), value.size.toLong(), data, length) }
+    fun processProposals(session: MemorySegment, value: ByteArray): ByteArray = Arena.ofConfined().use { arena ->
+        readArray { data, length -> daveSessionProcessProposals.call(session, arena.bytes(value), value.size.toLong(), data, length) }
     }
 
     enum class CommitResult { APPLIED, IGNORED, FAILED }
 
-    fun commit(session: MemorySegment, value: ByteArray): CommitResult = Arena.ofConfined().use { arena ->
-        val result = processCommit.call(session, arena.bytes(value), value.size.toLong()) as MemorySegment
+    fun processCommit(session: MemorySegment, value: ByteArray): CommitResult = Arena.ofConfined().use { arena ->
+        val result = daveSessionProcessCommit.call(session, arena.bytes(value), value.size.toLong()) as MemorySegment
         if (result.address() == 0L) return CommitResult.FAILED
         try {
             when {
-                commitIgnored.call(result) as Boolean -> CommitResult.IGNORED
-                commitFailed.call(result) as Boolean -> CommitResult.FAILED
+                daveCommitResultIsIgnored.call(result) as Boolean -> CommitResult.IGNORED
+                daveCommitResultIsFailed.call(result) as Boolean -> CommitResult.FAILED
                 else -> CommitResult.APPLIED
             }
         } finally {
-            commitDestroy.call(result)
+            daveCommitResultDestroy.call(result)
         }
     }
 
     /** Whether the group in the welcome message was joined. */
-    fun welcome(session: MemorySegment, value: ByteArray): Boolean = Arena.ofConfined().use { arena ->
-        val result = processWelcome.call(session, arena.bytes(value), value.size.toLong()) as MemorySegment
+    fun processWelcome(session: MemorySegment, value: ByteArray): Boolean = Arena.ofConfined().use { arena ->
+        val result = daveSessionProcessWelcome.call(session, arena.bytes(value), value.size.toLong()) as MemorySegment
         if (result.address() == 0L) return false
-        welcomeDestroy.call(result)
+        daveWelcomeResultDestroy.call(result)
         true
     }
 
-    fun keyPackage(session: MemorySegment): ByteArray = take { data, length -> keyPackage.call(session, data, length) }
+    fun keyPackage(session: MemorySegment): ByteArray = readArray { data, length -> daveSessionGetMarshalledKeyPackage.call(session, data, length) }
 
-    /** Gives [use] the user's key ratchet, if the group has one, and frees it afterwards. */
-    fun withRatchet(session: MemorySegment, userId: String, use: (MemorySegment) -> Unit): Boolean {
-        val ratchet = Arena.ofConfined().use { keyRatchet.call(session, it.allocateFrom(userId)) as MemorySegment }
+    /** Gives [block] the user's key ratchet, if the group has one, and frees it afterwards. */
+    fun withRatchet(session: MemorySegment, userId: String, block: (MemorySegment) -> Unit): Boolean {
+        val ratchet = Arena.ofConfined().use { daveSessionGetKeyRatchet.call(session, it.allocateFrom(userId)) as MemorySegment }
         if (ratchet.address() == 0L) return false
         try {
-            use(ratchet)
+            block(ratchet)
         } finally {
-            ratchetDestroy.call(ratchet)
+            daveKeyRatchetDestroy.call(ratchet)
         }
         return true
     }
 
-    fun createEncryptor(): MemorySegment = encryptorCreate.call() as MemorySegment
+    fun createEncryptor(): MemorySegment = daveEncryptorCreate.call() as MemorySegment
 
     fun destroyEncryptor(encryptor: MemorySegment) {
-        encryptorDestroy.call(encryptor)
+        daveEncryptorDestroy.call(encryptor)
     }
 
-    fun encryptorRatchet(encryptor: MemorySegment, ratchet: MemorySegment) {
-        encryptorSetRatchet.call(encryptor, ratchet)
+    fun setEncryptorRatchet(encryptor: MemorySegment, ratchet: MemorySegment) {
+        daveEncryptorSetKeyRatchet.call(encryptor, ratchet)
     }
 
-    fun encryptorPassthrough(encryptor: MemorySegment, enabled: Boolean) {
-        encryptorPassthrough.call(encryptor, enabled)
+    fun setEncryptorPassthrough(encryptor: MemorySegment, enabled: Boolean) {
+        daveEncryptorSetPassthroughMode.call(encryptor, enabled)
     }
 
-    fun assignOpus(encryptor: MemorySegment, ssrc: Int) {
-        assignSsrc.call(encryptor, ssrc, OPUS)
+    fun assignOpusSsrc(encryptor: MemorySegment, ssrc: Int) {
+        daveEncryptorAssignSsrcToCodec.call(encryptor, ssrc, CODEC_OPUS)
     }
 
     /** null if the frame could not be encrypted. */
     fun encrypt(encryptor: MemorySegment, ssrc: Int, frame: ByteArray): ByteArray? = Arena.ofConfined().use { arena ->
-        val capacity = maxCiphertext.call(encryptor, AUDIO, frame.size.toLong()) as Long
+        val capacity = daveEncryptorGetMaxCiphertextByteSize.call(encryptor, MEDIA_AUDIO, frame.size.toLong()) as Long
         val out = arena.allocate(maxOf(1, capacity))
         val written = arena.allocate(JAVA_LONG)
-        val code = encrypt.call(encryptor, AUDIO, ssrc, arena.bytes(frame), frame.size.toLong(), out, capacity, written) as Int
-        if (code != 0) return null
+        val code = daveEncryptorEncrypt.call(encryptor, MEDIA_AUDIO, ssrc, arena.bytes(frame), frame.size.toLong(), out, capacity, written) as Int
+        if (code != SUCCESS) return null
         out.asSlice(0, written.get(JAVA_LONG, 0)).toArray(JAVA_BYTE)
     }
 
-    fun createDecryptor(): MemorySegment = decryptorCreate.call() as MemorySegment
+    fun createDecryptor(): MemorySegment = daveDecryptorCreate.call() as MemorySegment
 
     fun destroyDecryptor(decryptor: MemorySegment) {
-        decryptorDestroy.call(decryptor)
+        daveDecryptorDestroy.call(decryptor)
     }
 
-    fun decryptorRatchet(decryptor: MemorySegment, ratchet: MemorySegment) {
-        decryptorRatchet.call(decryptor, ratchet)
+    fun setDecryptorRatchet(decryptor: MemorySegment, ratchet: MemorySegment) {
+        daveDecryptorTransitionToKeyRatchet.call(decryptor, ratchet)
     }
 
-    fun decryptorPassthrough(decryptor: MemorySegment, enabled: Boolean) {
-        decryptorPassthrough.call(decryptor, enabled)
+    fun setDecryptorPassthrough(decryptor: MemorySegment, enabled: Boolean) {
+        daveDecryptorTransitionToPassthroughMode.call(decryptor, enabled)
     }
 
     /** null if the frame could not be decrypted. */
     fun decrypt(decryptor: MemorySegment, frame: ByteArray): ByteArray? = Arena.ofConfined().use { arena ->
-        val capacity = maxOf(frame.size.toLong(), maxPlaintext.call(decryptor, AUDIO, frame.size.toLong()) as Long)
+        val capacity = maxOf(frame.size.toLong(), daveDecryptorGetMaxPlaintextByteSize.call(decryptor, MEDIA_AUDIO, frame.size.toLong()) as Long)
         val out = arena.allocate(maxOf(1, capacity))
         val written = arena.allocate(JAVA_LONG)
-        val code = decrypt.call(decryptor, AUDIO, arena.bytes(frame), frame.size.toLong(), out, capacity, written) as Int
-        if (code != 0) return null
+        val code = daveDecryptorDecrypt.call(decryptor, MEDIA_AUDIO, arena.bytes(frame), frame.size.toLong(), out, capacity, written) as Int
+        if (code != SUCCESS) return null
         out.asSlice(0, written.get(JAVA_LONG, 0)).toArray(JAVA_BYTE)
     }
 
@@ -227,7 +243,7 @@ internal class LibDave private constructor(private val symbols: SymbolLookup) {
             ),
         )
         val stub = linker.upcallStub(handler, FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS), Arena.global())
-        setLogSink.call(stub)
+        daveSetLogSinkCallback.call(stub)
     }
 
     companion object {
@@ -272,7 +288,7 @@ internal object LibDaveLog {
     @JvmStatic
     fun write(severity: Int, file: MemorySegment, line: Int, message: MemorySegment) {
         try {
-            if (severity != 3) return
+            if (severity != LOG_ERROR) return
             log.warn(message.reinterpret(4096).getString(0))
         } catch (_: Throwable) {
         }

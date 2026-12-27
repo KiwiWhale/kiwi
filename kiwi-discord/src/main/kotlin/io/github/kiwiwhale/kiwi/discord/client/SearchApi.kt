@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val INDEX_NOT_READY = "110000"
 
@@ -25,7 +26,11 @@ sealed interface SearchApi : DiscordApi {
     ): SearchResult {
         if (limit !in 1..25) throw KiwiException("A search page is 1-25 messages")
         if (offset !in 0..9975) throw KiwiException("Search can skip 9975 messages at most")
-        val parameters = MessageSearch().apply(block).parameters() + ("limit" to limit) + ("offset" to offset)
+        val parameters = buildList {
+            addAll(MessageSearch().apply(block).parameters())
+            add("limit" to limit)
+            add("offset" to offset)
+        }
         val path = "/guilds/$guildId/messages/search" + query(*parameters.toTypedArray())
         repeat(5) {
             val reply = get(path)
@@ -38,7 +43,7 @@ sealed interface SearchApi : DiscordApi {
                 )
             }
             val wait = (reply["retry_after"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0
-            delay((wait.coerceIn(1.0, 30.0) * 1000).toLong())
+            delay((wait.coerceIn(1.0, 30.0) * 1000).toLong().milliseconds)
         }
         throw KiwiException("Discord is still indexing this server, try the search again later")
     }

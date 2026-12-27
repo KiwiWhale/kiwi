@@ -103,13 +103,13 @@ private suspend fun InteractionContext.askPages(
         }
         return submitted
     } finally {
-        // The button is of no use any more, whether the last page was sent or nobody came back.
+        // The button is of no use anymore, whether the last page was sent or nobody came back.
         withContext(NonCancellable) { runCatching { prompt?.delete() } }
     }
 }
 
 private fun encode(values: Map<String, String>) =
-    buildJsonObject { values.forEach { (name, value) -> put(name, value) } }.toString()
+    buildJsonObject { values.forEach { [name, value] -> put(name, value) } }.toString()
 
 private fun decode(text: String): Map<String, String> = runCatching {
     Json.parseToJsonElement(text).jsonObject.mapValues { it.value.jsonPrimitive.content }

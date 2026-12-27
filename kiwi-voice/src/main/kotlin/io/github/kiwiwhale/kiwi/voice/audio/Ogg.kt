@@ -51,7 +51,7 @@ internal class OggOpusReader(private val input: InputStream) {
         if (stream == null) stream = serial
         val continued = header[5].toInt() and 1 != 0
         if (!continued) partial.reset()
-        var complete = true
+        var complete: Boolean
         for (entry in table) {
             val size = entry.toInt() and 0xFF
             val segment = input.readNBytes(size)

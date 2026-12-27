@@ -30,7 +30,8 @@ tasks.shadowJar {
     // Modules have service files of the same name: merge them, or all but one would be lost.
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
-    filesNotMatching("META-INF/services/**") { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+    // Kotlin module files are merged too, by Shadow.
+    filesNotMatching(listOf("META-INF/services/**", "META-INF/*.kotlin_module")) { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
     manifest.attributes("Enable-Native-Access" to "ALL-UNNAMED")
 }
 

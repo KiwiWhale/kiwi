@@ -58,7 +58,7 @@ private fun findMigrations(location: String, loader: ClassLoader): List<Migratio
         val sql = loader.getResourceAsStream("$path/$file")!!.use { it.readBytes().decodeToString() }
         Migration(match.groupValues[1].toInt(), match.groupValues[2], sql)
     }.sortedBy { it.version }
-    migrations.zipWithNext().firstOrNull { (a, b) -> a.version == b.version }?.let { (a, _) ->
+    migrations.zipWithNext().firstOrNull { [a, b] -> a.version == b.version }?.let { [a, _] ->
         throw KiwiException("Two migrations have version ${a.version}")
     }
     return migrations

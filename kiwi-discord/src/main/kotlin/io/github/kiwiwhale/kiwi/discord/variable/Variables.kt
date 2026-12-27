@@ -32,7 +32,7 @@ class Variables internal constructor(private val cache: Cache) {
     private val options = HashMap<String, Handler>()
 
     internal fun register(handler: Handler) {
-        val (name, into) = when (val annotation = handler.annotation) {
+        val [name, into] = when (val annotation = handler.annotation) {
             is Variable -> annotation.name to variables
             else -> (annotation as Options).name to options
         }

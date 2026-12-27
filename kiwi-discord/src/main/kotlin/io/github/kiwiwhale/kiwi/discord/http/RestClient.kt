@@ -12,8 +12,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 
-class DiscordHttpException(val status: Int, val route: String, val response: String) :
+class DiscordHttpException(val status: Int, route: String, val response: String) :
     RuntimeException("Discord API $status on $route: ${response.take(500)}")
 
 internal class RestClient(private val transport: HttpTransport) {
@@ -58,7 +59,7 @@ internal class RestClient(private val transport: HttpTransport) {
                 transport.send(call)
             } catch (e: IOException) {
                 if (!idempotent || attempt >= MAX_ATTEMPTS) throw e
-                delay(500L * attempt)
+                delay((500L * attempt).milliseconds)
                 continue
             }
 
@@ -75,9 +76,9 @@ internal class RestClient(private val transport: HttpTransport) {
                         ?: reply.headers["retry-after"]?.toDoubleOrNull() ?: 1.0
                     if (json?.get("global")?.jsonPrimitive?.content == "true") globalBlockedUntil = after(seconds)
                     log.warn("Rate limited on $route, retrying in ${seconds}s")
-                    delay((seconds * 1000).toLong())
+                    delay((seconds * 1000).toLong().milliseconds)
                 }
-                reply.status >= 500 && idempotent && attempt < MAX_ATTEMPTS -> delay(500L * attempt)
+                reply.status >= 500 && idempotent && attempt < MAX_ATTEMPTS -> delay((500L * attempt).milliseconds)
                 else -> throw DiscordHttpException(reply.status, route, reply.body)
             }
         }
@@ -96,7 +97,7 @@ internal class RestClient(private val transport: HttpTransport) {
     private suspend fun waitUntil(deadline: Long) {
         if (deadline == 0L) return
         val remaining = deadline - System.nanoTime()
-        if (remaining > 0) delay(remaining / 1_000_000 + 1)
+        if (remaining > 0) delay((remaining / 1_000_000 + 1).milliseconds)
     }
 
     private fun routeKey(method: String, path: String): String {

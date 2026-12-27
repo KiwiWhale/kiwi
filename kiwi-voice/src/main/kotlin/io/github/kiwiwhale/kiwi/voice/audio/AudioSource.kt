@@ -35,7 +35,11 @@ interface AudioSource : AutoCloseable {
             if (start == Duration.ZERO && volume == 1.0) return file(path)
             if (!Files.isRegularFile(path)) throw KiwiException("No audio file at $path")
             return FfmpegSource(
-                listOf("-protocol_whitelist", "file,pipe") + seek(start) + listOf("-i", "file:${path.toAbsolutePath()}"),
+                buildList {
+                    addAll(listOf("-protocol_whitelist", "file,pipe"))
+                    addAll(this@Companion.seek(start))
+                    addAll(listOf("-i", "file:${path.toAbsolutePath()}"))
+                },
                 volume,
             )
         }
@@ -61,7 +65,11 @@ interface AudioSource : AutoCloseable {
             val scheme = runCatching { URI(address).scheme?.lowercase(Locale.ROOT) }.getOrNull()
             if (scheme != "http" && scheme != "https") throw KiwiException("Only http and https addresses can be played")
             return FfmpegSource(
-                listOf("-protocol_whitelist", "http,https,tcp,tls,crypto") + seek(start) + listOf("-i", address),
+                buildList {
+                    addAll(listOf("-protocol_whitelist", "http,https,tcp,tls,crypto"))
+                    addAll(this@Companion.seek(start))
+                    addAll(listOf("-i", address))
+                },
                 volume,
             )
         }
@@ -85,10 +93,15 @@ interface AudioSource : AutoCloseable {
 private class FfmpegSource(input: List<String>, volume: Double = 1.0) : AudioSource {
     private val process: Process = try {
         ProcessBuilder(
-            listOf("ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin") + input +
-                (if (volume == 1.0) emptyList() else listOf("-af", "volume=$volume")) +
-                listOf("-vn", "-map_metadata", "-1", "-ac", "2", "-ar", "48000", "-c:a", "libopus", "-b:a", "96k",
-                    "-frame_duration", "20", "-f", "ogg", "pipe:1"),
+            buildList {
+                addAll(listOf("ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin"))
+                addAll(input)
+                addAll(if (volume == 1.0) emptyList() else listOf("-af", "volume=$volume"))
+                addAll(
+                    listOf("-vn", "-map_metadata", "-1", "-ac", "2", "-ar", "48000", "-c:a", "libopus", "-b:a", "96k",
+                        "-frame_duration", "20", "-f", "ogg", "pipe:1")
+                )
+            },
         ).redirectError(ProcessBuilder.Redirect.PIPE).start()
     } catch (e: IOException) {
         throw KiwiException("Playing this needs ffmpeg on the PATH (brew install ffmpeg)", e)
@@ -98,7 +111,7 @@ private class FfmpegSource(input: List<String>, volume: Double = 1.0) : AudioSou
 
     // ffmpeg blocks if nobody reads what it complains about.
     private val drain = Thread.ofVirtual().start {
-        runCatching {
+        val _ = runCatching {
             process.errorStream.bufferedReader().forEachLine { if (errors.length < 2000) errors.appendLine(it) }
         }
     }

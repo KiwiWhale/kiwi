@@ -18,6 +18,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 @KiwiApplication
 class ForumBot
@@ -73,7 +74,7 @@ class ForumTest {
     private fun KiwiTestBot.sent(method: String, path: String) =
         discord.calls.filter { it.method == method && it.path.substringBefore('?') == path }
 
-    private suspend fun until(done: () -> Boolean) = withTimeout(5000) { while (!done()) delay(10) }
+    private suspend fun until(done: () -> Boolean) = withTimeout(5000.milliseconds) { while (!done()) delay(10.milliseconds) }
 
     @Test
     fun closesAThirdOpenPost() = bot {
@@ -93,7 +94,7 @@ class ForumTest {
         dispatch("THREAD_CREATE", thread("36"))
         val workshop = component<Workshop>()
         until { workshop.seen.isNotEmpty() }
-        delay(100)
+        delay(100.milliseconds)
         assertEquals(listOf("post 36").toString(), workshop.seen.toString())
     }
 
@@ -112,7 +113,7 @@ class ForumTest {
     fun asksToChoose() = bot {
         coroutineScope {
             val run = async { slash("color") }
-            val (_, green) = awaitComponents()
+            val [_, green] = awaitComponents()
             click(green)
             run.await()
             until { discord.calls.any { "Picked Green" in it.body.orEmpty() } }

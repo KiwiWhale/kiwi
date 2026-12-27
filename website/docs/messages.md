@@ -69,3 +69,11 @@ class Private {
 | `client.directHistory(userId)` | Reads the newest messages of that conversation |
 
 Reading direct messages needs no privileged intent. `/verify` in the example bot checks a code this way.
+
+## Colors
+
+```kotlin
+embed {
+    color = Colors.hex("#12343B")   // or 0x12343B, Colors.rgb(18, 52, 59), Colors.KIWI
+}
+```

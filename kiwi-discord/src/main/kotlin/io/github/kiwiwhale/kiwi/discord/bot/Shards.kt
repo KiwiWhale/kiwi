@@ -14,6 +14,7 @@ import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
 import java.util.concurrent.ConcurrentSkipListMap
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
 
 /** The bot's gateway connections, one for each shard. */
@@ -86,7 +87,7 @@ internal class Shards(
                     }
                 }
             }
-            withTimeout(60_000) { gateway.ready.await() }
+            withTimeout(60_000.milliseconds) { gateway.ready.await() }
         }
     }
 

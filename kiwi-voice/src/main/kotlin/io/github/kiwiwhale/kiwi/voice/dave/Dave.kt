@@ -50,7 +50,7 @@ internal class Dave(
 
     val others: Boolean get() = synchronized(lock) { users.any { it != selfId } }
 
-    fun assignSsrc(ssrc: Int) = synchronized(lock) { if (!closed) lib.assignOpus(encryptor, ssrc) }
+    fun assignSsrc(ssrc: Int) = synchronized(lock) { if (!closed) lib.assignOpusSsrc(encryptor, ssrc) }
 
     /** null while there is no key yet: such audio must not be sent in the clear. */
     fun encrypt(ssrc: Int, frame: ByteArray): ByteArray? = synchronized(lock) {
@@ -104,30 +104,30 @@ internal class Dave(
     fun executeTransition(transitionId: Int): Unit = synchronized(lock) {
         if (closed) return
         val version = transitions.remove(transitionId) ?: return
-        if (version == 0) lib.reset(session)
+        if (version == 0) lib.resetSession(session)
         applySending(version)
     }
 
     suspend fun prepareEpoch(epoch: Int, version: Int) {
-        if (epoch != 1) return synchronized(lock) { lib.setVersion(session, version) }
+        if (epoch != 1) return synchronized(lock) { lib.setSessionVersion(session, version) }
         newGroup(version)
         sendKeyPackage()
     }
 
     fun externalSender(payload: ByteArray) = synchronized(lock) {
-        if (!closed) lib.externalSender(session, payload)
+        if (!closed) lib.setExternalSender(session, payload)
     }
 
     suspend fun proposals(payload: ByteArray) {
-        val reply = synchronized(lock) { if (closed) null else lib.proposals(session, payload) } ?: return
+        val reply = synchronized(lock) { if (closed) null else lib.processProposals(session, payload) } ?: return
         if (reply.isNotEmpty()) output.sendBinary(28, reply)
     }
 
     suspend fun commit(transitionId: Int, payload: ByteArray) {
         val result = synchronized(lock) {
             if (closed) return
-            lib.commit(session, payload).also {
-                if (it == LibDave.CommitResult.APPLIED) prepare(transitionId, lib.version(session))
+            lib.processCommit(session, payload).also {
+                if (it == LibDave.CommitResult.APPLIED) prepare(transitionId, lib.sessionVersion(session))
             }
         }
         when (result) {
@@ -136,7 +136,7 @@ internal class Dave(
             LibDave.CommitResult.FAILED -> {
                 log.warn("Could not apply an encryption update, joining the group again")
                 invalid(transitionId)
-                begin(synchronized(lock) { lib.version(session) })
+                begin(synchronized(lock) { lib.sessionVersion(session) })
             }
         }
     }
@@ -144,7 +144,7 @@ internal class Dave(
     suspend fun welcome(transitionId: Int, payload: ByteArray) {
         val joined = synchronized(lock) {
             if (closed) return
-            lib.welcome(session, payload).also { if (it) prepare(transitionId, lib.version(session)) }
+            lib.processWelcome(session, payload).also { if (it) prepare(transitionId, lib.sessionVersion(session)) }
         }
         if (joined) ready(transitionId) else {
             log.warn("Could not join the encryption group, asking again")
@@ -154,7 +154,7 @@ internal class Dave(
     }
 
     private fun newGroup(version: Int) = synchronized(lock) {
-        if (!closed) lib.init(session, version, channelId, selfId)
+        if (!closed) lib.initSession(session, version, channelId, selfId)
     }
 
     private suspend fun sendKeyPackage() {
@@ -184,7 +184,7 @@ internal class Dave(
             sendingVersion = 0
             canSend = false
         } else {
-            canSend = lib.withRatchet(session, selfId) { lib.encryptorRatchet(encryptor, it) }
+            canSend = lib.withRatchet(session, selfId) { lib.setEncryptorRatchet(encryptor, it) }
             sendingVersion = version
         }
     }
@@ -193,11 +193,11 @@ internal class Dave(
         if (userId == selfId) return
         val decryptor = decryptors.getOrPut(userId) { lib.createDecryptor() }
         if (version == 0) {
-            lib.decryptorPassthrough(decryptor, true)
+            lib.setDecryptorPassthrough(decryptor, true)
         } else {
             lib.withRatchet(session, userId) {
-                lib.decryptorPassthrough(decryptor, false)
-                lib.decryptorRatchet(decryptor, it)
+                lib.setDecryptorPassthrough(decryptor, false)
+                lib.setDecryptorRatchet(decryptor, it)
             }
         }
     }

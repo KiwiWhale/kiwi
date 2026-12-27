@@ -7,7 +7,7 @@ import io.github.kiwiwhale.kiwi.annotation.HandlerAnnotation
 annotation class Subscribe
 
 /**
- * Runs for every new post in a forum: the function takes a [ThreadChannel].
+ * Runs for every new post in a forum: the function takes a [io.github.kiwiwhale.kiwi.discord.channel.ThreadChannel].
  * Name forums by name or id, or none for all of them. The bot's own posts are skipped.
  */
 @HandlerAnnotation

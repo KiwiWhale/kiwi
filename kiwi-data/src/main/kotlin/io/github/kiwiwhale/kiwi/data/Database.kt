@@ -59,7 +59,7 @@ class Database(
         while (true) {
             val pooled = synchronized(idle) { idle.removeLastOrNull() } ?: break
             if (runCatching { pooled.isValid(2) }.getOrDefault(false)) return pooled
-            runCatching { pooled.close() }
+            val _ = runCatching { pooled.close() }
         }
         if (url.startsWith("jdbc:sqlite:") && ":memory:" !in url) {
             File(url.removePrefix("jdbc:sqlite:")).absoluteFile.parentFile?.mkdirs()
@@ -73,12 +73,12 @@ class Database(
         synchronized(idle) {
             if (reusable && !closed) return idle.addLast(connection)
         }
-        runCatching { connection.close() }
+        val _ = runCatching { connection.close() }
     }
 
     override fun close() {
         closed = true
         val open = synchronized(idle) { idle.toList().also { idle.clear() } }
-        open.forEach { runCatching { it.close() } }
+        open.forEach { val _ = runCatching { it.close() } }
     }
 }

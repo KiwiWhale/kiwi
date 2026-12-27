@@ -5,6 +5,7 @@ import io.github.kiwiwhale.kiwi.discord.context.*
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.message
 import io.github.kiwiwhale.kiwi.log.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlin.reflect.KClass
@@ -44,7 +45,11 @@ internal class Recovery(private val replies: Replies) {
         } catch (again: Exception) {
             currentCoroutineContext().ensureActive()
             log.error("Could not report the failure", again)
-            if (handler != null) runCatching { send(message { content = fallback }) }
+            if (handler != null) runCatching { send(message { content = fallback }) }.onFailure {
+                if (it is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+            }
         }
     }
 

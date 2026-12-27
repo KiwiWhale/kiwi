@@ -18,7 +18,7 @@ class DotEnvTest {
         )
         val values = Configuration.readDotEnv(file)
         file.delete()
-        assertEquals(mapOf("DISCORD_TOKEN" to "abc.def", "A" to "1", "B" to "two # words", "C" to "x=y"), values)
+        assertEquals(values, mapOf("DISCORD_TOKEN" to "abc.def", "A" to "1", "B" to "two # words", "C" to "x=y"))
         assertEquals("abc.def", Configuration(environment = values)["discord.token"])
     }
 

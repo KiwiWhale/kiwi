@@ -136,8 +136,11 @@ class DiscordBot internal constructor(
 
     /** The link that adds this bot to a server, asking for every permission the bot declares. */
     fun inviteUrl(): String {
-        val wanted = config.invitePermissions + registry.botPermissions +
-            listOf(Permission.VIEW_CHANNEL, Permission.SEND_MESSAGES, Permission.EMBED_LINKS)
+        val wanted = buildSet {
+            addAll(this@DiscordBot.config.invitePermissions)
+            addAll(this@DiscordBot.registry.botPermissions)
+            addAll(listOf(Permission.VIEW_CHANNEL, Permission.SEND_MESSAGES, Permission.EMBED_LINKS))
+        }
         val bits = wanted.fold(0L) { all, p -> all or p.bit }
         return "https://discord.com/oauth2/authorize?client_id=$applicationId" +
             "&scope=bot+applications.commands&permissions=$bits"

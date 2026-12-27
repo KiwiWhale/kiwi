@@ -33,7 +33,7 @@ class Track(
     }
 }
 
-/** Plays a queue of [Track]s in one voice channel. Reached through [VoiceConnection.player]. */
+/** Plays a queue of [Track]s in one voice channel. Reached through [io.github.kiwiwhale.kiwi.voice.connection.VoiceConnection.player]. */
 class MusicPlayer internal constructor(
     private val scope: CoroutineScope,
     private val output: (AudioSource) -> Deferred<Unit>,
@@ -180,7 +180,7 @@ class MusicPlayer internal constructor(
             }
         }
         playing.join()
-        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        @OptIn(ExperimentalCoroutinesApi::class)
         if (playing.isCancelled) null else playing.getCompletionExceptionOrNull()?.message
     } catch (e: CancellationException) {
         throw e

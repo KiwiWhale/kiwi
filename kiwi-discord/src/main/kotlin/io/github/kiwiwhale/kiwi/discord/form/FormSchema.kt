@@ -15,7 +15,7 @@ import kotlin.reflect.full.*
 import kotlin.reflect.jvm.isAccessible
 
 private val TYPED = setOf<KClass<*>>(String::class, Int::class, Long::class, Double::class)
-private val PICKED = setOf<KClass<*>>(User::class, Role::class, Channel::class, Attachment::class)
+private val PICKED = setOf(User::class, Role::class, Channel::class, Attachment::class)
 
 /** The fields of a form class: how to ask for them and how to build the object from the answers. */
 internal class FormSchema<T : Any>(private val type: KClass<T>) {
@@ -180,7 +180,7 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
     /** [submitted] holds one context for each page. */
     fun read(submitted: List<ModalContext>): Answer<T> {
         val arguments = HashMap<KParameter, Any?>()
-        for ((index, parameter) in parameters.withIndex()) {
+        for ([index, parameter] in parameters.withIndex()) {
             val context = submitted[index / 5]
             val id = parameter.name!!
             val kind = kind(parameter)

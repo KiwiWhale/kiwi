@@ -1,4 +1,4 @@
-package voice
+package io.github.kiwiwhale.kiwi.voice
 
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.discord.music.PlayerEvent
@@ -13,6 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class MusicPlayerTest {
@@ -20,7 +21,7 @@ class MusicPlayerTest {
     private class Packets(private var left: Int) : AudioSource {
         override suspend fun next(): ByteArray? {
             if (left-- <= 0) return null
-            delay(1)
+            delay(1.milliseconds)
             return byteArrayOf(0xF8.toByte(), 0xFF.toByte(), 0xFE.toByte())
         }
     }
@@ -36,9 +37,17 @@ class MusicPlayerTest {
         // Stands in for the voice connection: reads the source to its end.
         val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
         val player = MusicPlayer(
-            scope,
-            { source -> scope.async { while (source.next() != null) Unit } },
-            {}, {},
+            scope = scope,
+            // Stands in for the voice connection: reads the source to its end.
+            output = { source ->
+                scope.async {
+                    while (source.next() != null) {
+                        // Only reading: the frames are not needed.
+                    }
+                }
+            },
+            pauseOutput = {},
+            resumeOutput = {},
         )
         val log = Channel<String>(Channel.UNLIMITED)
         val listening = scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -57,7 +66,7 @@ class MusicPlayerTest {
             }
         }
         try {
-            withTimeout(5_000) { block(player, log) }
+            withTimeout(5_000.milliseconds) { block(player, log) }
         } finally {
             listening.cancel()
             names.cancel()
@@ -95,14 +104,14 @@ class MusicPlayerTest {
     fun seekAndVolumeReopenTheSameTrack() = player { player, log ->
         player.play(track("a", 10_000))
         assertEquals("start a", log.receive())
-        while (opened.size < 1) delay(1)
-        delay(50)
+        while (opened.isEmpty()) delay(1.milliseconds)
+        delay(50.milliseconds)
         player.seek(30.seconds)
-        while (opened.size < 2) delay(1)
+        while (opened.size < 2) delay(1.milliseconds)
         assertEquals(30.seconds, opened[1].second)
-        delay(50)
+        delay(50.milliseconds)
         player.volume = 0.5
-        while (opened.size < 3) delay(1)
+        while (opened.size < 3) delay(1.milliseconds)
         assertEquals(0.5, opened[2].third)
         check(opened[2].second > 30.seconds) { "resumed at ${opened[2].second}" }
         player.stop()

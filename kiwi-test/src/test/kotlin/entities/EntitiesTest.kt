@@ -6,6 +6,7 @@ import io.github.kiwiwhale.kiwi.discord.action.*
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.channel.*
 import io.github.kiwiwhale.kiwi.discord.client.ChannelMove
+import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.MessageType
@@ -134,7 +135,7 @@ class EntitiesTest {
 
     @Test
     fun movesChannelsInOneRequest() = bot {
-        component<io.github.kiwiwhale.kiwi.discord.client.DiscordClient>().moveChannels("10", listOf(ChannelMove("22", position = 1), ChannelMove("20", parentId = "9", syncPermissions = true)))
+        component<DiscordClient>().moveChannels("10", listOf(ChannelMove("22", position = 1), ChannelMove("20", parentId = "9", syncPermissions = true)))
         assertEquals(
             """[{"id":"22","position":1},{"id":"20","parent_id":"9","lock_permissions":true}]""",
             sent("PATCH", "/guilds/10/channels").single().body,

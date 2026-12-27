@@ -3,6 +3,7 @@ package io.github.kiwiwhale.kiwi.discord.guard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Duration.Companion.milliseconds
 
 /** At most [permits] acquisitions in any [windowMillis]. */
 internal class RateWindow(private val permits: Int = 110, private val windowMillis: Long = 60_000) {
@@ -17,7 +18,7 @@ internal class RateWindow(private val permits: Int = 110, private val windowMill
                 sent.addLast(now)
                 break
             }
-            delay(windowMillis - (now - sent.first()))
+            delay((windowMillis - (now - sent.first())).milliseconds)
         }
     }
 }

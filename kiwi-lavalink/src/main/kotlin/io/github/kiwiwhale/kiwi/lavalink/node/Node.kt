@@ -22,6 +22,7 @@ import java.net.http.HttpResponse
 import java.net.http.WebSocket
 import java.time.Duration
 import java.util.concurrent.CompletionStage
+import kotlin.time.Duration.Companion.milliseconds
 
 /** One Lavalink server: its REST API and the socket it reports on. */
 internal class Node(
@@ -31,6 +32,7 @@ internal class Node(
 ) {
     private val log = Log("kiwi.lavalink")
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
+    @Suppress("HttpUrlsUsage")
     private val base = url.trimEnd('/').also {
         if (!it.startsWith("http://") && !it.startsWith("https://")) {
             throw KiwiException("The Lavalink URL must start with http:// or https://")
@@ -71,7 +73,7 @@ internal class Node(
                 log.warn("Could not reach Lavalink at $base: ${e.message}")
             }
             if (session.isCompleted) session = CompletableDeferred()
-            delay(minOf(30_000L, 1000L shl minOf(failures++, 5)))
+            delay(minOf(30_000L, 1000L shl minOf(failures++, 5)).milliseconds)
         }
     }
 

@@ -20,7 +20,7 @@ class FakeDiscord : HttpTransport {
 
     override suspend fun send(call: HttpCall): HttpReply {
         calls.add(call)
-        stubs.firstOrNull { (method, path) -> call.method == method && call.path.substringBefore('?').endsWith(path) }
+        stubs.firstOrNull { [method, path] -> call.method == method && call.path.substringBefore('?').endsWith(path) }
             ?.let { return it.third }
         return when {
             call.method == "POST" && call.path.substringBefore('?').count { it == '/' } == 3 && call.path.startsWith("/webhooks/") ->

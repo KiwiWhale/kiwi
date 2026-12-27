@@ -22,6 +22,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Plays music through a Lavalink server, which fetches and encodes the audio. Inject it into a
@@ -88,18 +89,21 @@ class Lavalink internal constructor(
         sessions.remove(guildId)
         servers.remove(guildId)
         if (players.remove(guildId) != null) {
-            runCatching { node.destroy(sessionId(), guildId) }.onFailure { log.warn("${it.message}") }
+            runCatching { node.destroy(sessionId(), guildId) }.onFailure {
+                if (it is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+            }.onFailure { log.warn("${it.message}") }
         }
     }
 
-    private suspend fun sessionId(): String = withTimeoutOrNull(10_000) { node.session.await() }
+    private suspend fun sessionId(): String = withTimeoutOrNull(10_000.milliseconds) { node.session.await() }
         ?: throw KiwiException("Not connected to Lavalink. Check kiwi.lavalink.url and that the server is running")
 
     private suspend fun stateChanged(event: VoiceStateUpdate) {
         val guildId = event.guildId ?: return
         if (event.userId != bot.cache.self?.id) return
-        val channelId = event.channelId
-        if (channelId == null) return discard(guildId)
+        val channelId = event.channelId ?: return discard(guildId)
         sessions[guildId] = event.sessionId to channelId
         sendVoice(guildId)
     }
@@ -111,8 +115,8 @@ class Lavalink internal constructor(
 
     // Lavalink makes the voice connection, with the two halves Discord gave the bot.
     private suspend fun sendVoice(guildId: String) {
-        val (session, channel) = sessions[guildId] ?: return
-        val (token, endpoint) = servers[guildId] ?: return
+        val [session, channel] = sessions[guildId] ?: return
+        val [token, endpoint] = servers[guildId] ?: return
         player(guildId)
         node.update(sessionId(), guildId, buildJsonObject {
             putJsonObject("voice") {
@@ -131,7 +135,11 @@ class Lavalink internal constructor(
                 val id = message.text("sessionId")!!
                 // A new session knows nothing of the players the old one had.
                 if (message.raw("resumed") != "true") players.clear()
-                scope.launch { runCatching { node.keepSession(id) }.onFailure { log.warn("${it.message}") } }
+                scope.launch { runCatching { node.keepSession(id) }.onFailure {
+                    if (it is CancellationException) {
+                        ensureActive()
+                    }
+                }.onFailure { log.warn("${it.message}") } }
             }
             "playerUpdate" -> players[guildId]?.let { player -> message.child("state")?.let(player::report) }
             "event" -> {
@@ -157,7 +165,7 @@ class Lavalink internal constructor(
     override suspend fun start(handlers: List<Handler>) {}
 
     override suspend fun stop() {
-        players.keys.toList().forEach { runCatching { leave(it) } }
+        players.keys.toList().forEach { val _ = runCatching { leave(it) } }
         scope.cancel()
     }
 }

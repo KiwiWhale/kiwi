@@ -9,13 +9,14 @@ import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.reflect.KClass
 
 /** Decides whether a caller may run a handler, and keeps the cooldowns. */
 internal class Gatekeeper(
     private val owners: Set<String>,
     private val cache: Cache,
     private val replies: Replies,
-    private val checks: Map<kotlin.reflect.KClass<out Annotation>, GuardCheck<Annotation>>,
+    private val checks: Map<KClass<out Annotation>, GuardCheck<Annotation>>,
 ) {
     private val cooldowns = ConcurrentHashMap<String, Long>()
 
