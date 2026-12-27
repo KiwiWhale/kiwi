@@ -121,6 +121,9 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         try {
             block()
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             log.error("Failed to stop $name", e)
         }
     }

@@ -30,7 +30,7 @@ internal class ErrorReports(
     fun start(scope: CoroutineScope) {
         listening = Log.onError { message, cause -> queue.trySend(message to cause) }
         sender = scope.launch {
-            for ((message, cause) in queue) report(message, cause)
+            for ([message, cause] in queue) report(message, cause)
         }
     }
 

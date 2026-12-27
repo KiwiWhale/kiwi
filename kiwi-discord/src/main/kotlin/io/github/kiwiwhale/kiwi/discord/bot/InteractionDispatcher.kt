@@ -58,7 +58,7 @@ internal class InteractionDispatcher(
 
     private suspend fun command(interaction: Interaction) {
         val type = interaction.data.int("type") ?: 1
-        val (name, options) = leafOptions(interaction.data)
+        val [name, options] = leafOptions(interaction.data)
         val definition = registry.commands.firstOrNull { it.type == type && it.name == name }
         val responder = responder(interaction, definition?.guards?.ephemeral == true)
         if (definition == null) return responder.fail(replies.unknown(interaction))
@@ -94,7 +94,7 @@ internal class InteractionDispatcher(
             val foreign = id.startsWith("kiwi:") && owner != null && owner != interaction.user.id
             return responder.fail(if (foreign) replies.notInvoker(interaction) else replies.unknown(interaction))
         }
-        val (handler, path) = found
+        val [handler, path] = found
         val context = ComponentContext(interaction, responder, client, path)
         execute(context, "component:${System.identityHashCode(handler)}", handler.guards, component = true) {
             handler.execute(context)
@@ -112,7 +112,7 @@ internal class InteractionDispatcher(
         val found = registry.modals.find(interaction.data.string("custom_id"))
         val responder = responder(interaction, found?.first?.guards?.ephemeral == true)
         if (found == null) return responder.fail(replies.unknown(interaction))
-        val (handler, path) = found
+        val [handler, path] = found
         val context = ModalContext(interaction, responder, client, path, answers(interaction))
         execute(context, "modal:${System.identityHashCode(handler)}", handler.guards, component = false) {
             handler.execute(context)
@@ -120,7 +120,7 @@ internal class InteractionDispatcher(
     }
 
     private suspend fun autocomplete(interaction: Interaction) {
-        val (name, options) = leafOptions(interaction.data)
+        val [name, options] = leafOptions(interaction.data)
         val focused = options.firstOrNull { it.flag("focused") } ?: return
         val block = registry.completers[name to focused.string("name")] ?: return
         val context = AutocompleteContext(
@@ -157,6 +157,9 @@ internal class InteractionDispatcher(
                     try {
                         first.autoDefer(update = component)
                     } catch (e: Exception) {
+                        if (e is CancellationException) {
+                            ensureActive()
+                        }
                         log.warn("Automatic defer failed: ${e.message}")
                     }
                 }

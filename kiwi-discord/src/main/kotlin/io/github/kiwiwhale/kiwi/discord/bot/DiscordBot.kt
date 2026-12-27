@@ -37,6 +37,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.reflect.KClass
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -227,7 +228,7 @@ class DiscordBot internal constructor(
         errors?.stop()
         workerBots.forEach { it.stop() }
         shards.close()
-        withTimeoutOrNull(5000) { jobs.children.toList().joinAll() }
+        withTimeoutOrNull(5000.milliseconds) { jobs.children.toList().joinAll() }
         work.cancel()
     }
 

@@ -15,6 +15,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 enum class Level { LOW, VERY_HIGH }
 
@@ -68,7 +69,7 @@ class FormTest {
     private fun bot(block: suspend KiwiTestBot.() -> Unit) = kiwiTest<FormBot>(block = block)
 
     private suspend fun KiwiTestBot.modal(): String {
-        withTimeout(5000) { while (discord.calls.none { ":modal" in it.body.orEmpty() }) delay(5) }
+        withTimeout(5000.milliseconds) { while (discord.calls.none { ":modal" in it.body.orEmpty() }) delay(5.milliseconds) }
         return discord.calls.first { ":modal" in it.body.orEmpty() }.body!!
     }
 

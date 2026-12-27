@@ -92,7 +92,7 @@ class Tasks internal constructor(private val application: Application) {
         if (arguments.size != parameters.size) {
             throw KiwiException("Task '$name' takes ${parameters.size} argument(s), got ${arguments.size}")
         }
-        parameters.zip(arguments).forEach { (parameter, argument) ->
+        parameters.zip(arguments).forEach { [parameter, argument] ->
             val type = parameter.type.classifier as KClass<*>
             if (!type.isInstance(argument)) {
                 throw KiwiException("Task '$name': ${parameter.name} must be ${type.simpleName}")
@@ -136,7 +136,7 @@ class Tasks internal constructor(private val application: Application) {
             running.add(task.id)
         }
         try {
-            val arguments = handler.parameters.zip(task.arguments).associate { (parameter, text) ->
+            val arguments = handler.parameters.zip(task.arguments).associate { [parameter, text] ->
                 parameter to when (parameter.type.classifier) {
                     Int::class -> text.toInt()
                     Long::class -> text.toLong()
