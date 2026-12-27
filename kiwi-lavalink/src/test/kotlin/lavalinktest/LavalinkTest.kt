@@ -1,9 +1,9 @@
 package lavalinktest
 
-import io.github.kiwiwhale.kiwi.lavalink.LavalinkPlayer
-import io.github.kiwiwhale.kiwi.lavalink.LavalinkTrack
-import io.github.kiwiwhale.kiwi.lavalink.LoadResult
-import io.github.kiwiwhale.kiwi.lavalink.parseLoadResult
+import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
+import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
+import io.github.kiwiwhale.kiwi.lavalink.model.parseLoadResult
+import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

@@ -1,7 +1,7 @@
 package preflighttest
 
-import io.github.kiwiwhale.kiwi.discord.Intent
-import io.github.kiwiwhale.kiwi.discord.missingSwitches
+import io.github.kiwiwhale.kiwi.discord.bot.missingSwitches
+import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

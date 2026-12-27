@@ -1,7 +1,7 @@
 package example
 
-import io.github.kiwiwhale.kiwi.Store
-import io.github.kiwiwhale.kiwi.discord.Permission
+import io.github.kiwiwhale.kiwi.discord.entity.Permission
+import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.async

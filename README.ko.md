@@ -42,8 +42,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.0.0")
     testImplementation(kotlin("test"))
 }
 
@@ -196,7 +196,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 ## 비교
 
-2026년 12월 27일 확인: kiwi 1.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0
+2026년 12월 27일 확인: kiwi 2.0.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0
 
 | | kiwi | Kord | JDA |
 |---|:-:|:-:|:-:|

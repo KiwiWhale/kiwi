@@ -1,5 +1,7 @@
 package io.github.kiwiwhale.kiwi
 
+import io.github.kiwiwhale.kiwi.log.LogFormatter
+import io.github.kiwiwhale.kiwi.log.banner
 import java.util.logging.Level
 import java.util.logging.LogRecord
 import kotlin.test.Test

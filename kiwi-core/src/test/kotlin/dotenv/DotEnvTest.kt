@@ -1,7 +1,7 @@
 package dotenv
 
-import io.github.kiwiwhale.kiwi.Configuration
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.config.Configuration
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,5 +1,9 @@
 package io.github.kiwiwhale.kiwi
 
+import io.github.kiwiwhale.kiwi.annotation.Config
+import io.github.kiwiwhale.kiwi.annotation.Primary
+import io.github.kiwiwhale.kiwi.config.Configuration
+import io.github.kiwiwhale.kiwi.di.Container
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals

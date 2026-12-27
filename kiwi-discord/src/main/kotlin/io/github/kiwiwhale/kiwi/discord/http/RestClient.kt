@@ -1,8 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord.http
 
-import io.github.kiwiwhale.kiwi.Log
-import io.github.kiwiwhale.kiwi.discord.RateWindow
-import io.github.kiwiwhale.kiwi.discord.Upload
+import io.github.kiwiwhale.kiwi.discord.guard.RateWindow
+import io.github.kiwiwhale.kiwi.discord.message.Upload
+import io.github.kiwiwhale.kiwi.log.Log
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

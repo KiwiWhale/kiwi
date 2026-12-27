@@ -1,5 +1,7 @@
 # Annotations
 
+Annotations are in the `annotation` package of their module, such as `io.github.kiwiwhale.kiwi.discord.annotation`.
+
 ## Application
 
 | Annotation | On | What it does |

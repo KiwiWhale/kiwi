@@ -1,10 +1,10 @@
 package workerfeatures
 
-import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.CommandContext
-import io.github.kiwiwhale.kiwi.discord.Workers
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.discord.bot.Workers
+import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlin.test.Test

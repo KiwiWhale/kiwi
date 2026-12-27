@@ -1,8 +1,8 @@
 package example
 
-import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.DiscordConfig
-import io.github.kiwiwhale.kiwi.discord.Markdown
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.bot.DiscordConfig
+import io.github.kiwiwhale.kiwi.discord.message.Markdown
 import io.github.kiwiwhale.kiwi.kiwi
 
 @KiwiApplication

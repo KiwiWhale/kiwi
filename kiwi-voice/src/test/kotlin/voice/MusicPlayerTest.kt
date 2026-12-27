@@ -2,9 +2,9 @@ package voice
 
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.discord.music.PlayerEvent
-import io.github.kiwiwhale.kiwi.voice.AudioSource
-import io.github.kiwiwhale.kiwi.voice.MusicPlayer
-import io.github.kiwiwhale.kiwi.voice.Track
+import io.github.kiwiwhale.kiwi.voice.audio.AudioSource
+import io.github.kiwiwhale.kiwi.voice.player.MusicPlayer
+import io.github.kiwiwhale.kiwi.voice.player.Track
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.takeWhile

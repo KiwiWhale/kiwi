@@ -1,6 +1,6 @@
 package mybot
 
-import io.github.kiwiwhale.kiwi.KiwiApplication
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
 import io.github.kiwiwhale.kiwi.kiwi
 
 @KiwiApplication

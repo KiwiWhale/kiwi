@@ -1,8 +1,13 @@
 package newfeatures
 
-import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.*
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.action.reply
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.discord.annotation.Cooldown
+import io.github.kiwiwhale.kiwi.discord.annotation.ExceptionHandler
+import io.github.kiwiwhale.kiwi.discord.context.CommandContext
+import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlin.test.Test

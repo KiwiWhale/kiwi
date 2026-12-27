@@ -5,7 +5,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:1.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:2.0.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```
@@ -56,7 +56,7 @@ class Databases {
 만들어집니다.
 
 ```kotlin
-import io.github.kiwiwhale.kiwi.exposed.ExposedTable
+import io.github.kiwiwhale.kiwi.exposed.table.ExposedTable
 import io.github.kiwiwhale.kiwi.exposed.annotation.Table
 
 @Table

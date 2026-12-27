@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi
 
+import io.github.kiwiwhale.kiwi.scheduling.CronExpression
 import java.time.ZonedDateTime
 import kotlin.test.*
 

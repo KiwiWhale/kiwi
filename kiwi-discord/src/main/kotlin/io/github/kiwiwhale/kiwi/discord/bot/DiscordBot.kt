@@ -1,0 +1,299 @@
+package io.github.kiwiwhale.kiwi.discord.bot
+
+import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.di.Handler
+import io.github.kiwiwhale.kiwi.discord.action.CurrentClient
+import io.github.kiwiwhale.kiwi.discord.action.message
+import io.github.kiwiwhale.kiwi.discord.action.runningClients
+import io.github.kiwiwhale.kiwi.discord.action.send
+import io.github.kiwiwhale.kiwi.discord.cache.Cache
+import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
+import io.github.kiwiwhale.kiwi.discord.command.CommandBuilder
+import io.github.kiwiwhale.kiwi.discord.command.Guards
+import io.github.kiwiwhale.kiwi.discord.command.Interactive
+import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
+import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
+import io.github.kiwiwhale.kiwi.discord.context.ModalContext
+import io.github.kiwiwhale.kiwi.discord.context.Replies
+import io.github.kiwiwhale.kiwi.discord.entity.Intent
+import io.github.kiwiwhale.kiwi.discord.entity.Invite
+import io.github.kiwiwhale.kiwi.discord.entity.Member
+import io.github.kiwiwhale.kiwi.discord.entity.Message
+import io.github.kiwiwhale.kiwi.discord.entity.Permission
+import io.github.kiwiwhale.kiwi.discord.event.DiscordEvent
+import io.github.kiwiwhale.kiwi.discord.event.EventHub
+import io.github.kiwiwhale.kiwi.discord.event.MessageCreate
+import io.github.kiwiwhale.kiwi.discord.event.RawEvent
+import io.github.kiwiwhale.kiwi.discord.event.ReactionAdd
+import io.github.kiwiwhale.kiwi.discord.event.intentsFor
+import io.github.kiwiwhale.kiwi.discord.event.parseEvent
+import io.github.kiwiwhale.kiwi.discord.gateway.Gateway
+import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
+import io.github.kiwiwhale.kiwi.discord.guard.GuardCheck
+import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
+import io.github.kiwiwhale.kiwi.discord.http.RestClient
+import io.github.kiwiwhale.kiwi.discord.internal.int
+import io.github.kiwiwhale.kiwi.discord.internal.string
+import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.message.modal
+import io.github.kiwiwhale.kiwi.log.Log
+import io.github.kiwiwhale.kiwi.plugin.PluginInstance
+import io.github.kiwiwhale.kiwi.start
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.*
+import java.util.*
+import kotlin.reflect.KClass
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+class DiscordBot internal constructor(
+    private val application: Application,
+    private val config: DiscordConfig,
+    token: String,
+    transport: HttpTransport,
+    private val connectGateway: Boolean,
+    private val workerNumber: Int = 0,
+    internal val workerBots: List<DiscordBot> = emptyList(),
+) : PluginInstance {
+    private val log = Log("kiwi.discord")
+    private val rest = RestClient(transport)
+    val client = DiscordClient(rest).also { it.translations = application.translations }
+
+    /** Servers, channels, roles and members as last reported by the gateway. */
+    val cache = Cache(config.cacheSettings).also { client.cache = it }
+
+    private val checks = HashMap<KClass<out Annotation>, GuardCheck<Annotation>>()
+    private val replies = Replies(application.translations, config.messages)
+    private val gatekeeper = Gatekeeper(config.owners, cache, replies, checks)
+    private val recovery = Recovery(replies)
+    private val hub = EventHub(client, cache, log)
+    private val registry = HandlerRegistry(application, hub, recovery, checks)
+    private val interactions =
+        InteractionDispatcher(application, config, client, rest, registry, gatekeeper, replies, recovery, log)
+    private val texts = TextDispatcher(application, config, client, cache, registry, gatekeeper, recovery)
+    private val registrar = CommandRegistrar(application, config, rest, log)
+    private val shards = Shards(application, config, token, rest, log)
+    private val state = GuildState(cache, log)
+
+    private val jobs = SupervisorJob(application.scope.coroutineContext[Job])
+    private val work = CoroutineScope(application.scope.coroutineContext + jobs + CurrentClient(client))
+
+    @Volatile
+    private var applicationId = ""
+
+    /** Servers the bot is in, as far as the gateway has reported. */
+    val guildCount: Int get() = state.count
+
+    /** Gateway round trip, or null right after connecting. */
+    val latency: Duration? get() = shards.latency
+
+    /**
+     * Asks Discord for every member of a server and caches them. Needs the GUILD_MEMBERS intent.
+     * Returns what is cached if Discord doesn't finish in [timeout].
+     */
+    suspend fun loadMembers(guildId: String, timeout: Duration = 30.seconds): List<Member> {
+        if (Intent.GUILD_MEMBERS !in config.intents) throw KiwiException("loadMembers needs the GUILD_MEMBERS intent")
+        if (shards.isEmpty) throw KiwiException("loadMembers needs a gateway connection")
+        state.requestMembers(guildId, shards.of(guildId), timeout)
+        return cache.members(guildId)
+    }
+
+    /**
+     * Joins, moves to or (with a null [channelId]) leaves a voice channel.
+     * The audio itself is the job of the kiwi-voice module.
+     */
+    suspend fun updateVoiceState(guildId: String, channelId: String?, mute: Boolean = false, deaf: Boolean = false) {
+        if (shards.isEmpty) throw KiwiException("Voice needs a gateway connection")
+        shards.of(guildId).send(4, buildJsonObject {
+            put("guild_id", guildId)
+            put("channel_id", channelId)
+            put("self_mute", mute)
+            put("self_deaf", deaf)
+        })
+    }
+
+    /** Changes the status shown under the bot's name. Don't call it more than a few times a minute. */
+    suspend fun presence(activity: String, type: ActivityType = ActivityType.PLAYING, status: Status = Status.ONLINE) =
+        shards.presence(activity, type, status)
+
+    /** The link that adds this bot to a server, asking for every permission the bot declares. */
+    fun inviteUrl(): String {
+        val wanted = config.invitePermissions + registry.botPermissions +
+            listOf(Permission.VIEW_CHANNEL, Permission.SEND_MESSAGES, Permission.EMBED_LINKS)
+        val bits = wanted.fold(0L) { all, p -> all or p.bit }
+        return "https://discord.com/oauth2/authorize?client_id=$applicationId" +
+            "&scope=bot+applications.commands&permissions=$bits"
+    }
+
+    /**
+     * Waits for the next matching event. Returns null on timeout.
+     * The intents for it must be enabled, by a subscriber or in `intents`.
+     */
+    suspend fun <E : DiscordEvent> awaitEvent(
+        type: KClass<E>, timeout: Duration = 1.minutes, predicate: (E) -> Boolean = { true },
+    ): E? = hub.await(type, timeout, predicate)
+
+    suspend inline fun <reified E : DiscordEvent> awaitEvent(
+        timeout: Duration = 1.minutes, noinline predicate: (E) -> Boolean = { true },
+    ): E? = awaitEvent(E::class, timeout, predicate)
+
+    /**
+     * Events of one type as they arrive, for as long as the flow is collected.
+     * The intents for them must be enabled, by a subscriber or in `intents`.
+     */
+    fun <E : DiscordEvent> events(type: KClass<E>): Flow<E> = hub.flow(type)
+
+    inline fun <reified E : DiscordEvent> events(): Flow<E> = events(E::class)
+
+    /** The next message in a channel, optionally from one user, or null after [timeout]. */
+    suspend fun awaitMessage(channelId: String, userId: String? = null, timeout: Duration = 1.minutes): Message? =
+        awaitEvent<MessageCreate>(timeout) {
+            it.message.channelId == channelId &&
+                (if (userId == null) it.message.author?.bot != true else it.message.author?.id == userId)
+        }?.message
+
+    /** The next reaction added to a message, optionally by one user, or null after [timeout]. */
+    suspend fun awaitReaction(messageId: String, userId: String? = null, timeout: Duration = 1.minutes): ReactionAdd? =
+        awaitEvent<ReactionAdd>(timeout) {
+            it.messageId == messageId && (if (userId == null) it.userId != cache.self?.id else it.userId == userId)
+        }
+
+    fun slash(name: String, description: String = "No description", block: CommandBuilder.() -> Unit) {
+        registry.commands += CommandBuilder(name, description).apply(block).build()
+    }
+
+    fun button(id: String, block: suspend ComponentContext.() -> Any?) =
+        registry.buttons.add(id, Interactive(Guards()) { it.block() })
+
+    fun select(id: String, block: suspend ComponentContext.() -> Any?) =
+        registry.selects.add(id, Interactive(Guards()) { it.block() })
+
+    fun modal(id: String, block: suspend ModalContext.() -> Any?) =
+        registry.modals.add(id, Interactive(Guards()) { it.block() })
+
+    fun <E : DiscordEvent> subscribe(type: KClass<E>, block: suspend (E) -> Unit) = hub.subscribe(type, block)
+
+    inline fun <reified E : DiscordEvent> subscribe(noinline block: suspend (E) -> Unit) = subscribe(E::class, block)
+
+    /** Wraps every command, component and modal handler. */
+    fun intercept(interceptor: Interceptor) {
+        interactions.interceptors += interceptor
+    }
+
+    fun onError(listener: suspend (InteractionContext, Throwable) -> Unit) {
+        recovery.listener = listener
+    }
+
+    override suspend fun start(handlers: List<Handler>) {
+        registry.register(handlers)
+        if (workerNumber == 0) runningClients += client
+        if (config.helpCommand) registry.addHelp()
+        hub.types.forEach { config.intents.addAll(intentsFor(it)) }
+        if (registry.textCommands.isNotEmpty()) {
+            config.intents.addAll(listOf(Intent.GUILD_MESSAGES, Intent.DIRECT_MESSAGES, Intent.MESSAGE_CONTENT))
+        }
+        if (config.loadMembersAtStartup) config.intents.add(Intent.GUILD_MEMBERS)
+        val self = rest.request("GET", "/applications/@me") as? JsonObject
+        applicationId = self?.stringOrNull("id") ?: throw KiwiException("Could not read the application id")
+        // Said here in words, rather than as close code 4014 after connecting.
+        val flags = self.int("flags")
+        if (connectGateway && flags != null) {
+            missingSwitches(applicationId, flags, config.intents)?.let { throw KiwiException(it) }
+        }
+        client.applicationId = applicationId
+        interactions.applicationId = applicationId
+        // Printed first: registering to a server fails until the bot has been invited to it.
+        val who = if (workerNumber == 0) "the bot" else "worker $workerNumber"
+        if (connectGateway) log.info("Invite $who: ${inviteUrl()}")
+        if (config.registerCommands) registrar.register(applicationId, registry.commands)
+        if (connectGateway) shards.connect(::receive, stopApplicationOnFailure = workerNumber == 0)
+        for (worker in workerBots) {
+            try {
+                worker.start(emptyList())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                workerBots.forEach { it.stop() }
+                stop()
+                throw KiwiException("Worker ${worker.workerNumber} could not start: ${e.message}", e)
+            }
+        }
+    }
+
+    /** Without a gateway there is nothing to ask, so the answer is yes. */
+    internal fun isIn(guildId: String): Boolean = !connectGateway || guildId in state
+
+    override suspend fun stop() {
+        runningClients -= client
+        workerBots.forEach { it.stop() }
+        shards.close()
+        withTimeoutOrNull(5000) { jobs.children.toList().joinAll() }
+        work.cancel()
+    }
+
+    private fun loadMembersOnJoin(name: String, data: JsonObject) {
+        if (!config.loadMembersAtStartup || name != "GUILD_CREATE") return
+        val guildId = data.string("id")
+        work.launch {
+            try {
+                loadMembers(guildId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.warn("Could not load the members of $guildId: ${e.message}")
+            }
+        }
+    }
+
+    private fun receive(name: String, data: JsonObject) {
+        // Tracked here, in gateway order: a GUILD_CREATE handled before READY would look like a new server.
+        val tracked = state.track(name, data)
+        loadMembersOnJoin(name, data)
+        work.launch {
+            try {
+                if (name == "INTERACTION_CREATE") handleInteraction(data) else deliver(name, data, tracked)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.error("Failed to handle $name", e)
+            }
+        }
+    }
+
+    /** Feeds a gateway dispatch to subscribers and returns when they have finished. */
+    suspend fun publish(name: String, data: JsonObject) = deliver(name, data, state.track(name, data))
+
+    suspend fun publish(event: DiscordEvent): Unit = hub.publish(event)
+
+    /** Handles one INTERACTION_CREATE payload and returns when the handler has finished. */
+    suspend fun handleInteraction(json: JsonObject) = interactions.dispatch(json)
+
+    /** Updates [cache] from a gateway event without telling subscribers. The test module uses it. */
+    fun seedCache(name: String, data: JsonObject) {
+        cache.apply(name, data)
+    }
+
+    private suspend fun deliver(name: String, data: JsonObject, tracked: GuildState.Tracked) {
+        if (name == "MESSAGE_CREATE" && registry.textCommands.isNotEmpty()) {
+            coroutineScope {
+                launch { texts.dispatch(data) }
+                deliverEvents(name, data, tracked)
+            }
+        } else deliverEvents(name, data, tracked)
+    }
+
+    private suspend fun deliverEvents(name: String, data: JsonObject, tracked: GuildState.Tracked) {
+        publish(RawEvent(name, data))
+        tracked.join?.let { publish(it) }
+        parseEvent(name, data, tracked.previous)?.let { event ->
+            if (event is MessageCreate && event.message.guildId == null && event.message.author?.bot == false) {
+                client.directReplies.offerAll(event.message)
+            }
+            publish(event)
+        }
+    }
+}

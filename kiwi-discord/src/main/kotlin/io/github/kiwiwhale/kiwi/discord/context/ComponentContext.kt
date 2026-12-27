@@ -1,0 +1,52 @@
+package io.github.kiwiwhale.kiwi.discord.context
+
+import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.action.message
+import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
+import io.github.kiwiwhale.kiwi.discord.entity.Channel
+import io.github.kiwiwhale.kiwi.discord.entity.Message
+import io.github.kiwiwhale.kiwi.discord.entity.Role
+import io.github.kiwiwhale.kiwi.discord.entity.User
+import io.github.kiwiwhale.kiwi.discord.entity.parseChannel
+import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
+import io.github.kiwiwhale.kiwi.discord.entity.parseRole
+import io.github.kiwiwhale.kiwi.discord.entity.parseUser
+import io.github.kiwiwhale.kiwi.discord.internal.obj
+import io.github.kiwiwhale.kiwi.discord.internal.string
+import io.github.kiwiwhale.kiwi.discord.internal.strings
+import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
+import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
+import io.github.kiwiwhale.kiwi.discord.message.message
+import io.github.kiwiwhale.kiwi.discord.message.modal
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+
+/** Button clicks and select menus. */
+class ComponentContext internal constructor(
+    interaction: Interaction, responder: Responder, client: DiscordClient,
+    private val path: Map<String, String>,
+) : InteractionContext(interaction, responder, client) {
+    val customId: String get() = interaction.data.string("custom_id")
+    val values: List<String> get() = interaction.data.strings("values")
+    val message: Message? get() = interaction.json.obj("message")?.let(::parseMessage)
+    val users: List<User> get() = values.mapNotNull { interaction.resolved("users", it) }.map(::parseUser)
+    val roles: List<Role> get() = values.mapNotNull { interaction.resolved("roles", it) }.map(::parseRole)
+    val channels: List<Channel> get() = values.mapNotNull { interaction.resolved("channels", it) }.map { parseChannel(it) }
+
+    fun path(name: String): String = path[name] ?: throw KiwiException("No {$name} in this component id")
+
+    /** Edits the message the component is on. */
+    suspend fun update(block: MessageBuilder.() -> Unit) = responder.update(message(block))
+
+    suspend fun deferUpdate() = responder.deferUpdate()
+
+    suspend fun showModal(id: String, title: String, block: ModalBuilder.() -> Unit) =
+        responder.modal(modal(id, title, block))
+
+    /**
+     * Shows a modal and waits for it, without a `@Modal` function. Reply with the returned context.
+     * null if it wasn't sent in time: Discord says nothing when someone closes a modal.
+     */
+    suspend fun awaitModal(title: String, timeout: Duration = 10.minutes, block: ModalBuilder.() -> Unit): ModalContext? =
+        awaitModalFrom(interaction, responder, title, timeout, block)
+}

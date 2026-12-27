@@ -1,9 +1,9 @@
 package merits
 
-import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.Command
-import io.github.kiwiwhale.kiwi.discord.Confirm
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.discord.annotation.Confirm
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

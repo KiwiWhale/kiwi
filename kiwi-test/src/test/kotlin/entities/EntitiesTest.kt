@@ -1,8 +1,27 @@
 package entities
 
-import io.github.kiwiwhale.kiwi.Component
-import io.github.kiwiwhale.kiwi.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.*
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.action.delete
+import io.github.kiwiwhale.kiwi.discord.action.kick
+import io.github.kiwiwhale.kiwi.discord.action.message
+import io.github.kiwiwhale.kiwi.discord.action.react
+import io.github.kiwiwhale.kiwi.discord.action.reply
+import io.github.kiwiwhale.kiwi.discord.action.send
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.discord.annotation.Post
+import io.github.kiwiwhale.kiwi.discord.bot.discord
+import io.github.kiwiwhale.kiwi.discord.channel.ForumChannel
+import io.github.kiwiwhale.kiwi.discord.channel.TextChannel
+import io.github.kiwiwhale.kiwi.discord.channel.VoiceChannel
+import io.github.kiwiwhale.kiwi.discord.channel.asKind
+import io.github.kiwiwhale.kiwi.discord.channel.typed
+import io.github.kiwiwhale.kiwi.discord.client.ChannelMove
+import io.github.kiwiwhale.kiwi.discord.entity.Channel
+import io.github.kiwiwhale.kiwi.discord.entity.Message
+import io.github.kiwiwhale.kiwi.discord.entity.MessageType
+import io.github.kiwiwhale.kiwi.discord.event.MessageCreate
+import io.github.kiwiwhale.kiwi.discord.message.message
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.CoroutineStart
@@ -127,7 +146,7 @@ class EntitiesTest {
 
     @Test
     fun movesChannelsInOneRequest() = bot {
-        component<io.github.kiwiwhale.kiwi.discord.DiscordClient>().moveChannels("10", listOf(ChannelMove("22", position = 1), ChannelMove("20", parentId = "9", syncPermissions = true)))
+        component<io.github.kiwiwhale.kiwi.discord.client.DiscordClient>().moveChannels("10", listOf(ChannelMove("22", position = 1), ChannelMove("20", parentId = "9", syncPermissions = true)))
         assertEquals(
             """[{"id":"22","position":1},{"id":"20","parent_id":"9","lock_permissions":true}]""",
             sent("PATCH", "/guilds/10/channels").single().body,

@@ -1,8 +1,12 @@
 package data
 
-import io.github.kiwiwhale.kiwi.*
+import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.data.Database
-import io.github.kiwiwhale.kiwi.data.migrate
+import io.github.kiwiwhale.kiwi.data.migration.migrate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope

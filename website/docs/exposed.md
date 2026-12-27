@@ -5,7 +5,7 @@ Add it with the driver of your database.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:1.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:2.0.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```
@@ -56,7 +56,7 @@ Put `@Table` on an `object` and the bot creates the table at startup if it is mi
 foreign key are created first.
 
 ```kotlin
-import io.github.kiwiwhale.kiwi.exposed.ExposedTable
+import io.github.kiwiwhale.kiwi.exposed.table.ExposedTable
 import io.github.kiwiwhale.kiwi.exposed.annotation.Table
 
 @Table

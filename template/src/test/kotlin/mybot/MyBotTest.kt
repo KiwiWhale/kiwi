@@ -1,6 +1,6 @@
 package mybot
 
-import io.github.kiwiwhale.kiwi.discord.Permission
+import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlin.test.Test

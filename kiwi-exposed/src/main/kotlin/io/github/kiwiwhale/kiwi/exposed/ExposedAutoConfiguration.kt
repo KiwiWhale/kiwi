@@ -1,7 +1,8 @@
 package io.github.kiwiwhale.kiwi.exposed
 
 import io.github.kiwiwhale.kiwi.Application
-import io.github.kiwiwhale.kiwi.AutoConfiguration
+import io.github.kiwiwhale.kiwi.exposed.table.TableSupport
+import io.github.kiwiwhale.kiwi.plugin.AutoConfiguration
 
 /** Makes [ExposedDatabase] injectable when `database.url` or `database.type` is set. */
 class ExposedAutoConfiguration : AutoConfiguration {

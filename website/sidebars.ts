@@ -16,7 +16,7 @@ const sidebars: SidebarsConfig = {
     category('Discord', ['commands', 'objects', 'forum', 'text-commands', 'components', 'interactive', 'messages', 'events', 'cache', 'search', 'guards', 'settings', 'errors', 'translations', 'actions']),
     category('Modules', ['database', 'exposed', 'voice', 'music', 'workers']),
     category('Tools', ['testing']),
-    category('Reference', ['annotations', 'troubleshooting', 'limitations']),
+    category('Reference', ['annotations', 'upgrading', 'troubleshooting', 'limitations']),
   ],
 };
 

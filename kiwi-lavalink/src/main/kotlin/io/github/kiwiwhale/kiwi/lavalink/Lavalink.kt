@@ -1,19 +1,29 @@
 package io.github.kiwiwhale.kiwi.lavalink
 
-import io.github.kiwiwhale.kiwi.*
-import io.github.kiwiwhale.kiwi.discord.*
+import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.di.Handler
+import io.github.kiwiwhale.kiwi.discord.action.message
+import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
+import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
+import io.github.kiwiwhale.kiwi.discord.event.Ready
+import io.github.kiwiwhale.kiwi.discord.event.VoiceServerUpdate
+import io.github.kiwiwhale.kiwi.discord.event.VoiceStateUpdate
+import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
+import io.github.kiwiwhale.kiwi.lavalink.model.child
+import io.github.kiwiwhale.kiwi.lavalink.model.raw
+import io.github.kiwiwhale.kiwi.lavalink.model.text
+import io.github.kiwiwhale.kiwi.lavalink.node.Node
+import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
+import io.github.kiwiwhale.kiwi.log.Log
+import io.github.kiwiwhale.kiwi.plugin.PluginInstance
+import io.github.kiwiwhale.kiwi.start
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import java.util.concurrent.ConcurrentHashMap
-
-class LavalinkConfig {
-    /** Such as `http://localhost:2333`. */
-    var url: String = "http://localhost:2333"
-    var password: String? = null
-}
 
 /**
  * Plays music through a Lavalink server, which fetches and encodes the audio. Inject it into a
@@ -151,27 +161,5 @@ class Lavalink internal constructor(
     override suspend fun stop() {
         players.keys.toList().forEach { runCatching { leave(it) } }
         scope.cancel()
-    }
-}
-
-object LavalinkSupport : Plugin<LavalinkConfig, Lavalink> {
-    override fun create(application: Application, configure: LavalinkConfig.() -> Unit): Lavalink {
-        val settings = application.configuration
-        val config = LavalinkConfig().apply {
-            settings["kiwi.lavalink.url"]?.let { url = it }
-            password = settings["kiwi.lavalink.password"]
-            configure()
-        }
-        val password = config.password ?: settings.require("kiwi.lavalink.password")
-        return Lavalink(application, application.plugin(Discord), config.url, password)
-    }
-}
-
-/** Makes [Lavalink] injectable when kiwi-lavalink is on the classpath and a password is set. */
-class LavalinkAutoConfiguration : AutoConfiguration {
-    override suspend fun configure(application: Application) {
-        if (!application.isInstalled(Discord) || application.isInstalled(LavalinkSupport)) return
-        if (application.configuration["kiwi.lavalink.password"] == null) return
-        application.provide(application.install(LavalinkSupport))
     }
 }

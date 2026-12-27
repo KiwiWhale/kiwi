@@ -5,7 +5,7 @@
 메시지, 채널, 멤버, 유저에서 바로 동작을 부를 수 있습니다. 지금 코루틴이 어느 봇의 것인지 kiwi가 알고 있습니다.
 
 ```kotlin
-import io.github.kiwiwhale.kiwi.discord.*
+import io.github.kiwiwhale.kiwi.discord.action.*
 
 @Component
 class Greeter {
@@ -26,7 +26,7 @@ class Greeter {
 | `Member` | `timeout` `removeTimeout` `kick` `ban` `addRole` `removeRole` `setNickname` `moveTo` |
 | `User` | `directMessage` |
 
-`io.github.kiwiwhale.kiwi.discord`의 확장 함수라서 IDE가 import를 넣어 줍니다.
+`io.github.kiwiwhale.kiwi.discord.action`의 확장 함수라서 IDE가 import를 넣어 줍니다.
 한 프로세스에서 봇을 여러 개 실행하면서 코루틴을 직접 시작했다면, 원하는 봇의 `DiscordClient`를 사용하세요.
 
 ## 메시지에 담긴 정보

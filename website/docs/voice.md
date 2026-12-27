@@ -11,7 +11,7 @@ To play in several channels of one server at once, see [worker bots](workers).
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:1.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:2.0.0")
 }
 
 application {

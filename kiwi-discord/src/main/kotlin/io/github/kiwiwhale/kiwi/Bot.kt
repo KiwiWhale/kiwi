@@ -1,7 +1,8 @@
 package io.github.kiwiwhale.kiwi
 
-import io.github.kiwiwhale.kiwi.discord.Discord
-import io.github.kiwiwhale.kiwi.discord.DiscordConfig
+import io.github.kiwiwhale.kiwi.discord.bot.Discord
+import io.github.kiwiwhale.kiwi.discord.bot.DiscordConfig
+import io.github.kiwiwhale.kiwi.scheduling.Scheduling
 
 /** Runs the bot and blocks until it is stopped. */
 inline fun <reified T : Any> kiwi(noinline configure: DiscordConfig.() -> Unit = {}) =

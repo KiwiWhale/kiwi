@@ -1,5 +1,7 @@
 # 어노테이션
 
+어노테이션은 모듈의 `annotation` 패키지에 있습니다. 예: `io.github.kiwiwhale.kiwi.discord.annotation`.
+
 ## 애플리케이션
 
 | 어노테이션 | 대상 | 역할 |

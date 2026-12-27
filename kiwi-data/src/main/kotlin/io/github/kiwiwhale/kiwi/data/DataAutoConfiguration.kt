@@ -1,8 +1,9 @@
 package io.github.kiwiwhale.kiwi.data
 
 import io.github.kiwiwhale.kiwi.Application
-import io.github.kiwiwhale.kiwi.AutoConfiguration
-import io.github.kiwiwhale.kiwi.Log
+import io.github.kiwiwhale.kiwi.data.migration.migrate
+import io.github.kiwiwhale.kiwi.log.Log
+import io.github.kiwiwhale.kiwi.plugin.AutoConfiguration
 
 /** Makes [Database] injectable and runs migrations at startup. */
 class DataAutoConfiguration : AutoConfiguration {

@@ -1,11 +1,11 @@
 package gatewaytest
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.RateWindow
 import io.github.kiwiwhale.kiwi.discord.gateway.Gateway
 import io.github.kiwiwhale.kiwi.discord.gateway.GatewayTiming
 import io.github.kiwiwhale.kiwi.discord.gateway.IdentifyGate
 import io.github.kiwiwhale.kiwi.discord.gateway.Identity
+import io.github.kiwiwhale.kiwi.discord.guard.RateWindow
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.serialization.json.*

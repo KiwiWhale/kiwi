@@ -10,8 +10,8 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:1.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:1.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.0.0")
 }
 ```
 

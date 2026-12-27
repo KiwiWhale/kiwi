@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 (2026-12-27)
+
+Breaking: imports changed. See [Upgrading to 2.0](https://kiwiwhale.github.io/kiwi/docs/upgrading).
+
+- Every module is split into packages by role, with the annotations in an `annotation` package
+- `DiscordBot` is split into smaller internal classes
+- The REST methods of `DiscordClient` are grouped by area (`MessageApi`, `ChannelApi` and others) in place of `ServerApi` and `ManageApi`
+
 ## 1.1.0 (2026-12-27)
 
 - Forums: `@Post` for new posts, tags, close, pin and listing posts

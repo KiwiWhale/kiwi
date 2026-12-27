@@ -5,7 +5,7 @@
 Messages, channels, members and users can be used directly. kiwi knows which bot the coroutine belongs to.
 
 ```kotlin
-import io.github.kiwiwhale.kiwi.discord.*
+import io.github.kiwiwhale.kiwi.discord.action.*
 
 @Component
 class Greeter {
@@ -26,7 +26,7 @@ class Greeter {
 | `Member` | `timeout` `removeTimeout` `kick` `ban` `addRole` `removeRole` `setNickname` `moveTo` |
 | `User` | `directMessage` |
 
-They are extension functions in `io.github.kiwiwhale.kiwi.discord`, so your IDE adds an import.
+They are extension functions in `io.github.kiwiwhale.kiwi.discord.action`, so your IDE adds an import.
 If you run several bots in one process and start coroutines yourself, use the `DiscordClient` of the bot you mean.
 
 ## What a message holds

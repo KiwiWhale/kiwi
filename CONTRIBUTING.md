@@ -7,5 +7,6 @@
 3. Add a test for every behaviour change.
 4. Keep comments short and only where the code cannot explain itself.
 5. Update `docs` in both English and Korean.
+6. Packages are by role. Annotations go in the module's `annotation` package, and a new file goes next to what it works with.
 
 Documentation: `cd website && npm install && npm start` (`npm start -- --locale ko` for Korean).
