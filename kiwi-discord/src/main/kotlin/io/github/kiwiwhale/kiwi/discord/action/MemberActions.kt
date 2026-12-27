@@ -1,7 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.action
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.Permission

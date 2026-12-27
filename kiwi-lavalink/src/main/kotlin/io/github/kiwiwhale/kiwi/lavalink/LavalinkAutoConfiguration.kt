@@ -4,7 +4,6 @@ import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.discord.bot.Discord
 import io.github.kiwiwhale.kiwi.plugin.AutoConfiguration
 import io.github.kiwiwhale.kiwi.plugin.Plugin
-import kotlinx.coroutines.*
 
 object LavalinkSupport : Plugin<LavalinkConfig, Lavalink> {
     override fun create(application: Application, configure: LavalinkConfig.() -> Unit): Lavalink {

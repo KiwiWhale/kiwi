@@ -6,7 +6,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.sql.*
+import java.sql.Connection
+import java.sql.DriverManager
 
 /**
  * A small coroutine-friendly layer over JDBC. Add the driver of your database to the build and set

@@ -1,11 +1,9 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
-import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.bot.BotMessages
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import io.github.kiwiwhale.kiwi.discord.message.Embed
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
-import io.github.kiwiwhale.kiwi.discord.message.embed
 import io.github.kiwiwhale.kiwi.discord.message.message
 import io.github.kiwiwhale.kiwi.i18n.Translations
 

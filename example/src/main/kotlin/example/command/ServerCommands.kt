@@ -1,16 +1,10 @@
 package example.command
 
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.annotation.Localized
-import io.github.kiwiwhale.kiwi.discord.annotation.Modal
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.message.Colors
-import io.github.kiwiwhale.kiwi.discord.message.embed
 import io.github.kiwiwhale.kiwi.discord.message.message
 
 @Component

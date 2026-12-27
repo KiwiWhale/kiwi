@@ -1,7 +1,6 @@
 package io.github.kiwiwhale.kiwi.event
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.annotation.EventListener
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.log.Log
 import kotlinx.coroutines.coroutineScope

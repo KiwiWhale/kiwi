@@ -1,12 +1,9 @@
 package io.github.kiwiwhale.kiwi.discord.message
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.Button
-import io.github.kiwiwhale.kiwi.discord.annotation.Option
 import io.github.kiwiwhale.kiwi.discord.entity.ChannelType
 import io.github.kiwiwhale.kiwi.discord.entity.Emoji
 import kotlinx.serialization.json.*
-import kotlin.io.path.name
 
 internal fun emojiJson(text: String) = Emoji.of(text).let { emoji ->
     buildJsonObject {

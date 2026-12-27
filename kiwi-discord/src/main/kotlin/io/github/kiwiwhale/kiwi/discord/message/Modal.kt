@@ -1,8 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.message
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.Modal
-import io.github.kiwiwhale.kiwi.discord.annotation.Option
 import io.github.kiwiwhale.kiwi.discord.entity.ChannelType
 import kotlinx.serialization.json.*
 

@@ -2,7 +2,6 @@ package io.github.kiwiwhale.kiwi.test
 
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.entity.Role
-import kotlinx.serialization.json.*
 
 data class TestUser(
     val id: String = "100",

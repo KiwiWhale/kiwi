@@ -1,7 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.client
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.bot.Discord
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.Webhook
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
@@ -12,7 +11,6 @@ import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.Upload
 import io.github.kiwiwhale.kiwi.discord.message.message
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.*
 import java.time.Instant
 import kotlin.time.Duration.Companion.days

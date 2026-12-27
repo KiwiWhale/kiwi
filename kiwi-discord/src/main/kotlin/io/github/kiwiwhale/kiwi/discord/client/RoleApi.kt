@@ -4,8 +4,9 @@ import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.entity.Role
 import io.github.kiwiwhale.kiwi.discord.entity.parseRole
 import io.github.kiwiwhale.kiwi.discord.internal.int
-import kotlinx.coroutines.flow.*
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** Roles. */
 sealed interface RoleApi : DiscordApi {

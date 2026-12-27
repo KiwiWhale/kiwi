@@ -7,7 +7,6 @@ import io.github.kiwiwhale.kiwi.annotation.Every
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
-import io.github.kiwiwhale.kiwi.start
 import kotlinx.coroutines.*
 import java.time.ZoneId
 import java.time.ZonedDateTime

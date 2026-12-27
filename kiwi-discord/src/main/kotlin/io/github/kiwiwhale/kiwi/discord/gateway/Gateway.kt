@@ -1,10 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.gateway
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.action.send
-import io.github.kiwiwhale.kiwi.discord.bot.Discord
-import io.github.kiwiwhale.kiwi.discord.bot.discord
 import io.github.kiwiwhale.kiwi.discord.guard.RateWindow
 import io.github.kiwiwhale.kiwi.discord.internal.int
 import io.github.kiwiwhale.kiwi.discord.internal.obj

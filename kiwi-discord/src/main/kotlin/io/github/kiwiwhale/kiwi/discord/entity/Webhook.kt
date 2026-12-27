@@ -1,8 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.entity
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.bot.Discord
-import io.github.kiwiwhale.kiwi.discord.bot.discord
 
 /** Anyone holding the token can post, so treat the URL like a password. */
 class Webhook(val id: String, internal val token: String) {

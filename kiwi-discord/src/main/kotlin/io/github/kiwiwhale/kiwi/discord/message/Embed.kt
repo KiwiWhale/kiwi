@@ -1,16 +1,9 @@
 package io.github.kiwiwhale.kiwi.discord.message
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.internal.flag
-import io.github.kiwiwhale.kiwi.discord.internal.instant
-import io.github.kiwiwhale.kiwi.discord.internal.int
-import io.github.kiwiwhale.kiwi.discord.internal.obj
-import io.github.kiwiwhale.kiwi.discord.internal.objects
-import io.github.kiwiwhale.kiwi.discord.internal.string
-import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.internal.*
 import kotlinx.serialization.json.*
 import java.time.Instant
-import kotlin.io.path.name
 
 /** Built with [embed] to send, and read from [Message.embeds] when received. */
 class Embed internal constructor(internal val json: JsonObject) {

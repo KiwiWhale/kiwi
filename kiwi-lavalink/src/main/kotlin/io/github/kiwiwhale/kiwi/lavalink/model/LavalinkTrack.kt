@@ -1,6 +1,5 @@
 package io.github.kiwiwhale.kiwi.lavalink.model
 
-import io.github.kiwiwhale.kiwi.lavalink.Lavalink
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

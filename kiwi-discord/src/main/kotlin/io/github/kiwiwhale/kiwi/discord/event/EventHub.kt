@@ -3,8 +3,6 @@ package io.github.kiwiwhale.kiwi.discord.event
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.discord.action.CurrentClient
-import io.github.kiwiwhale.kiwi.discord.annotation.Post
-import io.github.kiwiwhale.kiwi.discord.annotation.Subscribe
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.channel.ForumChannel
 import io.github.kiwiwhale.kiwi.discord.channel.ThreadChannel
@@ -13,17 +11,17 @@ import io.github.kiwiwhale.kiwi.discord.channel.typed
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.log.Log
-import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.Channel as Queue
 import kotlinx.coroutines.channels.SendChannel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.serialization.json.*
-import java.util.*
+import kotlinx.coroutines.launch
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
 import kotlin.time.Duration
+import kotlinx.coroutines.channels.Channel as Queue
 
 /** Hands events to subscribers, open flows and whoever is waiting for one. */
 internal class EventHub(private val client: DiscordClient, private val cache: Cache, private val log: Log) {

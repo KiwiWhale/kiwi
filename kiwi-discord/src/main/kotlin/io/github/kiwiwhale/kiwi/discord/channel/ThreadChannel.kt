@@ -2,14 +2,10 @@ package io.github.kiwiwhale.kiwi.discord.channel
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.action.currentClient
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.action.pin
-import io.github.kiwiwhale.kiwi.discord.action.unpin
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.milliseconds
 
 class ThreadChannel(channel: Channel) : MessageChannel(channel) {

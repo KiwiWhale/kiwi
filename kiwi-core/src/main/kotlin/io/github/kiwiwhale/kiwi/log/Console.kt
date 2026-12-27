@@ -6,7 +6,6 @@ import java.nio.charset.Charset
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.logging.*
-import java.util.logging.Handler
 
 private const val RESET = "\u001B[0m"
 

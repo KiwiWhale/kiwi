@@ -4,10 +4,7 @@ import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
 import io.github.kiwiwhale.kiwi.discord.entity.parseUser
-import io.github.kiwiwhale.kiwi.discord.internal.obj
 import io.github.kiwiwhale.kiwi.discord.internal.objects
-import kotlinx.coroutines.flow.*
-import kotlinx.serialization.json.*
 
 /** Polls. */
 sealed interface PollApi : DiscordApi {

@@ -2,9 +2,8 @@ package io.github.kiwiwhale.kiwi.discord.client
 
 import io.github.kiwiwhale.kiwi.discord.entity.Template
 import io.github.kiwiwhale.kiwi.discord.entity.parseTemplate
-import io.github.kiwiwhale.kiwi.discord.internal.obj
-import kotlinx.coroutines.flow.*
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** Server templates. */
 sealed interface TemplateApi : DiscordApi {

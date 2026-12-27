@@ -1,8 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.message
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.entity.Poll
 import kotlinx.serialization.json.*
 import java.nio.file.Path
 import kotlin.io.path.name

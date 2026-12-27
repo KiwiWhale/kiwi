@@ -3,8 +3,6 @@ package forum
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
 import io.github.kiwiwhale.kiwi.discord.action.can
-import io.github.kiwiwhale.kiwi.discord.action.reply
-import io.github.kiwiwhale.kiwi.discord.action.send
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.annotation.Post
 import io.github.kiwiwhale.kiwi.discord.channel.ThreadChannel

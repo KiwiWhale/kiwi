@@ -1,7 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
 import io.github.kiwiwhale.kiwi.Application
-import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.gateway.Gateway
 import io.github.kiwiwhale.kiwi.discord.gateway.IdentifyGate
 import io.github.kiwiwhale.kiwi.discord.gateway.Identity
@@ -12,11 +11,9 @@ import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.log.Log
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
-import java.util.*
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
-import kotlin.time.Duration.Companion.seconds
 
 /** The bot's gateway connections, one for each shard. */
 internal class Shards(

@@ -1,14 +1,7 @@
 package example.command
 
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.action.reply
-import io.github.kiwiwhale.kiwi.discord.annotation.Autocomplete
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.annotation.Option
-import io.github.kiwiwhale.kiwi.discord.annotation.Range
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.bot.Workers
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.message.message

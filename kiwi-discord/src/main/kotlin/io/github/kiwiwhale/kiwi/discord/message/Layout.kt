@@ -3,7 +3,6 @@ package io.github.kiwiwhale.kiwi.discord.message
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.entity.ChannelType
 import kotlinx.serialization.json.*
-import kotlin.io.path.name
 
 /**
  * What a message and a container can both hold. [text], [section], [gallery], [separator] and [fileCard] are

@@ -1,13 +1,9 @@
 package io.github.kiwiwhale.kiwi.discord.command
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.annotation.Confirm
-import io.github.kiwiwhale.kiwi.discord.annotation.Localized
-import io.github.kiwiwhale.kiwi.discord.annotation.Option
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
-import kotlinx.serialization.json.*
 import kotlin.time.Duration
 
 internal class Localization(val locale: String, val name: String, val description: String)

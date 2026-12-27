@@ -5,8 +5,9 @@ import io.github.kiwiwhale.kiwi.discord.entity.WebhookInfo
 import io.github.kiwiwhale.kiwi.discord.entity.parseWebhookInfo
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
-import kotlinx.coroutines.flow.*
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** Webhooks. */
 sealed interface WebhookApi : DiscordApi {

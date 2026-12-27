@@ -8,7 +8,6 @@ import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
-import io.github.kiwiwhale.kiwi.discord.message.message
 import kotlinx.coroutines.flow.Flow
 
 /** A channel with a chat: text, announcement, voice, stage, thread or direct. */

@@ -3,7 +3,6 @@ package io.github.kiwiwhale.kiwi.discord.command
 import io.github.kiwiwhale.kiwi.discord.context.AutocompleteContext
 import io.github.kiwiwhale.kiwi.discord.context.Choice
 import io.github.kiwiwhale.kiwi.discord.entity.ChannelType
-import kotlinx.serialization.json.*
 
 internal enum class OptionType(val code: Int) {
     STRING(3), INTEGER(4), BOOLEAN(5), USER(6), CHANNEL(7), ROLE(8), MENTIONABLE(9), NUMBER(10), ATTACHMENT(11),

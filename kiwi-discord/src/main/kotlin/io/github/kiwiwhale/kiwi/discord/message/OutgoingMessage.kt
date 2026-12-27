@@ -1,7 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord.message
 
-import kotlinx.serialization.json.*
-import kotlin.io.path.name
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 
 /** A file to send with a message. */
 class Upload internal constructor(val name: String, val content: ByteArray, val description: String?)

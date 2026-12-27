@@ -1,10 +1,7 @@
 package io.github.kiwiwhale.kiwi
 
+import io.github.kiwiwhale.kiwi.annotation.*
 import io.github.kiwiwhale.kiwi.annotation.EventListener
-import io.github.kiwiwhale.kiwi.annotation.HandlerAnnotation
-import io.github.kiwiwhale.kiwi.annotation.OnStart
-import io.github.kiwiwhale.kiwi.annotation.OnStop
-import io.github.kiwiwhale.kiwi.annotation.Profile
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.di.Container
 import io.github.kiwiwhale.kiwi.di.Handler

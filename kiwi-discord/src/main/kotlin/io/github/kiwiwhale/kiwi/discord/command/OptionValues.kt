@@ -1,14 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord.command
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.bot.Discord
 import io.github.kiwiwhale.kiwi.discord.context.Interaction
-import io.github.kiwiwhale.kiwi.discord.entity.Mentionable
-import io.github.kiwiwhale.kiwi.discord.entity.parseAttachment
-import io.github.kiwiwhale.kiwi.discord.entity.parseChannel
-import io.github.kiwiwhale.kiwi.discord.entity.parseMember
-import io.github.kiwiwhale.kiwi.discord.entity.parseRole
-import io.github.kiwiwhale.kiwi.discord.entity.parseUser
+import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import kotlinx.serialization.json.JsonObject
 

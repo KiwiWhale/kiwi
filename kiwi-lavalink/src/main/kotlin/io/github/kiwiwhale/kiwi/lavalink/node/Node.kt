@@ -1,7 +1,6 @@
 package io.github.kiwiwhale.kiwi.lavalink.node
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.lavalink.Lavalink
 import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
 import io.github.kiwiwhale.kiwi.lavalink.model.parseLoadResult
 import io.github.kiwiwhale.kiwi.lavalink.model.text

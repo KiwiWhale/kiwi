@@ -2,7 +2,6 @@ package newfeatures
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.action.reply
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.annotation.Cooldown
 import io.github.kiwiwhale.kiwi.discord.annotation.ExceptionHandler

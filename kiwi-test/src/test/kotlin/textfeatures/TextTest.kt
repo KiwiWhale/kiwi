@@ -2,23 +2,8 @@ package textfeatures
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
-import io.github.kiwiwhale.kiwi.discord.action.kick
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.Cooldown
-import io.github.kiwiwhale.kiwi.discord.annotation.ExceptionHandler
-import io.github.kiwiwhale.kiwi.discord.annotation.Guard
-import io.github.kiwiwhale.kiwi.discord.annotation.RequirePermission
-import io.github.kiwiwhale.kiwi.discord.annotation.RequireRole
-import io.github.kiwiwhale.kiwi.discord.annotation.TextCommand
-import io.github.kiwiwhale.kiwi.discord.context.CallContext
-import io.github.kiwiwhale.kiwi.discord.context.CommandContext
-import io.github.kiwiwhale.kiwi.discord.context.TextContext
-import io.github.kiwiwhale.kiwi.discord.context.askDm
-import io.github.kiwiwhale.kiwi.discord.context.dm
-import io.github.kiwiwhale.kiwi.discord.context.settings
-import io.github.kiwiwhale.kiwi.discord.context.updateSettings
-import io.github.kiwiwhale.kiwi.discord.entity.Member
-import io.github.kiwiwhale.kiwi.discord.entity.Message
+import io.github.kiwiwhale.kiwi.discord.annotation.*
+import io.github.kiwiwhale.kiwi.discord.context.*
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.entity.Role
 import io.github.kiwiwhale.kiwi.discord.entity.User

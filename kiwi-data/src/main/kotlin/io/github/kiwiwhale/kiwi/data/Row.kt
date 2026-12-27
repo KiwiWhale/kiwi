@@ -1,7 +1,7 @@
 package io.github.kiwiwhale.kiwi.data
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import java.sql.*
+import java.sql.ResultSet
 import java.time.Instant
 
 /** One row of a result. Columns are read by name. */

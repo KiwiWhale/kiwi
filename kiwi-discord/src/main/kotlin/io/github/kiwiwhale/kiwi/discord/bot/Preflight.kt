@@ -1,8 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
-import io.github.kiwiwhale.kiwi.discord.entity.Message
-import io.github.kiwiwhale.kiwi.discord.entity.Presence
 
 // The application flags that say a privileged intent is switched on, verified bots and others.
 private val SWITCHES = mapOf(

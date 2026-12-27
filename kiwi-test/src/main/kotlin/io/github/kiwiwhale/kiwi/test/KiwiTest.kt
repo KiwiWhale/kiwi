@@ -7,7 +7,6 @@ import io.github.kiwiwhale.kiwi.discord.bot.DiscordConfig
 import io.github.kiwiwhale.kiwi.setupKiwi
 import io.github.kiwiwhale.kiwi.store.Store
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.*
 import kotlin.reflect.KClass
 
 /** Starts the bot without a network and runs [block] against it. */

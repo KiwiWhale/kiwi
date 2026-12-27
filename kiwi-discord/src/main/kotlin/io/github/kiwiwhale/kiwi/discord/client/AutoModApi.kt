@@ -2,8 +2,6 @@ package io.github.kiwiwhale.kiwi.discord.client
 
 import io.github.kiwiwhale.kiwi.discord.entity.AutoModRule
 import io.github.kiwiwhale.kiwi.discord.entity.parseAutoModRule
-import io.github.kiwiwhale.kiwi.discord.internal.obj
-import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.*
 
 /** AutoMod rules. */

@@ -1,22 +1,17 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
 import io.github.kiwiwhale.kiwi.Application
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.action.reply
-import io.github.kiwiwhale.kiwi.discord.annotation.TextCommand
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
-import io.github.kiwiwhale.kiwi.discord.command.guards
 import io.github.kiwiwhale.kiwi.discord.context.TextContext
 import io.github.kiwiwhale.kiwi.discord.context.toMessage
 import io.github.kiwiwhale.kiwi.discord.entity.parseMember
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.internal.obj
-import io.github.kiwiwhale.kiwi.start
-import kotlinx.coroutines.*
-import kotlinx.serialization.json.*
-import java.util.*
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.serialization.json.JsonObject
 
 /** Runs `@TextCommand` functions for the messages that start with the prefix. */
 internal class TextDispatcher(

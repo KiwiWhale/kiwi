@@ -1,15 +1,12 @@
 package io.github.kiwiwhale.kiwi.discord.client
 
-import io.github.kiwiwhale.kiwi.discord.entity.Member
-import io.github.kiwiwhale.kiwi.discord.entity.User
-import io.github.kiwiwhale.kiwi.discord.entity.VoiceState
-import io.github.kiwiwhale.kiwi.discord.entity.parseMember
-import io.github.kiwiwhale.kiwi.discord.entity.parseUser
-import io.github.kiwiwhale.kiwi.discord.entity.parseVoiceState
+import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 
 /** Members, users and voice states. */
 sealed interface MemberApi : DiscordApi {

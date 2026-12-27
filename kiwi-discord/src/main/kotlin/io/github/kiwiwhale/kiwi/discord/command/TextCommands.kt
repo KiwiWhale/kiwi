@@ -3,10 +3,8 @@ package io.github.kiwiwhale.kiwi.discord.command
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.config.convertValue
 import io.github.kiwiwhale.kiwi.di.Handler
-import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral
 import io.github.kiwiwhale.kiwi.discord.annotation.InvokerOnly
-import io.github.kiwiwhale.kiwi.discord.annotation.TextCommand
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.context.CallContext
 import io.github.kiwiwhale.kiwi.discord.context.TextContext

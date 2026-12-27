@@ -1,16 +1,16 @@
 package io.github.kiwiwhale.kiwi.discord.client
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.bot.Discord
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
 import io.github.kiwiwhale.kiwi.discord.internal.flag
 import io.github.kiwiwhale.kiwi.discord.internal.int
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 private const val INDEX_NOT_READY = "110000"
 

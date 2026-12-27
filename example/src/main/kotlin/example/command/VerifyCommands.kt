@@ -2,7 +2,6 @@ package example.command
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.Config
-import io.github.kiwiwhale.kiwi.discord.action.addRole
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.annotation.Cooldown
 import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral

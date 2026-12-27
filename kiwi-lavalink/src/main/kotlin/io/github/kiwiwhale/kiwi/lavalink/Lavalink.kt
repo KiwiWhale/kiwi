@@ -3,7 +3,6 @@ package io.github.kiwiwhale.kiwi.lavalink
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.di.Handler
-import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
 import io.github.kiwiwhale.kiwi.discord.event.Ready
@@ -17,7 +16,6 @@ import io.github.kiwiwhale.kiwi.lavalink.node.Node
 import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
-import io.github.kiwiwhale.kiwi.start
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

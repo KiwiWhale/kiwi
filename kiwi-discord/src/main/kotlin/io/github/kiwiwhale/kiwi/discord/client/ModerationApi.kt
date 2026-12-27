@@ -1,14 +1,11 @@
 package io.github.kiwiwhale.kiwi.discord.client
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.bot.discord
 import io.github.kiwiwhale.kiwi.discord.entity.Ban
 import io.github.kiwiwhale.kiwi.discord.entity.parseUser
-import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import io.github.kiwiwhale.kiwi.discord.internal.int
 import io.github.kiwiwhale.kiwi.discord.internal.obj
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.*
 import java.time.Instant

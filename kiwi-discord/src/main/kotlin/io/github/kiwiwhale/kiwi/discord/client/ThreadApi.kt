@@ -3,14 +3,8 @@ package io.github.kiwiwhale.kiwi.discord.client
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.ForumTag
 import io.github.kiwiwhale.kiwi.discord.entity.parseChannel
-import io.github.kiwiwhale.kiwi.discord.internal.flag
-import io.github.kiwiwhale.kiwi.discord.internal.obj
-import io.github.kiwiwhale.kiwi.discord.internal.objects
-import io.github.kiwiwhale.kiwi.discord.internal.string
-import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.internal.*
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
-import io.github.kiwiwhale.kiwi.discord.message.message
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.*
 

@@ -4,16 +4,12 @@ import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.command.CommandDefinition
 import io.github.kiwiwhale.kiwi.discord.command.registrationPayload
-import io.github.kiwiwhale.kiwi.discord.entity.Invite
 import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import io.github.kiwiwhale.kiwi.log.Log
-import io.github.kiwiwhale.kiwi.start
 import io.github.kiwiwhale.kiwi.store.Store
-import kotlinx.coroutines.*
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.JsonArray
 import java.security.MessageDigest
-import java.util.*
 
 /** Tells Discord which commands the bot has. */
 internal class CommandRegistrar(

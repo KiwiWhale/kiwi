@@ -1,16 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
-import io.github.kiwiwhale.kiwi.discord.entity.Attachment
-import io.github.kiwiwhale.kiwi.discord.entity.Channel
-import io.github.kiwiwhale.kiwi.discord.entity.Role
-import io.github.kiwiwhale.kiwi.discord.entity.User
-import io.github.kiwiwhale.kiwi.discord.entity.parseAttachment
-import io.github.kiwiwhale.kiwi.discord.entity.parseChannel
-import io.github.kiwiwhale.kiwi.discord.entity.parseRole
-import io.github.kiwiwhale.kiwi.discord.entity.parseUser
+import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
 import io.github.kiwiwhale.kiwi.discord.message.message

@@ -1,21 +1,7 @@
 package example.interaction
 
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.action.kick
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.action.purge
-import io.github.kiwiwhale.kiwi.discord.action.reply
-import io.github.kiwiwhale.kiwi.discord.action.timeout
-import io.github.kiwiwhale.kiwi.discord.annotation.Button
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.annotation.InvokerOnly
-import io.github.kiwiwhale.kiwi.discord.annotation.Modal
-import io.github.kiwiwhale.kiwi.discord.annotation.Range
-import io.github.kiwiwhale.kiwi.discord.annotation.RequireBotPermission
-import io.github.kiwiwhale.kiwi.discord.annotation.RequirePermission
-import io.github.kiwiwhale.kiwi.discord.annotation.Select
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.context.ComponentContext

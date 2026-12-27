@@ -2,7 +2,6 @@ package io.github.kiwiwhale.kiwi.plugin
 
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.di.Handler
-import io.github.kiwiwhale.kiwi.start
 import kotlin.reflect.KClass
 
 interface Plugin<C : Any, P : PluginInstance> {

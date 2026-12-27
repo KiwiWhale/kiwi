@@ -1,19 +1,10 @@
 package io.github.kiwiwhale.kiwi.discord.command
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.context.AutocompleteContext
 import io.github.kiwiwhale.kiwi.discord.context.Choice
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
-import io.github.kiwiwhale.kiwi.discord.entity.Attachment
-import io.github.kiwiwhale.kiwi.discord.entity.Channel
-import io.github.kiwiwhale.kiwi.discord.entity.Member
-import io.github.kiwiwhale.kiwi.discord.entity.Mentionable
-import io.github.kiwiwhale.kiwi.discord.entity.Permission
-import io.github.kiwiwhale.kiwi.discord.entity.Role
-import io.github.kiwiwhale.kiwi.discord.entity.User
-import io.github.kiwiwhale.kiwi.discord.internal.long
-import io.github.kiwiwhale.kiwi.discord.internal.string
+import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.discord.message.KiwiDsl
 import kotlin.time.Duration
 

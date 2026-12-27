@@ -1,11 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.entity
 
-import io.github.kiwiwhale.kiwi.discord.internal.flag
-import io.github.kiwiwhale.kiwi.discord.internal.int
-import io.github.kiwiwhale.kiwi.discord.internal.long
-import io.github.kiwiwhale.kiwi.discord.internal.obj
-import io.github.kiwiwhale.kiwi.discord.internal.string
-import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.internal.*
 import kotlinx.serialization.json.JsonObject
 
 data class Role(

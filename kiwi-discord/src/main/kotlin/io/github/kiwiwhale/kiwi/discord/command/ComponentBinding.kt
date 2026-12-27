@@ -3,11 +3,7 @@ package io.github.kiwiwhale.kiwi.discord.command
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.config.convertValue
 import io.github.kiwiwhale.kiwi.di.Handler
-import io.github.kiwiwhale.kiwi.discord.context.AutocompleteContext
-import io.github.kiwiwhale.kiwi.discord.context.Choice
-import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
-import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
-import io.github.kiwiwhale.kiwi.discord.context.ModalContext
+import io.github.kiwiwhale.kiwi.discord.context.*
 import io.github.kiwiwhale.kiwi.discord.entity.Attachment
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Role

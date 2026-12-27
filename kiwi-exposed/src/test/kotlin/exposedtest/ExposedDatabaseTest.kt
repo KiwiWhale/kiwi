@@ -14,7 +14,6 @@ import io.github.kiwiwhale.kiwi.exposed.entity.SnowflakeEntityClass
 import io.github.kiwiwhale.kiwi.exposed.table.ExposedTable
 import io.github.kiwiwhale.kiwi.exposed.table.MemberTable
 import io.github.kiwiwhale.kiwi.exposed.table.SnowflakeTable
-import io.github.kiwiwhale.kiwi.exposed.table.snowflake
 import kotlinx.coroutines.*
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.jdbc.insert

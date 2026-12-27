@@ -2,17 +2,7 @@ package io.github.kiwiwhale.kiwi.discord.bot
 
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.Autocomplete
-import io.github.kiwiwhale.kiwi.discord.annotation.Button
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.ExceptionHandler
-import io.github.kiwiwhale.kiwi.discord.annotation.MessageCommand
-import io.github.kiwiwhale.kiwi.discord.annotation.Modal
-import io.github.kiwiwhale.kiwi.discord.annotation.Post
-import io.github.kiwiwhale.kiwi.discord.annotation.Select
-import io.github.kiwiwhale.kiwi.discord.annotation.Subscribe
-import io.github.kiwiwhale.kiwi.discord.annotation.TextCommand
-import io.github.kiwiwhale.kiwi.discord.annotation.UserCommand
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
 import io.github.kiwiwhale.kiwi.discord.http.JdkTransport
