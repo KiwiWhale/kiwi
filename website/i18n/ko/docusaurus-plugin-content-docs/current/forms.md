@@ -32,6 +32,28 @@ suspend fun report(context: CommandContext) {
 - 프로퍼티는 1~5개입니다. Discord 모달의 제한입니다.
 - 첫 응답이어야 하므로 답장, defer, 오래 걸리는 작업보다 먼저 호출하고, `@Confirm`과 함께 쓰지 않습니다.
 
+## 실행 중에 정하는 선택지와 기억
+
+```kotlin
+@Component
+class Shop {
+    @Options("fruits")
+    fun fruits() = listOf("kiwi", "mango")
+}
+
+@Remember
+data class Order(
+    @Options("fruits") val fruit: String,
+    val memo: String?,
+)
+```
+
+- `@Options`는 같은 이름의 함수가 돌려준 목록을 메뉴로 보여 줍니다(최대 25개). 함수는 `User`, `Member?`를 받을 수 있고 `suspend`여도 됩니다.
+- `@Remember`는 지난번에 보낸 값을 다시 채웁니다. 클래스에 붙이면 전부, 프로퍼티에 붙이면 그 칸만입니다. 사용자별로 [저장소](store)에 남고 `context.forgetForm<Order>()`로 지웁니다.
+- 채우는 순서는 넘긴 객체, 기억한 값, `@Default`입니다.
+- 선택 메뉴(User, Role, Channel, `@Options`, enum)에도 `@Placeholder`를 쓸 수 있습니다.
+- 글 안의 `{coins}` 같은 값은 [변수](variables)를 보세요.
+
 ## 미리 채우기
 
 ```kotlin

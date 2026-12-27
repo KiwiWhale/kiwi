@@ -10,10 +10,14 @@ const category = (label: string, items: string[]) => ({
 const sidebars: SidebarsConfig = {
   docs: [
     'intro',
+    'philosophy',
     'why',
     'getting-started',
-    category('Core', ['application', 'configuration', 'scheduling', 'store', 'plugins']),
-    category('Discord', ['commands', 'objects', 'forum', 'text-commands', 'components', 'interactive', 'forms', 'panels', 'messages', 'events', 'cache', 'search', 'guards', 'settings', 'errors', 'translations', 'actions']),
+    category('Commands', ['commands', 'text-commands', 'components', 'interactive', 'guards', 'errors', 'translations']),
+    category('Forms', ['forms', 'variables']),
+    category('State', ['panels', 'scheduling', 'store', 'settings']),
+    category('Discord', ['objects', 'messages', 'events', 'forum', 'actions', 'cache', 'search']),
+    category('Application', ['application', 'configuration', 'plugins']),
     category('Modules', ['database', 'exposed', 'voice', 'music', 'workers']),
     category('Tools', ['testing']),
     category('Reference', ['annotations', 'upgrading', 'troubleshooting', 'limitations']),

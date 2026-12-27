@@ -22,7 +22,7 @@ function words(korean: boolean) {
     ? {
         title: '예제',
         lead: '코드를 고치고 실행해 보세요. 오른쪽 채팅이 그대로 바뀝니다.',
-        note: '브라우저에서 Kotlin을 컴파일하지는 않고, 선언을 읽어서 화면을 만듭니다. @Placeholder와 @Default는 2.0.1부터 쓸 수 있습니다.',
+        note: '브라우저에서 Kotlin을 컴파일하지는 않고, 선언을 읽어서 화면을 만듭니다. @Placeholder와 @Default는 2.1.0부터 쓸 수 있습니다.',
         guide: '문서 보기',
         run: '실행',
         reset: '처음으로',
@@ -68,7 +68,7 @@ function words(korean: boolean) {
     : {
         title: 'Examples',
         lead: 'Change the code and run it. The chat on the right follows.',
-        note: 'Kotlin is not compiled in your browser: the page reads the declarations and draws them. @Placeholder and @Default arrive in 2.0.1.',
+        note: 'Kotlin is not compiled in your browser: the page reads the declarations and draws them. @Placeholder and @Default arrive in 2.1.0.',
         guide: 'Read the guide',
         run: 'Run',
         reset: 'Reset',

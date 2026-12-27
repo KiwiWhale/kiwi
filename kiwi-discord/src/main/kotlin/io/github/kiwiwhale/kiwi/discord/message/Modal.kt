@@ -52,11 +52,15 @@ class ModalBuilder internal constructor(private val id: String, private val titl
         field(label, description, selectJson(3, id, placeholder, min, max, options, required = required))
     }
 
-    fun userSelect(id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null) =
-        field(label, description, selectJson(5, id, null, 1, max, null, required = required))
+    fun userSelect(
+        id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null,
+        placeholder: String? = null,
+    ) = field(label, description, selectJson(5, id, placeholder, 1, max, null, required = required))
 
-    fun roleSelect(id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null) =
-        field(label, description, selectJson(6, id, null, 1, max, null, required = required))
+    fun roleSelect(
+        id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null,
+        placeholder: String? = null,
+    ) = field(label, description, selectJson(6, id, placeholder, 1, max, null, required = required))
 
     fun mentionableSelect(
         id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null,
@@ -64,8 +68,8 @@ class ModalBuilder internal constructor(private val id: String, private val titl
 
     fun channelSelect(
         id: String, label: String, max: Int = 1, required: Boolean = true, description: String? = null,
-        types: List<ChannelType> = emptyList(),
-    ) = field(label, description, selectJson(8, id, null, 1, max, null, types, required))
+        types: List<ChannelType> = emptyList(), placeholder: String? = null,
+    ) = field(label, description, selectJson(8, id, placeholder, 1, max, null, types, required))
 
     /** A file upload. [types] such as "image" or ".pdf" limit what can be picked. */
     fun files(

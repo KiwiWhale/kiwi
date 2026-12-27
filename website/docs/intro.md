@@ -16,6 +16,8 @@ fun main() = kiwi<MyBot>()
 
 That is the whole entry point. Everything else is a component found by package scanning.
 
+kiwi follows six rules, written down in [Philosophy](philosophy).
+
 ## Coming from Spring
 
 | Spring | kiwi |

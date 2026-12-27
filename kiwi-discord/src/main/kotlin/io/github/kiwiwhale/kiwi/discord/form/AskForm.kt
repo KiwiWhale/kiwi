@@ -2,7 +2,14 @@ package io.github.kiwiwhale.kiwi.discord.form
 
 import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
 import io.github.kiwiwhale.kiwi.discord.context.awaitModalFrom
+import io.github.kiwiwhale.kiwi.discord.context.rememberKey
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.variable.Viewer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import kotlin.reflect.KClass
 import kotlin.time.Duration
 
@@ -11,20 +18,29 @@ internal suspend fun <T : Any> InteractionContext.askForm(
 ): T? {
     val schema = FormSchema(type)
     val locale = interaction.json.stringOrNull("locale")
-    val submitted = awaitModalFrom(interaction, responder, title, timeout) {
-        schema.show(
-            this, initial,
-            hint = { label, required ->
-                val key = if (required) "kiwi.placeholder" else "kiwi.placeholderOptional"
-                client.translations.find(key, locale, "field" to label) ?: defaultHint(locale, label, required)
-            },
-            fill = { text ->
-                text.replace("{name}", member?.displayName ?: user.displayName)
-                    .replace("{username}", user.username)
-                    .replace("{id}", user.id)
-            },
+    val viewer = Viewer(user, member, guildId)
+    val key = rememberKey(type, user.id)
+    val prepared = schema.prepare(
+        initial,
+        remembered = client.store[key]?.let(::decode).orEmpty(),
+        hint = { label, required ->
+            val text = if (required) "kiwi.placeholder" else "kiwi.placeholderOptional"
+            client.translations.find(text, locale, "field" to label) ?: defaultHint(locale, label, required)
+        },
+        fill = { client.variables.fill(it, viewer, emptyMap()) },
+        choices = { client.variables.choices(it, viewer) },
+    )
+    schema.unfillable(prepared)?.let { label ->
+        responder.fail(
+            client.translations.find("kiwi.noChoices", locale, "field" to label)
+                ?: "There is nothing to choose for \"$label\" yet.",
         )
-    } ?: return null
+        return null
+    }
+    val shown = client.variables.fill(title, viewer, emptyMap()).take(45)
+    val submitted = awaitModalFrom(interaction, responder, shown, timeout) { schema.show(this, prepared) }
+        ?: return null
+    schema.remembered(submitted)?.let { client.store[key] = encode(it) }
     // The submitted modal is a new interaction, and whatever is said from here on answers it.
     submitted.responder.ephemeralByDefault = responder.ephemeralByDefault
     responder = submitted.responder
@@ -37,6 +53,13 @@ internal suspend fun <T : Any> InteractionContext.askForm(
     }
     return answer.value
 }
+
+private fun encode(values: Map<String, String>) =
+    buildJsonObject { values.forEach { (name, value) -> put(name, value) } }.toString()
+
+private fun decode(text: String): Map<String, String> = runCatching {
+    Json.parseToJsonElement(text).jsonObject.mapValues { it.value.jsonPrimitive.content }
+}.getOrDefault(emptyMap())
 
 private fun defaultHint(locale: String?, label: String, required: Boolean): String {
     if (locale == "ko") {

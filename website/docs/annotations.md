@@ -32,6 +32,8 @@ Annotations are in the `annotation` package of their module, such as `io.github.
 | `@Panel("name")` | A message kiwi keeps up to date |
 | `@Subscribe` | A gateway event, chosen by the parameter type |
 | `@ExceptionHandler` | A command, component or modal that threw |
+| `@Variable("name")` | a text with `{name}` is filled in |
+| `@Options("name")` | a form with that menu opens |
 
 ## Options
 
@@ -58,3 +60,13 @@ Annotations are in the `annotation` package of their module, such as `io.github.
 | `@InvokerOnly` | Only the person who caused the message may use the component |
 | `@Ephemeral` | The reply is visible only to the caller |
 | `@UserInstall` | People can add the command to their own account |
+
+## Forms
+
+| Annotation | Purpose |
+|---|---|
+| `@Field(label, placeholder, description, long)` | how an input looks |
+| `@Placeholder("...")` | grey text in an empty input |
+| `@Default("...")` | what is already written |
+| `@Options("name")` | choices read at runtime |
+| `@Remember` | fill in last time's answer |

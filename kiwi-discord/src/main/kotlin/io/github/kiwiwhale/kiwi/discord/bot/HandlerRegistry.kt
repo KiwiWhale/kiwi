@@ -16,6 +16,7 @@ import io.github.kiwiwhale.kiwi.discord.interaction.Routes
 import io.github.kiwiwhale.kiwi.discord.message.Colors
 import io.github.kiwiwhale.kiwi.discord.message.embed
 import io.github.kiwiwhale.kiwi.discord.panel.Panels
+import io.github.kiwiwhale.kiwi.discord.variable.Variables
 import kotlin.reflect.KClass
 import kotlin.reflect.full.findAnnotation
 
@@ -25,6 +26,7 @@ internal class HandlerRegistry(
     private val events: EventHub,
     private val recovery: Recovery,
     private val panels: Panels,
+    private val variables: Variables,
     private val checks: HashMap<KClass<out Annotation>, GuardCheck<Annotation>>,
 ) {
     val commands = ArrayList<CommandDefinition>()
@@ -56,6 +58,7 @@ internal class HandlerRegistry(
                 is Post -> events.subscribePosts(handler, annotation.forum.toList())
                 is ExceptionHandler -> recovery.handlers += errorHandler(handler)
                 is Panel -> panels.register(handler)
+                is Variable, is Options -> variables.register(handler)
                 is TextCommand -> textCommands += textCommand(handler, annotation.name)
             }
         }

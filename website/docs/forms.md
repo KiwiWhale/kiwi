@@ -32,6 +32,28 @@ suspend fun report(context: CommandContext) {
 - A form has 1 to 5 properties, which is Discord's limit for a modal.
 - It has to be the first response, so call it before replying, deferring or slow work, and not after `@Confirm`.
 
+## Choices at runtime, and memory
+
+```kotlin
+@Component
+class Shop {
+    @Options("fruits")
+    fun fruits() = listOf("kiwi", "mango")
+}
+
+@Remember
+data class Order(
+    @Options("fruits") val fruit: String,
+    val memo: String?,
+)
+```
+
+- `@Options` shows what the function of that name returns as a menu (25 at most). The function may take a `User` and a `Member?`, and may be `suspend`.
+- `@Remember` fills in what was sent last time: every input when on the class, one when on a property. It is saved per user in the [store](store); `context.forgetForm<Order>()` drops it.
+- An object you pass wins, then the remembered value, then `@Default`.
+- `@Placeholder` also works on menus (User, Role, Channel, `@Options`, enums).
+- For values such as `{coins}` in texts, see [variables](variables).
+
 ## Prefilled inputs
 
 ```kotlin

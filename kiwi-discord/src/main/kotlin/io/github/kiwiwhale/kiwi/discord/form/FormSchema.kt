@@ -11,6 +11,7 @@ import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
 import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.findAnnotation
+import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
@@ -33,10 +34,17 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
         if (parameters.size !in 1..5) throw KiwiException("A form has 1 to 5 fields, ${type.simpleName} has ${parameters.size}")
         for (parameter in parameters) {
             val kind = kind(parameter)
+            val where = "${type.simpleName}.${parameter.name}"
+            if (parameter.hasAnnotation<Options>() && kind != String::class) {
+                throw KiwiException("$where: @Options picks a String")
+            }
+            if (parameter.hasAnnotation<Placeholder>() && (kind == Boolean::class || kind == Attachment::class)) {
+                throw KiwiException("$where: a checkbox or a file upload has no placeholder")
+            }
             val supported = kind in TYPED || kind in PICKED || kind == Boolean::class || kind.isSubclassOf(Enum::class)
             if (!supported) throw KiwiException("${type.simpleName}.${parameter.name}: a form field can't be ${kind.simpleName}")
-            if (parameter.findAnnotation<Default>() != null && kind !in TYPED) {
-                throw KiwiException("${type.simpleName}.${parameter.name}: @Default fills text and number inputs only")
+            if (parameter.hasAnnotation<Default>() && kind !in TYPED) {
+                throw KiwiException("$where: @Default fills text and number inputs only")
             }
             if (kind.isSubclassOf(Enum::class) && constants(kind).size !in 2..25) {
                 throw KiwiException("${type.simpleName}.${parameter.name}: a choice needs 2 to 25 values")
@@ -44,55 +52,110 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
         }
     }
 
+    /** What has to be looked up before the modal is built. */
+    class Prepared(
+        val placeholders: Map<String, String>,
+        val values: Map<String, String>,
+        val choices: Map<String, List<String>>,
+    )
+
     /**
-     * [hint] writes the placeholder of a text input that has none of its own, and [fill] puts the user
-     * into the text of `@Default`.
+     * [hint] writes the placeholder of a text input that has none of its own, [fill] fills in variables,
+     * [choices] reads an `@Options` list, and [remembered] is what this user sent last time.
      */
-    fun show(
-        modal: ModalBuilder, initial: T?, hint: (label: String, required: Boolean) -> String,
-        fill: (String) -> String,
-    ) {
+    suspend fun prepare(
+        initial: T?, remembered: Map<String, String>,
+        hint: (label: String, required: Boolean) -> String,
+        fill: suspend (String) -> String,
+        choices: suspend (String) -> List<String>,
+    ): Prepared {
+        val placeholders = HashMap<String, String>()
+        val values = HashMap<String, String>()
+        val offered = HashMap<String, List<String>>()
         for (parameter in parameters) {
             val id = parameter.name!!
             val field = parameter.findAnnotation<Field>()
+            val own = parameter.findAnnotation<Placeholder>()?.text?.ifEmpty { null }
+                ?: field?.placeholder?.ifEmpty { null }
+            val kind = kind(parameter)
+            val source = parameter.findAnnotation<Options>()
+            val typed = kind in TYPED && source == null
+            (own?.let { fill(it) } ?: if (typed) hint(label(parameter), required(parameter)) else null)
+                ?.let { placeholders[id] = it.take(if (typed) 100 else 150) }
+            // The object being edited wins, then what was sent last time, then @Default.
+            val current = if (initial != null) valueOf(initial, id)?.let { (it as? Enum<*>)?.name ?: it.toString() }
+            else remembered[id] ?: parameter.findAnnotation<Default>()?.value?.let { fill(it) }
+            current?.let { values[id] = it }
+            source?.let { offered[id] = choices(it.name) }
+        }
+        return Prepared(placeholders, values, offered)
+    }
+
+    /** The first required `@Options` input that has nothing to offer. */
+    fun unfillable(prepared: Prepared): String? = parameters
+        .firstOrNull { required(it) && prepared.choices[it.name]?.isEmpty() == true }
+        ?.let(::label)
+
+    fun show(modal: ModalBuilder, prepared: Prepared) {
+        for (parameter in parameters) {
+            val id = parameter.name!!
             val label = label(parameter)
-            val description = field?.description?.ifEmpty { null }
-            val required = !parameter.type.isMarkedNullable && !parameter.isOptional
-            val current = initial?.let { valueOf(it, id) }
+            val description = parameter.findAnnotation<Field>()?.description?.ifEmpty { null }
+            val required = required(parameter)
+            val placeholder = prepared.placeholders[id]
+            val current = prepared.values[id]
+            val choices = prepared.choices[id]
             val kind = kind(parameter)
             when {
-                kind == Boolean::class -> modal.checkbox(id, label, current == true, description)
+                choices != null -> if (choices.isNotEmpty()) {
+                    modal.select(id, label, placeholder, required = required, description = description) {
+                        choices.forEach { option(it, it, default = it == current) }
+                    }
+                }
+                kind == Boolean::class -> modal.checkbox(id, label, current == "true", description)
                 // Pickers always start empty.
-                kind == User::class -> modal.userSelect(id, label, required = required, description = description)
-                kind == Role::class -> modal.roleSelect(id, label, required = required, description = description)
+                kind == User::class -> modal.userSelect(
+                    id, label, required = required, description = description, placeholder = placeholder,
+                )
+                kind == Role::class -> modal.roleSelect(
+                    id, label, required = required, description = description, placeholder = placeholder,
+                )
                 kind == Channel::class -> modal.channelSelect(
                     id, label, required = required, description = description,
                     types = parameter.findAnnotation<ChannelTypes>()?.value?.toList().orEmpty(),
+                    placeholder = placeholder,
                 )
                 kind == Attachment::class -> modal.files(id, label, required = required, description = description)
                 kind.isSubclassOf(Enum::class) -> {
                     val constants = constants(kind)
-                    if (constants.size <= 10) modal.radio(id, label, required, description) {
-                        constants.forEach { option(it.name, title(it), default = it == current) }
-                    } else modal.select(id, label, required = required, description = description) {
-                        constants.forEach { option(title(it), it.name, default = it == current) }
+                    // Radio buttons have no placeholder, so asking for one makes it a menu.
+                    if (constants.size <= 10 && placeholder == null) modal.radio(id, label, required, description) {
+                        constants.forEach { option(it.name, title(it), default = it.name == current) }
+                    } else modal.select(id, label, placeholder, required = required, description = description) {
+                        constants.forEach { option(it.name, title(it), default = it.name == current) }
                     }
                 }
                 else -> {
-                    val placeholder = (parameter.findAnnotation<Placeholder>()?.text?.ifEmpty { null }
-                        ?: field?.placeholder?.ifEmpty { null }
-                        ?: hint(label, required)).take(100)
                     val maxLength = parameter.findAnnotation<Length>()?.max?.coerceAtMost(4000)
-                    // The object being edited wins over @Default.
-                    val value = if (initial != null) current?.toString()
-                    else parameter.findAnnotation<Default>()?.value?.let(fill)?.take(maxLength ?: 4000)
-                    if (field?.long == true) {
+                    val value = current?.take(maxLength ?: 4000)
+                    if (parameter.findAnnotation<Field>()?.long == true) {
                         modal.paragraph(id, label, required, placeholder, value, maxLength, description)
                     } else {
                         modal.short(id, label, required, placeholder, value, maxLength, description)
                     }
                 }
             }
+        }
+    }
+
+    /** What to keep of this answer for `@Remember`, or null if the form remembers nothing. */
+    fun remembered(context: ModalContext): Map<String, String>? {
+        val whole = type.hasAnnotation<Remember>()
+        val kept = parameters.filter { (whole || it.hasAnnotation<Remember>()) && kind(it) !in PICKED }
+        if (kept.isEmpty()) return null
+        return kept.associate {
+            val id = it.name!!
+            id to if (kind(it) == Boolean::class) context.checked(id).toString() else context.fields[id].orEmpty()
         }
     }
 
@@ -146,6 +209,8 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
         } ?: return null
         return number.takeIf { range == null || it.toDouble() in range.min.toDouble()..range.max.toDouble() }
     }
+
+    private fun required(parameter: KParameter) = !parameter.type.isMarkedNullable && !parameter.isOptional
 
     private fun kind(parameter: KParameter) = parameter.type.classifier as KClass<*>
 

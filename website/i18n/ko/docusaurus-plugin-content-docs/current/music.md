@@ -28,7 +28,7 @@ player.loop = LoopMode.QUEUE
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:2.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:2.1.0")
 }
 ```
 

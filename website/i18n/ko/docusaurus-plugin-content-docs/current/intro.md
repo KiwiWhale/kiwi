@@ -16,6 +16,8 @@ fun main() = kiwi<MyBot>()
 
 시작 코드는 이게 전부입니다. 나머지는 패키지 스캔으로 찾는 컴포넌트입니다.
 
+kiwi가 지키는 여섯 가지 원칙은 [철학](philosophy)에 있습니다.
+
 ## Spring에서 넘어온다면
 
 | Spring | kiwi |

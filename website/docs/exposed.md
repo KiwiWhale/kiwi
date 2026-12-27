@@ -5,7 +5,7 @@ Add it with the driver of your database.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:2.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:2.1.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```
@@ -149,5 +149,5 @@ class Coins(private val database: ExposedDatabase) {
 - Exposed runs a transaction again after an `SQLException`. Send messages after it, not inside it.
 - `create` makes missing tables. It does not change existing ones.
 - SQLite uses one connection, because it allows one writer at a time.
-- Exposed and HikariCP log through SLF4J. Add `runtimeOnly("org.slf4j:slf4j-simple:2.0.17")` to see their logs.
+- Exposed and HikariCP log through SLF4J. Add `runtimeOnly("org.slf4j:slf4j-simple:2.1.07")` to see their logs.
 - To use it next to `kiwi-data`, give both the same `database.url`.

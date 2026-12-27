@@ -27,6 +27,7 @@ import io.github.kiwiwhale.kiwi.discord.internal.int
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import io.github.kiwiwhale.kiwi.discord.panel.Panels
+import io.github.kiwiwhale.kiwi.discord.variable.Variables
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
 import io.github.kiwiwhale.kiwi.store.Store
@@ -62,9 +63,12 @@ class DiscordBot internal constructor(
     private val gatekeeper = Gatekeeper(config.owners, cache, replies, checks)
     private val recovery = Recovery(replies)
     val panels = Panels(client, cache)
+
+    /** The `@Variable` and `@Options` functions. */
+    val variables = Variables(cache)
     private val errors = config.errorChannel?.takeIf { workerNumber == 0 }?.let { ErrorReports(client, it, token) }
     private val hub = EventHub(client, cache, log)
-    private val registry = HandlerRegistry(application, hub, recovery, panels, checks)
+    private val registry = HandlerRegistry(application, hub, recovery, panels, variables, checks)
     private val interactions =
         InteractionDispatcher(application, config, client, rest, registry, gatekeeper, replies, recovery, log)
     private val texts = TextDispatcher(application, config, client, cache, registry, gatekeeper, recovery)

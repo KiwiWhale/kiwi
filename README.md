@@ -13,8 +13,8 @@
 
 <p align="center">
   <a href="https://kiwiwhale.github.io/kiwi/"><b>Documentation</b></a> &nbsp;·&nbsp;
+  <a href="#philosophy">Philosophy</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-  <a href="#why-kiwi">Why kiwi</a> &nbsp;·&nbsp;
   <a href="#compare">Compare</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
   <a href="README.ko.md">한국어</a>
@@ -22,11 +22,22 @@
 
 <br>
 
-<p align="center">A coroutine-native Kotlin framework for Discord bots.<br><b>Write a function. kiwi turns it into a command.</b></p>
+<p align="center">A coroutine-native Kotlin framework for Discord bots.<br><b>You write types and functions. kiwi does the wiring.</b></p>
 
 <p align="center">
   <img src="assets/flow.svg" alt="A Kotlin function annotated with @Command answers the /work slash command in Discord" width="100%">
 </p>
+
+## Philosophy
+
+| | Rule | What it means |
+|:-:|---|---|
+| 1 | **A function is a feature** | Annotate a function and it is a command, a button, a panel or a task. There is nothing to register. |
+| 2 | **The type is the screen** | Parameters become options and a data class becomes a modal. You describe the data, not the Discord JSON. |
+| 3 | **One noun per name** | `@Command`, `@Panel`, `@Task`, `@Variable`. If you can say what it is, you can guess its name. |
+| 4 | **It carries on after a restart** | Tasks, panels, server settings and remembered form answers are saved without extra work. |
+| 5 | **Fail early, in words** | A wrong declaration or a switched-off intent is reported with what to change, as soon as kiwi can see it. |
+| 6 | **Safe unless you say otherwise** | Nobody is pinged by accident, exception text stays in the log, and what users type is never filled with variables. |
 
 ## Quick start
 
@@ -42,8 +53,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.1.0")
     testImplementation(kotlin("test"))
 }
 
@@ -80,58 +91,44 @@ Open the invite link printed in the log and type `/ping`. Or copy the [`template
 > [!NOTE]
 > Keep `.env` out of git. Registration **replaces** the bot's command list with the commands in your code.
 
-## Why kiwi
+## A tour
 
-<table>
-<tr>
-<td width="50%"><b>Functions are commands</b><br>Parameters become options, the return value becomes the reply.</td>
-<td width="50%"><b>Nothing to wire</b><br>Dependency injection, config and registration are built in.</td>
-</tr>
-<tr>
-<td><b>Errors you can act on</b><br>A switched-off privileged intent is named before Discord drops you.</td>
-<td><b>Testable without a token</b><br>The whole bot runs against a fake Discord.</td>
-</tr>
-<tr>
-<td><b>Act on what you have</b><br><code>message.reply()</code>, <code>channel.send()</code>, <code>member.kick()</code>.</td>
-<td><b>Safe by default</b><br>No accidental pings, and exception text never reaches users.</td>
-</tr>
-</table>
-
-### Buttons
-
-```kotlin
-@Component
-class Vote(private val store: Store) {
-    @Command("vote", "Start a vote")
-    fun vote(topic: String) = message {
-        content = topic
-        row {
-            button("vote:yes", "Yes", ButtonStyle.SUCCESS)
-            button("vote:no", "No", ButtonStyle.DANGER)
-        }
-    }
-
-    @Button("vote:{answer}")
-    fun count(answer: String) = "$answer: ${store.increment("vote.$answer")}"
-}
-```
-
-### Forms: a class is the modal
+### A class is the modal
 
 ```kotlin
 enum class Reason { SPAM, ABUSE, OTHER }
 
+@Remember
 data class Report(
-    val title: String,
-    @Field("What happened", long = true) val detail: String?,
+    @Placeholder("In one line") val title: String,
+    @Default("{name}") val writer: String,
+    @Options("rooms") val room: String,
     val reason: Reason = Reason.OTHER,
-    val proof: Attachment?,          // users, roles, channels and files too
 )
 
-@Command("report", "Report something")
-suspend fun report(context: CommandContext) {
-    val report = context.form<Report>("Report") ?: return
-    context.reply("Got ${report.title} (${report.reason})", ephemeral = true)
+@Component
+class Reports {
+    @Options("rooms")
+    fun rooms() = listOf("lobby", "games")
+
+    @Command("report", "Report something")
+    suspend fun report(context: CommandContext) {
+        val report = context.form<Report>("Report") ?: return
+        context.reply("${report.title} (${report.room})", ephemeral = true)
+    }
+}
+```
+
+### Your own variables
+
+```kotlin
+@Component
+class Wallet(private val store: Store) {
+    @Variable("coins")
+    fun coins(user: User) = store.getInt("coins.${user.id}")
+
+    @Command("wallet", "Show my coins")
+    suspend fun wallet(context: CommandContext) = context.fill("{name} has {coins} coins")
 }
 ```
 
@@ -172,32 +169,6 @@ class Reminders(private val client: DiscordClient, private val tasks: Tasks) {
     @Task
     suspend fun deliver(userId: String, text: String) {
         client.directMessage(userId, text)
-    }
-}
-```
-
-### Asking
-
-```kotlin
-@Command("wipe", "Delete everything")
-@Confirm("Really delete everything?")
-fun wipe() = "Gone."
-
-@Command("feedback", "Send feedback")
-suspend fun feedback(context: CommandContext) {
-    val form = context.awaitModal("Send feedback") { short("title", "Title") } ?: return
-    form.reply("Got: ${form.field("title")}")
-}
-```
-
-### Forums
-
-```kotlin
-@Post("workshop")
-suspend fun opened(post: ThreadChannel) {
-    if (post.forum()!!.openPosts(post.ownerId).size > 2) {
-        post.send("You can have two open posts.")
-        post.close()
     }
 }
 ```
@@ -247,6 +218,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 |---|---|
 | **Commands** | slash, user and message menus, text commands, DSL, autocomplete, `/help` |
 | **Interactions** | buttons, menus, modals, polls, `confirm` `paginate` `choose` `awaitModal` |
+| **Forms** | a data class as a modal, `@Placeholder` `@Default` `@Options` `@Remember`, your own `@Variable` |
 | **Guards** | `@RequirePermission` `@RequireRole` `@OwnerOnly` `@Cooldown`, your own with `@Guard` |
 | **Discord** | 63 events, forums, threads, moderation, webhooks, AutoMod, message search |
 | **Application** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, translations, `Store` |
@@ -256,7 +228,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 ## Compare
 
-Checked on 27 December 2026: kiwi 2.0.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0.
+Checked on 27 December 2026: kiwi 2.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0.
 
 | | kiwi | Kord | JDA |
 |---|:-:|:-:|:-:|
@@ -293,12 +265,7 @@ The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Documentation
 
-<table>
-<tr><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/getting-started"><b>Getting started</b></a><br><sub>install and run</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/commands"><b>Commands</b></a><br><sub>options, subcommands</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/components"><b>Components</b></a><br><sub>buttons, modals, layouts</sub></td></tr>
-<tr><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/objects"><b>Objects</b></a><br><sub>reply, send, permissions</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/forum"><b>Forums</b></a><br><sub>posts and tags</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/interactive"><b>Asking and waiting</b></a><br><sub>confirm, pages</sub></td></tr>
-<tr><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/events"><b>Events</b></a><br><sub>@Subscribe</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/actions"><b>Server management</b></a><br><sub>channels, roles</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/cache"><b>Cache</b></a><br><sub>members, permissions</sub></td></tr>
-<tr><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/database"><b>Database</b></a><br><sub>queries, migrations</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/voice"><b>Voice</b></a><br><sub>play and record</sub></td><td width="33%"><a href="https://kiwiwhale.github.io/kiwi/docs/testing"><b>Testing</b></a><br><sub>no token needed</sub></td></tr>
-</table>
+[Getting started](https://kiwiwhale.github.io/kiwi/docs/getting-started) · [Philosophy](https://kiwiwhale.github.io/kiwi/docs/philosophy) · [Commands](https://kiwiwhale.github.io/kiwi/docs/commands) · [Forms](https://kiwiwhale.github.io/kiwi/docs/forms) · [Variables](https://kiwiwhale.github.io/kiwi/docs/variables) · [Panels](https://kiwiwhale.github.io/kiwi/docs/panels) · [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) · [Examples](https://kiwiwhale.github.io/kiwi/examples)
 
 ## Contributing
 

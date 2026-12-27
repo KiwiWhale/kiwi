@@ -5,6 +5,8 @@ import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.discord.settings.GuildSettings
+import io.github.kiwiwhale.kiwi.discord.variable.Variables
+import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwi.i18n.Translations
 import kotlinx.serialization.json.JsonElement
 
@@ -40,6 +42,10 @@ class DiscordClient internal constructor(internal val rest: RestClient) :
 
     @PublishedApi
     internal lateinit var guildSettings: GuildSettings
+
+    internal lateinit var variables: Variables
+
+    internal lateinit var store: Store
 
     internal val directReplies = Waiters<Message>()
 

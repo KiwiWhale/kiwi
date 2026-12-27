@@ -32,6 +32,8 @@
 | `@Panel("name")` | kiwi가 계속 갱신하는 메시지 |
 | `@Subscribe` | 게이트웨이 이벤트. 매개변수 타입으로 고릅니다 |
 | `@ExceptionHandler` | 예외를 던진 명령어, 컴포넌트, 모달 |
+| `@Variable("name")` | 글의 `{name}`을 채울 때 |
+| `@Options("name")` | 그 이름의 메뉴가 있는 폼이 열릴 때 |
 
 ## 옵션
 
@@ -58,3 +60,13 @@
 | `@InvokerOnly` | 메시지를 만든 사람만 컴포넌트를 쓸 수 있습니다 |
 | `@Ephemeral` | 호출한 사람에게만 답이 보입니다 |
 | `@UserInstall` | 사용자가 자기 계정에 명령어를 추가할 수 있습니다 |
+
+## 폼
+
+| 어노테이션 | 역할 |
+|---|---|
+| `@Field(label, placeholder, description, long)` | 칸의 모양 |
+| `@Placeholder("...")` | 빈 칸의 회색 글 |
+| `@Default("...")` | 미리 적혀 있는 값 |
+| `@Options("name")` | 실행 중에 정하는 선택지 |
+| `@Remember` | 지난번 입력을 다시 채움 |

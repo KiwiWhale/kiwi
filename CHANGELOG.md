@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-12-27)
 
+Forms that fill themselves in, your own variables, and a written philosophy.
+
+- `@Variable`: your own `{name}` values, with `fill`, `translate` and `Variables`
+- `@Options`: a menu whose choices are read when the form opens
+- `@Remember`: fill in what the user sent last time, and `forgetForm`
+- `@Placeholder` works on menus too
 - `@Placeholder` for the grey text of a form input, written from the label when there is none
 - `@Default` to fill a form input, with `{name}`, `{username}` and `{id}`
 

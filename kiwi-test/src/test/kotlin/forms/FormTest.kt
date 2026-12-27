@@ -3,6 +3,8 @@ package forms
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
 import io.github.kiwiwhale.kiwi.discord.annotation.*
+import io.github.kiwiwhale.kiwi.discord.context.forgetForm
+import io.github.kiwiwhale.kiwi.discord.context.fill
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
@@ -32,6 +34,16 @@ data class Profile(
     @Default("AAA") @Placeholder("Say something") val bio: String?,
 )
 
+@Remember
+data class Order(
+    @Options("fruits") val fruit: String,
+    @Default("{coins}") val amount: Int,
+    @Placeholder("For {name}") val note: String?,
+    val gift: Boolean = false,
+)
+
+data class Give(@Placeholder("Who?") val target: User, @Placeholder("How big?") val size: Level)
+
 data class Punish(
     val target: User,
     val role: Role?,
@@ -57,6 +69,32 @@ class Forms {
     @Command("profile", "Profile")
     suspend fun profile(context: CommandContext) {
         context.form<Profile>("Profile")
+    }
+
+    var order: Order? = null
+    var stock = listOf("kiwi", "mango")
+
+    @Variable("coins")
+    fun coins(user: User) = if (user.username == "rich") 99 else 5
+
+    @Options("fruits")
+    suspend fun fruits() = stock
+
+    @Command("order", "Order")
+    suspend fun order(context: CommandContext) {
+        order = context.form<Order>("Order of {name}") ?: return
+        context.reply(context.fill("{name} has {coins} {nothing}"))
+    }
+
+    @Command("give", "Give")
+    suspend fun give(context: CommandContext) {
+        context.form<Give>("Give")
+    }
+
+    @Command("forget", "Forget")
+    fun forget(context: CommandContext): String {
+        context.forgetForm<Order>()
+        return "Forgotten"
     }
 
     var punish: Punish? = null
@@ -123,6 +161,51 @@ class FormTest {
             submit(id(shown), "nickname" to "mina")
             run.await()
         }
+    }
+
+    private suspend fun KiwiTestBot.order(vararg answers: Pair<String, Any>): String = coroutineScope {
+        val before = discord.calls.count { ":modal" in it.body.orEmpty() }
+        val run = async { slash("order", user = TestUser(username = "rich")) }
+        withTimeout(5000.milliseconds) {
+            while (discord.calls.count { ":modal" in it.body.orEmpty() } == before) delay(5.milliseconds)
+        }
+        val shown = discord.calls.last { ":modal" in it.body.orEmpty() }.body!!
+        submit(id(shown), *answers)
+        run.await()
+        shown
+    }
+
+    @Test
+    fun variablesOptionsAndMemory() = bot {
+        val first = order("fruit" to "mango", "amount" to "7", "note" to "soon", "gift" to true)
+        listOf("Order of rich", "For rich", "\"value\":\"99\"", "\"value\":\"mango\"").forEach {
+            assertTrue(it in first, "$it in $first")
+        }
+        assertEquals(Order("mango", 7, "soon", true), component<Forms>().order)
+        assertTrue(discord.calls.any { "rich has 99 {nothing}" in it.body.orEmpty() })
+
+        val second = order("fruit" to "mango", "amount" to "7")
+        listOf("\"value\":\"7\"", "\"value\":\"soon\"").forEach { assertTrue(it in second, "$it in $second") }
+
+        assertEquals("Forgotten", slash("forget", user = TestUser(username = "rich")).content)
+        assertTrue("\"value\":\"99\"" in order("fruit" to "kiwi", "amount" to "1"))
+    }
+
+    @Test
+    fun menusTakeAPlaceholder() = bot {
+        coroutineScope {
+            val run = async { slash("give") }
+            val shown = modal()
+            assertTrue("Who?" in shown && "How big?" in shown, shown)
+            run.cancel()
+        }
+    }
+
+    @Test
+    fun saysSoWhenThereIsNothingToChoose() = bot {
+        component<Forms>().stock = emptyList()
+        val answer = slash("order")
+        assertTrue("nothing to choose" in answer.content.orEmpty(), answer.content)
     }
 
     @Test

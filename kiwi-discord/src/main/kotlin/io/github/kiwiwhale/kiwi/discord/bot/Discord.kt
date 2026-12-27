@@ -17,7 +17,7 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
     override val handles = setOf(
         Command::class, UserCommand::class, MessageCommand::class, Button::class, Select::class,
         Modal::class, Autocomplete::class, Subscribe::class, Post::class, ExceptionHandler::class,
-        TextCommand::class, Panel::class,
+        TextCommand::class, Panel::class, Variable::class, Options::class,
     )
 
     override fun create(application: Application, configure: DiscordConfig.() -> Unit): DiscordBot {
@@ -56,6 +56,9 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         application.provide(bot)
         application.provide(bot.client)
         application.provide(bot.panels)
+        application.provide(bot.variables)
+        bot.client.variables = bot.variables
+        bot.client.store = application.container.get<Store>()
         val guildSettings = GuildSettings(application.container.get<Store>())
         bot.client.guildSettings = guildSettings
         application.provide(guildSettings)
