@@ -1,36 +1,16 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
 import io.github.kiwiwhale.kiwi.Application
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.action.reply
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.command.Guards
-import io.github.kiwiwhale.kiwi.discord.command.guards
-import io.github.kiwiwhale.kiwi.discord.context.AutocompleteContext
-import io.github.kiwiwhale.kiwi.discord.context.CommandContext
-import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
-import io.github.kiwiwhale.kiwi.discord.context.Interaction
-import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
-import io.github.kiwiwhale.kiwi.discord.context.ModalContext
-import io.github.kiwiwhale.kiwi.discord.context.Replies
-import io.github.kiwiwhale.kiwi.discord.context.Responder
-import io.github.kiwiwhale.kiwi.discord.context.toMessage
+import io.github.kiwiwhale.kiwi.discord.context.*
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
-import io.github.kiwiwhale.kiwi.discord.interaction.Routes
 import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
-import io.github.kiwiwhale.kiwi.discord.internal.flag
-import io.github.kiwiwhale.kiwi.discord.internal.int
-import io.github.kiwiwhale.kiwi.discord.internal.obj
-import io.github.kiwiwhale.kiwi.discord.internal.objects
-import io.github.kiwiwhale.kiwi.discord.internal.string
-import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
-import io.github.kiwiwhale.kiwi.discord.internal.strings
-import io.github.kiwiwhale.kiwi.discord.message.modal
+import io.github.kiwiwhale.kiwi.discord.internal.*
 import io.github.kiwiwhale.kiwi.log.Log
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
-import java.util.*
 
 /** Routes an interaction to its command, component, modal or autocomplete handler. */
 internal class InteractionDispatcher(

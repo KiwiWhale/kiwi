@@ -1,7 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.Option
 import io.github.kiwiwhale.kiwi.discord.channel.ThreadChannel
 import io.github.kiwiwhale.kiwi.discord.channel.lookUp
 import io.github.kiwiwhale.kiwi.discord.channel.typed

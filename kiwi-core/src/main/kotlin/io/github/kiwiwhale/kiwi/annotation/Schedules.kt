@@ -1,7 +1,5 @@
 package io.github.kiwiwhale.kiwi.annotation
 
-import kotlinx.coroutines.*
-
 /** Runs repeatedly, waiting [interval] after each run. Examples: "30s", "5m", "1h". */
 @HandlerAnnotation
 @Target(AnnotationTarget.FUNCTION)
