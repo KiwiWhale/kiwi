@@ -1,6 +1,7 @@
 import type * as Preset from '@docusaurus/preset-classic';
 import type {Config} from '@docusaurus/types';
 import type {PrismTheme} from 'prism-react-renderer';
+import {version} from './package.json';
 
 const codeTheme: PrismTheme = {
   plain: { color: '#e4efd8', backgroundColor: 'var(--kw-code)' },
@@ -17,6 +18,9 @@ const codeTheme: PrismTheme = {
 
 const repository = 'https://github.com/KiwiWhale/kiwi';
 const korean = process.env.DOCUSAURUS_CURRENT_LOCALE === 'ko';
+const maven = 'https://central.sonatype.com/namespace/io.github.kiwiwhale.kiwi';
+/** The invite link of the project's Discord server. The navbar shows Community once this is filled in. */
+const community = '';
 
 const config: Config = {
   title: 'kiwi',
@@ -32,6 +36,13 @@ const config: Config = {
     locales: ['en', 'ko'],
     localeConfigs: { en: { label: 'English' }, ko: { label: '한국어' } },
   },
+  customFields: { version },
+  themes: [
+    [
+      '@easyops-cn/docusaurus-search-local',
+      { hashed: true, language: ['en', 'ko'], indexBlog: false, highlightSearchTermsOnTargetPage: true },
+    ],
+  ],
   presets: [
     [
       'classic',
@@ -50,6 +61,19 @@ const config: Config = {
       logo: { alt: 'kiwi logo', src: 'img/logo.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
+        { to: '/docs/why', position: 'left', label: 'Why kiwi' },
+        { to: '/examples', position: 'left', label: 'Examples' },
+        {
+          type: 'dropdown',
+          position: 'right',
+          label: `v${version}`,
+          items: [
+            { label: 'Changelog', href: `${repository}/blob/main/CHANGELOG.md` },
+            { label: 'Upgrading to 2.0', to: '/docs/upgrading' },
+            { label: 'Maven Central', href: maven },
+          ],
+        },
+        ...(community ? [{ href: community, label: 'Community', position: 'right' as const }] : []),
         { type: 'localeDropdown', position: 'right' },
         { href: repository, label: 'GitHub', position: 'right' },
       ],
@@ -57,7 +81,7 @@ const config: Config = {
     footer: {
       style: 'dark',
       links: [
-        { label: 'Maven Central', href: 'https://central.sonatype.com/namespace/io.github.kiwiwhale.kiwi' },
+        { label: 'Maven Central', href: maven },
         { label: 'GitHub', href: repository },
       ],
       copyright: korean

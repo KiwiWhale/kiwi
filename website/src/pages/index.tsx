@@ -1,3 +1,4 @@
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Link from '@docusaurus/Link';
 import Translate, {translate} from '@docusaurus/Translate';
 import CodeBlock from '@theme/CodeBlock';
@@ -7,7 +8,6 @@ import Demo from '../components/Demo';
 import WalkingKiwi from '../components/WalkingKiwi';
 import styles from './index.module.css';
 
-const version = '1.1.0';
 
 // The lettering is the one from the banner, static/img/banner.svg.
 const wordmark = 'M98.08 176V75.2h18.144v55.728h2.592l23.616-26.352h23.616l-32.976 34.56L167.2 176h-23.328l-25.056-28.368h-2.592V176Zm78.2 0v-71.424h18.144V176Zm9.072-79.776q-4.896 0-8.28-3.168t-3.384-8.352 3.384-8.352 8.28-3.168q5.04 0 8.352 3.168t3.312 8.352-3.312 8.352-8.352 3.168M217.34 176l-10.08-71.424h18l6.336 59.184h2.592l9.216-59.184h29.088l9.216 59.184h2.592l6.336-59.184h18L298.556 176H268.46l-9.216-59.184h-2.592L247.436 176Zm104.14 0v-71.424h18.144V176Zm9.072-79.776q-4.896 0-8.28-3.168t-3.384-8.352 3.384-8.352 8.28-3.168q5.04 0 8.352 3.168t3.312 8.352-3.312 8.352-8.352 3.168';
@@ -92,6 +92,7 @@ function modules(): Module[] {
 }
 
 function Setup() {
+  const version = useDocusaurusContext().siteConfig.customFields!.version as string;
   const [chosen, setChosen] = useState(['kiwi-discord', 'kiwi-test']);
   const all = modules();
   const guide = translate({ id: 'mod.guide', message: 'Guide' });

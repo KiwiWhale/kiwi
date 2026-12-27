@@ -1,6 +1,6 @@
 {
   "name": "kiwi-docs",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "start": "docusaurus start",
@@ -12,6 +12,7 @@
   "dependencies": {
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "^0.55.3",
     "@fontsource-variable/bricolage-grotesque": "^6.0.0",
     "@fontsource/geist-mono": "^6.0.0",
     "@mdx-js/react": "^3.1.0",

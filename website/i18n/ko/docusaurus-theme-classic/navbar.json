@@ -1,3 +1,20 @@
 {
-  "item.label.Docs": { "message": "문서" }
+  "item.label.Docs": {
+    "message": "문서"
+  },
+  "item.label.Why kiwi": {
+    "message": "왜 kiwi인가"
+  },
+  "item.label.Examples": {
+    "message": "예제"
+  },
+  "item.label.Changelog": {
+    "message": "변경 기록"
+  },
+  "item.label.Upgrading to 2.0": {
+    "message": "2.0으로 올리기"
+  },
+  "item.label.Community": {
+    "message": "커뮤니티"
+  }
 }
