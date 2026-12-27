@@ -8,13 +8,10 @@ import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Role
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
+import io.github.kiwiwhale.kiwi.discord.variable.Variables
 import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
-import kotlin.reflect.full.findAnnotation
-import kotlin.reflect.full.hasAnnotation
-import kotlin.reflect.full.isSubclassOf
-import kotlin.reflect.full.memberProperties
-import kotlin.reflect.full.primaryConstructor
+import kotlin.reflect.full.*
 import kotlin.reflect.jvm.isAccessible
 
 private val TYPED = setOf<KClass<*>>(String::class, Int::class, Long::class, Double::class)
@@ -31,7 +28,7 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
 
     init {
         constructor.isAccessible = true
-        if (parameters.size !in 1..5) throw KiwiException("A form has 1 to 5 fields, ${type.simpleName} has ${parameters.size}")
+        if (parameters.size !in 1..25) throw KiwiException("A form has 1 to 25 fields, ${type.simpleName} has ${parameters.size}")
         for (parameter in parameters) {
             val kind = kind(parameter)
             val where = "${type.simpleName}.${parameter.name}"
@@ -48,6 +45,26 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             }
             if (kind.isSubclassOf(Enum::class) && constants(kind).size !in 2..25) {
                 throw KiwiException("${type.simpleName}.${parameter.name}: a choice needs 2 to 25 values")
+            }
+        }
+    }
+
+    /** How many modals it takes: a modal holds five inputs. */
+    val pages: Int get() = (parameters.size + 4) / 5
+
+    /** Throws for what would only show when someone opens the form: a name no function answers to. */
+    fun check(variables: Variables) {
+        for (parameter in parameters) {
+            val where = "${type.simpleName}.${parameter.name}"
+            parameter.findAnnotation<Options>()?.let {
+                if (!variables.hasOptions(it.name)) throw KiwiException("$where: no @Options function named '${it.name}'")
+            }
+            val texts = listOfNotNull(
+                parameter.findAnnotation<Placeholder>()?.text, parameter.findAnnotation<Field>()?.placeholder,
+                parameter.findAnnotation<Default>()?.value,
+            )
+            texts.firstNotNullOfOrNull(variables::unknownIn)?.let {
+                throw KiwiException("$where: no @Variable named '$it'")
             }
         }
     }
@@ -96,8 +113,8 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
         .firstOrNull { required(it) && prepared.choices[it.name]?.isEmpty() == true }
         ?.let(::label)
 
-    fun show(modal: ModalBuilder, prepared: Prepared) {
-        for (parameter in parameters) {
+    fun show(modal: ModalBuilder, prepared: Prepared, page: Int) {
+        for (parameter in parameters.drop(page * 5).take(5)) {
             val id = parameter.name!!
             val label = label(parameter)
             val description = parameter.findAnnotation<Field>()?.description?.ifEmpty { null }
@@ -149,19 +166,22 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
     }
 
     /** What to keep of this answer for `@Remember`, or null if the form remembers nothing. */
-    fun remembered(context: ModalContext): Map<String, String>? {
+    fun remembered(submitted: List<ModalContext>): Map<String, String>? {
         val whole = type.hasAnnotation<Remember>()
         val kept = parameters.filter { (whole || it.hasAnnotation<Remember>()) && kind(it) !in PICKED }
         if (kept.isEmpty()) return null
         return kept.associate {
             val id = it.name!!
+            val context = submitted[parameters.indexOf(it) / 5]
             id to if (kind(it) == Boolean::class) context.checked(id).toString() else context.fields[id].orEmpty()
         }
     }
 
-    fun read(context: ModalContext): Answer<T> {
+    /** [submitted] holds one context for each page. */
+    fun read(submitted: List<ModalContext>): Answer<T> {
         val arguments = HashMap<KParameter, Any?>()
-        for (parameter in parameters) {
+        for ((index, parameter) in parameters.withIndex()) {
+            val context = submitted[index / 5]
             val id = parameter.name!!
             val kind = kind(parameter)
             if (kind == Boolean::class) {

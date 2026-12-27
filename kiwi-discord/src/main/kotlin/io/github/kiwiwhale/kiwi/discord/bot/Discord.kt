@@ -29,9 +29,23 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
             errorChannel = settings["discord.errorChannel"]?.ifBlank { null }
             settings["discord.workers"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.let(workers::addAll)
+            settings["discord.shards"]?.ifBlank { null }?.let { shards = number(it, "discord.shards") }
+            settings["discord.shardIds"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach {
+                val first = number(it.substringBefore('-'), "discord.shardIds")
+                shardIds.addAll(first..number(it.substringAfter('-'), "discord.shardIds"))
+            }
             settings["discord.owners"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.let(owners::addAll)
             configure()
+        }
+        if (config.shardIds.isNotEmpty()) {
+            if (config.shards <= 0 || config.shardIds.any { it !in 0 until config.shards }) {
+                throw KiwiException("discord.shardIds need discord.shards, the total, and go from 0 to one less")
+            }
+            // Tasks added here are run here, not by the process that holds shard 0 as well.
+            if (0 !in config.shardIds && application.instance.isEmpty()) {
+                application.instance = "shard" + config.shardIds.min()
+            }
         }
         val backend = application.container.find(DiscordBackend::class) as DiscordBackend?
         val token = if (backend != null) "test-token" else config.token?.trim()?.ifEmpty { null }
@@ -67,3 +81,6 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
 }
 
 fun Application.discord(block: DiscordBot.() -> Unit) = plugin(Discord).block()
+
+private fun number(text: String, key: String): Int =
+    text.trim().toIntOrNull() ?: throw KiwiException("$key must be a number: $text")

@@ -1,24 +1,25 @@
 package io.github.kiwiwhale.kiwi.discord.form
 
-import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
-import io.github.kiwiwhale.kiwi.discord.context.awaitModalFrom
-import io.github.kiwiwhale.kiwi.discord.context.rememberKey
+import io.github.kiwiwhale.kiwi.discord.context.*
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
+import io.github.kiwiwhale.kiwi.discord.message.message
 import io.github.kiwiwhale.kiwi.discord.variable.Viewer
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
+import kotlinx.coroutines.*
+import kotlinx.coroutines.selects.select
+import kotlinx.serialization.json.*
 import kotlin.reflect.KClass
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 internal suspend fun <T : Any> InteractionContext.askForm(
     type: KClass<T>, title: String, initial: T?, timeout: Duration,
 ): T? {
     val schema = FormSchema(type)
     val locale = interaction.json.stringOrNull("locale")
-    val viewer = Viewer(user, member, guildId)
+    // Discord closes an interaction after 3 seconds, and it is deferred, too late for a modal, after 2.
+    val viewer = Viewer(user, member, guildId, TimeSource.Monotonic.markNow() + 1500.milliseconds)
     val key = rememberKey(type, user.id)
     val prepared = schema.prepare(
         initial,
@@ -37,13 +38,10 @@ internal suspend fun <T : Any> InteractionContext.askForm(
         )
         return null
     }
-    val shown = client.variables.fill(title, viewer, emptyMap()).take(45)
-    val submitted = awaitModalFrom(interaction, responder, shown, timeout) { schema.show(this, prepared) }
+    val heading = client.variables.fill(title, Viewer(user, member, guildId), emptyMap())
+    val submitted = askPages(schema.pages, heading, timeout, locale) { page -> { schema.show(this, prepared, page) } }
         ?: return null
     schema.remembered(submitted)?.let { client.store[key] = encode(it) }
-    // The submitted modal is a new interaction, and whatever is said from here on answers it.
-    submitted.responder.ephemeralByDefault = responder.ephemeralByDefault
-    responder = submitted.responder
     val answer = schema.read(submitted)
     answer.invalid?.let { label ->
         responder.fail(
@@ -52,6 +50,62 @@ internal suspend fun <T : Any> InteractionContext.askForm(
         )
     }
     return answer.value
+}
+
+// Discord can't answer a modal with another, so a button leads from each page to the next.
+private suspend fun InteractionContext.askPages(
+    pages: Int, title: String, timeout: Duration, locale: String?,
+    page: (Int) -> ModalBuilder.() -> Unit,
+): List<ModalContext>? {
+    val submitted = ArrayList<ModalContext>()
+    var prompt: Responder? = null
+    try {
+        for (index in 0 until pages) {
+            val heading = if (pages > 1) "${title.take(38)} (${index + 1}/$pages)" else title.take(45)
+            val modal = if (index == 0) awaitModalFrom(interaction, responder, heading, timeout, page(index))
+            else {
+                val next = "kiwi:${interaction.id}:page$index"
+                var click = awaitComponent(next, timeout = timeout) {
+                    val step = message {
+                        content = "($index/$pages)"
+                        ephemeral = true
+                        row { button(next, client.translations.find("kiwi.next", locale) ?: if (locale == "ko") "계속" else "Continue") }
+                    }
+                    if (prompt == null) {
+                        prompt = responder
+                        responder.reply(step)
+                    } else {
+                        responder.update(step)
+                    }
+                } ?: return null
+                // A closed modal says nothing, so the button is listened to while the modal is open.
+                var answered: ModalContext? = null
+                while (answered == null) {
+                    val [sent, again] = coroutineScope {
+                        val again = async(start = CoroutineStart.UNDISPATCHED) { awaitComponent(next, timeout = timeout) {} }
+                        val modal = async(start = CoroutineStart.UNDISPATCHED) {
+                            awaitModalFrom(click.interaction, click.responder, heading, timeout, page(index))
+                        }
+                        select {
+                            modal.onAwait { it to null }
+                            again.onAwait { null to it }
+                        }.also { coroutineContext.cancelChildren() }
+                    }
+                    answered = sent
+                    if (sent == null) click = again ?: return null
+                }
+                answered
+            } ?: return null
+            // The submitted modal is a new interaction, and whatever is said from here on answers it.
+            modal.responder.ephemeralByDefault = responder.ephemeralByDefault
+            responder = modal.responder
+            submitted += modal
+        }
+        return submitted
+    } finally {
+        // The button is of no use any more, whether the last page was sent or nobody came back.
+        withContext(NonCancellable) { runCatching { prompt?.delete() } }
+    }
 }
 
 private fun encode(values: Map<String, String>) =

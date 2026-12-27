@@ -29,8 +29,29 @@ suspend fun report(context: CommandContext) {
 - A nullable property, or one with a default, may be left empty.
 - `@Range` and `@Length` check what was typed. When a value doesn't fit, the user is told and `form` returns null. Change the text with `kiwi.invalidField` in a lang file.
 - `context.form("Edit", report)` fills the inputs with an existing object.
-- A form has 1 to 5 properties, which is Discord's limit for a modal.
+- A form has 1 to 25 properties. A modal holds five, so a longer form continues in another one (see below).
 - It has to be the first response, so call it before replying, deferring or slow work, and not after `@Confirm`.
+
+## Long forms
+
+With more than five properties, kiwi asks five at a time, in the order they are written. Discord can't open a modal
+straight from another, so a private **Continue** button leads to the next one, and the title shows `(1/2)`.
+
+- Nothing is returned or remembered until the last page is sent.
+- A modal that was closed by mistake opens again from the same button.
+- The button's text is `kiwi.next` in your [translations](translations).
+
+## Checking a form in a test
+
+A form class is only read when someone opens it. `checkForm` reads it earlier, and fails for a type that can't be asked
+for, or an `@Options` or `{name}` that no function answers to:
+
+```kotlin
+@Test
+fun formsCanBeShown() = kiwiTest<MyBot> {
+    bot.checkForm<Order>()
+}
+```
 
 ## Choices at runtime, and memory
 

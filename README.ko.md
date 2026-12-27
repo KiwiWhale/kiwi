@@ -238,7 +238,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **애플리케이션** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, 번역, `Store` |
 | **데이터** | 마이그레이션이 있는 `kiwi-data`, 또는 HikariCP와 Exposed |
 | **음성** | 재생, 대기열, 녹음, Lavalink, 여러 채널용 워커 봇 |
-| **실행** | 자동 샤딩, 캐시 정책, 실행 가능한 jar 하나 (`shadowJar`) |
+| **실행** | 한 개 또는 여러 프로세스 샤딩, `/health`·`/metrics`, 파일·DB 저장소, 실행 가능한 jar 하나 |
 
 ## 비교
 
@@ -261,7 +261,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 <sub>"—": 해당 프로젝트가 자체 기능으로 안내하지 않는다는 뜻입니다. 별도 라이브러리가 있을 수 있습니다.</sub>
 
-**다른 것이 나은 경우:** Java 8~20이 필요하거나 오랜 실사용 검증이 중요하면 JDA, JavaScript에서 도는 Kotlin이 필요하면 Kord입니다. kiwi는 신생 프로젝트라 커뮤니티가 작고, 대형 봇에서 검증되지 않았으며, 샤드는 한 프로세스에서만 돌립니다.
+**다른 것이 나은 경우:** Java 8~20이 필요하거나 오랜 실사용 검증이 중요하면 JDA, JavaScript에서 도는 Kotlin이 필요하면 Kord입니다. kiwi는 신생 프로젝트라 커뮤니티가 작고, 대형 봇에서 검증되지 않았습니다.
 
 ## 모듈
 
@@ -283,7 +283,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 ## 기여
 
-이슈와 PR을 환영합니다. [CONTRIBUTING.ko.md](CONTRIBUTING.ko.md)를 참고하세요. 배포 방법은 [PUBLISHING.md](PUBLISHING.md)에 있습니다. 영상·화면 공유와 여러 프로세스 샤딩은 아직 지원하지 않습니다.
+이슈와 PR을 환영합니다. [CONTRIBUTING.ko.md](CONTRIBUTING.ko.md)를 참고하세요. 배포 방법은 [PUBLISHING.md](PUBLISHING.md)에 있습니다. 영상·화면 공유는 아직 지원하지 않습니다.
 
 <p align="center">
   <a href="LICENSE">Apache License 2.0</a><br>

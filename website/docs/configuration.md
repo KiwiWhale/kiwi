@@ -29,7 +29,9 @@ Lists are comma separated. A missing required value stops startup.
 | `discord.owners` | Owner ids, comma separated |
 | `discord.workers` | Tokens of [worker bots](workers), comma separated |
 | `discord.prefix` | What text commands start with, `!` by default |
-| `kiwi.store` | Path of the store file |
+| `discord.shards`, `discord.shardIds` | [Split shards](scaling) over processes |
+| `kiwi.store` | Path of the store file, or `database` |
+| `kiwi.metrics.port`, `kiwi.metrics.host` | Serve [`/health` and `/metrics`](scaling#health-and-metrics) |
 | `kiwi.banner` | `false` hides the startup banner |
 
 Everything else is set in the `kiwi<MyBot> { }` block: `intents`, `activity`, `shards`, `registerCommands`,
@@ -47,7 +49,7 @@ class DebugCommands
 
 @Component
 @Profile("!dev")
-class Metrics
+class Tracking
 ```
 
 Several profiles are comma separated. `@Profile` also works on `@Bean` functions.

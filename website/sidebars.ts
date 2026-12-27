@@ -17,7 +17,7 @@ const sidebars: SidebarsConfig = {
     category('Forms', ['forms', 'variables']),
     category('State', ['panels', 'scheduling', 'store', 'settings']),
     category('Discord', ['objects', 'messages', 'events', 'forum', 'actions', 'cache', 'search']),
-    category('Application', ['application', 'configuration', 'plugins']),
+    category('Application', ['application', 'configuration', 'plugins', 'scaling']),
     category('Modules', ['database', 'exposed', 'voice', 'music', 'workers']),
     category('Tools', ['testing']),
     category('Reference', ['annotations', 'upgrading', 'troubleshooting', 'limitations']),

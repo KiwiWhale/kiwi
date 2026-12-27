@@ -39,6 +39,12 @@ class DiscordConfig {
     val invitePermissions: MutableSet<Permission> = linkedSetOf()
     /** 0 uses the number Discord recommends. */
     var shards: Int = 0
+
+    /**
+     * The shards this process runs, when a bot is split over several. Empty runs all of them.
+     * Also `discord.shardIds`, such as `0,1` or `4-7`. Needs [shards] to be the total.
+     */
+    val shardIds: MutableSet<Int> = sortedSetOf()
     var autoDeferAfter: Duration = 2.seconds
 
     /** How many recent messages `bot.cache.message` remembers. 0 turns it off. */

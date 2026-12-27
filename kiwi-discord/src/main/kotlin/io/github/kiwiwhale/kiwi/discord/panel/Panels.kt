@@ -31,6 +31,7 @@ class Panels internal constructor(private val client: DiscordClient, private val
 
     private val log = Log("kiwi.discord")
     private val definitions = LinkedHashMap<String, Definition>()
+    private var mine: (String?) -> Boolean = { true }
     private val mutex = Mutex()
     private val loops = ArrayList<Job>()
     private lateinit var store: Store
@@ -51,7 +52,8 @@ class Panels internal constructor(private val client: DiscordClient, private val
     }
 
     /** Draws every panel once, then those with an interval again and again. */
-    internal fun start(scope: CoroutineScope, saved: Store) {
+    internal fun start(scope: CoroutineScope, saved: Store, mine: (String?) -> Boolean = { true }) {
+        this.mine = mine
         store = saved
         for ((name, definition) in definitions) {
             loops += scope.launch(CurrentClient(client)) {
@@ -118,6 +120,8 @@ class Panels internal constructor(private val client: DiscordClient, private val
 
     private suspend fun update(name: String, definition: Definition, channelId: String) {
         val posted = read(name, channelId) ?: return
+        // Another process has this server, its cache and its panels.
+        if (!mine(posted.guildId)) return
         val message = draw(definition, channelId, posted.guildId) ?: return
         val digest = digest(message)
         if (digest == posted.digest) return

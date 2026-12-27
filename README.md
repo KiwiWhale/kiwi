@@ -224,7 +224,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **Application** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, translations, `Store` |
 | **Data** | `kiwi-data` with migrations, or Exposed with HikariCP |
 | **Voice** | play, queue, record, Lavalink, worker bots for several channels |
-| **Running** | automatic sharding, cache policies, one runnable jar (`shadowJar`) |
+| **Running** | sharding over one or several processes, `/health` and `/metrics`, a file or database store, one runnable jar |
 
 ## Compare
 
@@ -247,7 +247,7 @@ Checked on 27 December 2026: kiwi 2.1.0, [Kord](https://github.com/kordlib/kord)
 
 <sub>"—": the project does not list it as its own feature; a separate library may cover it.</sub>
 
-**Pick something else** if you need Java 8 to 20 or years of production use (JDA), or Kotlin on JavaScript (Kord). kiwi is young, has a small community, is unproven on very large bots, and runs its shards in one process.
+**Pick something else** if you need Java 8 to 20 or years of production use (JDA), or Kotlin on JavaScript (Kord). kiwi is young, has a small community and is unproven on very large bots.
 
 ## Modules
 
@@ -269,7 +269,7 @@ The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Contributing
 
-Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in [PUBLISHING.md](PUBLISHING.md). Video, screen sharing and multi-process sharding are not supported yet.
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in [PUBLISHING.md](PUBLISHING.md). Video and screen sharing are not supported yet.
 
 <p align="center">
   <a href="LICENSE">Apache License 2.0</a><br>

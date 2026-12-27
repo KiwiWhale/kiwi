@@ -82,6 +82,11 @@ internal class Gateway(
     /** Completes on the first READY, or fails if the connection can never succeed. */
     val ready = CompletableDeferred<Unit>()
 
+    /** False from a lost connection until the session is ready or resumed again. */
+    @Volatile
+    var connected = false
+        private set
+
     suspend fun run() {
         try {
             while (true) {
@@ -121,6 +126,7 @@ internal class Gateway(
             throw e
         } finally {
             this.socket = null
+            connected = false
             if (stopping) withContext(NonCancellable) {
                 withTimeoutOrNull(2000) { socket.sendClose(WebSocket.NORMAL_CLOSURE, "shutdown").await() }
             }
@@ -191,6 +197,7 @@ internal class Gateway(
         }
         if (type == "READY" || type == "RESUMED") {
             failures = 0
+            connected = true
             ready.complete(Unit)
         }
         onDispatch(type, data)

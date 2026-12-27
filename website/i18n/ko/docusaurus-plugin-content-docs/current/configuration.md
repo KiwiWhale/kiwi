@@ -28,7 +28,9 @@ class Dice(private val config: GameConfig)
 | `discord.owners` | 쉼표로 구분한 소유자 id |
 | `discord.workers` | [워커 봇](workers) 토큰, 쉼표로 구분 |
 | `discord.prefix` | 텍스트 명령어의 접두사, 기본값 `!` |
-| `kiwi.store` | 저장 파일 경로 |
+| `discord.shards`, `discord.shardIds` | 샤드를 여러 프로세스에 [나누기](scaling) |
+| `kiwi.store` | 저장 파일 경로, 또는 `database` |
+| `kiwi.metrics.port`, `kiwi.metrics.host` | [`/health`와 `/metrics`](scaling) 열기 |
 | `kiwi.banner` | `false`면 시작 배너 숨김 |
 
 나머지는 `kiwi<MyBot> { }` 블록에서 설정합니다: `intents`, `activity`, `shards`, `registerCommands`, `autoDeferAfter`,
@@ -46,7 +48,7 @@ class DebugCommands
 
 @Component
 @Profile("!dev")
-class Metrics
+class Tracking
 ```
 
 여러 프로필은 쉼표로 구분합니다. `@Profile`은 `@Bean` 함수에도 붙일 수 있습니다.

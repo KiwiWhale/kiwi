@@ -61,4 +61,4 @@ Checked on 27 December 2026 against kiwi 2.1.0, [Kord](https://github.com/kordli
 
 "—" means the project does not list it as its own feature; a separate library may cover it.
 
-**Pick something else when** you need Java 8 to 20 or years of production use and answers online (JDA), or Kotlin on JavaScript and close access to the raw API (Kord). kiwi is young, has a small community, has not been proven on very large bots, and runs its shards in one process.
+**Pick something else when** you need Java 8 to 20 or years of production use and answers online (JDA), or Kotlin on JavaScript and close access to the raw API (Kord). kiwi is young, has a small community, has not been proven on very large bots.

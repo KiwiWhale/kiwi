@@ -7,18 +7,27 @@ import io.github.kiwiwhale.kiwi.discord.annotation.Variable
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.User
+import io.github.kiwiwhale.kiwi.log.Log
+import kotlinx.coroutines.*
+import kotlin.time.TimeMark
 
 private val NAME = Regex("\\{(\\w+)}")
 private val BUILT_IN = setOf("name", "username", "id", "server")
 
 /** Who a text is being written for. */
-internal class Viewer(val user: User?, val member: Member?, val guildId: String?)
+internal class Viewer(
+    val user: User?, val member: Member?, val guildId: String?,
+    /** When set, a function that hasn't returned by then is given up on. A form has to open in time. */
+    val deadline: TimeMark? = null,
+)
 
 /**
  * The `@Variable` and `@Options` functions. Inject it into a component to fill texts of your own.
  * Only fill texts that you wrote: what users typed would be able to read your variables.
  */
 class Variables internal constructor(private val cache: Cache) {
+    private val log = Log("kiwi.discord")
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val variables = HashMap<String, Handler>()
     private val options = HashMap<String, Handler>()
 
@@ -60,9 +69,16 @@ class Variables internal constructor(private val cache: Cache) {
         else -> variables[name]?.let { call(it, viewer) }?.toString()
     }
 
+    /** The first `{name}` in [text] that is neither built in nor a `@Variable`. */
+    internal fun unknownIn(text: String): String? =
+        NAME.findAll(text).map { it.groupValues[1] }.firstOrNull { it !in BUILT_IN && it !in variables }
+
+    internal fun hasOptions(name: String) = name in options
+
     internal suspend fun choices(name: String, viewer: Viewer): List<String> {
         val handler = options[name] ?: throw KiwiException("No @Options function named '$name'")
         val result = call(handler, viewer) ?: return emptyList()
+        if (result == "") return emptyList()
         if (result !is Iterable<*>) throw KiwiException("${handler.name}: @Options returns a list")
         return result.map { it.toString() }.filter { it.isNotEmpty() && it.length <= 100 }.distinct().take(25)
     }
@@ -74,6 +90,11 @@ class Variables internal constructor(private val cache: Cache) {
             if (value == null && !it.type.isMarkedNullable) return null
             value
         }
-        return handler.call(arguments)
+        val deadline = viewer.deadline ?: return handler.call(arguments)
+        // Waited for from outside, so that even a function that blocks can be left behind.
+        val running = scope.async(currentCoroutineContext().minusKey(Job)) { handler.call(arguments) }
+        if (withTimeoutOrNull(-deadline.elapsedNow()) { running.join() } != null) return running.await()
+        log.warn("${handler.name} was too slow for a form, which has to open within 3 seconds. Cache what it reads.")
+        return ""
     }
 }

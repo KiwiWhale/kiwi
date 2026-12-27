@@ -45,3 +45,9 @@ Fill only texts that you wrote. A value is inserted once and never filled again,
 :::
 
 A form has to open within 3 seconds, so keep these functions quick.
+
+## Speed
+
+Discord gives a form three seconds to open. A `@Variable` or `@Options` function still running after about 1.5 seconds
+is left behind: its text stays empty, or its menu counts as having no choices, and a warning names the function. Cache
+what takes long to read. Elsewhere, such as in `context.fill`, kiwi waits.

@@ -11,6 +11,7 @@ import io.github.kiwiwhale.kiwi.discord.internal.*
 import io.github.kiwiwhale.kiwi.log.Log
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
+import kotlin.time.TimeSource
 
 /** Routes an interaction to its command, component, modal or autocomplete handler. */
 internal class InteractionDispatcher(
@@ -65,7 +66,7 @@ internal class InteractionDispatcher(
         val context = CommandContext(
             interaction, responder, client, name, options.associateBy { it.string("name") },
         )
-        execute(context, "command:$type:$name", definition.guards, component = false) { definition.execute(context) }
+        execute(context, "command:$type:$name", "command" to name, definition.guards, component = false) { definition.execute(context) }
     }
 
     private fun answers(interaction: Interaction): Map<String, List<String>> = interaction.data.objects("components")
@@ -96,7 +97,7 @@ internal class InteractionDispatcher(
         }
         val [handler, path] = found
         val context = ComponentContext(interaction, responder, client, path)
-        execute(context, "component:${System.identityHashCode(handler)}", handler.guards, component = true) {
+        execute(context, "component:${System.identityHashCode(handler)}", "component" to id.substringBefore(':'), handler.guards, component = true) {
             handler.execute(context)
         }
     }
@@ -114,7 +115,8 @@ internal class InteractionDispatcher(
         if (found == null) return responder.fail(replies.unknown(interaction))
         val [handler, path] = found
         val context = ModalContext(interaction, responder, client, path, answers(interaction))
-        execute(context, "modal:${System.identityHashCode(handler)}", handler.guards, component = false) {
+        val prefix = interaction.data.string("custom_id").substringBefore(':')
+        execute(context, "modal:${System.identityHashCode(handler)}", "modal" to prefix, handler.guards, component = false) {
             handler.execute(context)
         }
     }
@@ -144,12 +146,16 @@ internal class InteractionDispatcher(
     private suspend fun execute(
         context: InteractionContext,
         key: String,
+        // The kind and the name it is counted under. Never a whole custom id, which carries values.
+        counted: Pair<String, String>,
         guards: Guards,
         component: Boolean,
         handler: suspend () -> Any?,
     ) {
         // A form moves the context on to the modal's responder, so it is read each time.
         val first = context.responder
+        val began = TimeSource.Monotonic.markNow()
+        var outcome = "ok"
         try {
             coroutineScope {
                 val timer = launch {
@@ -166,6 +172,7 @@ internal class InteractionDispatcher(
                 // A check of your own may take a while, so it runs with the timer already going.
                 val refused = gatekeeper.refusal(context, key, guards)
                 if (refused != null) {
+                    outcome = "refused"
                     timer.cancel()
                     timer.join()
                     context.responder.fail(refused)
@@ -189,7 +196,12 @@ internal class InteractionDispatcher(
             }
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
+            outcome = "error"
             recovery.recover(context, e)
+        } finally {
+            val labels = arrayOf("type" to counted.first, "name" to counted.second)
+            application.metrics.count("kiwi_interactions_total", *labels, "outcome" to outcome)
+            application.metrics.time("kiwi_interaction_seconds", began.elapsedNow(), *labels)
         }
     }
 }

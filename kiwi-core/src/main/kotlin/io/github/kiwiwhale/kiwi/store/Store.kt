@@ -11,18 +11,14 @@ import kotlin.io.path.bufferedWriter
 import kotlin.io.path.exists
 
 /**
- * A small persistent key-value store, injectable into any component.
- * Every change rewrites the file, so use a database for large or busy data.
+ * A small persistent key-value store, injectable into any component. It is kept in a file unless
+ * `kiwi.store` names another backend: every change rewrites the file, so use a database for busy data.
  */
-class Store(private val path: Path?) {
-    private val values by lazy {
-        Properties().also { properties ->
-            if (path != null && path.exists()) path.bufferedReader().use(properties::load)
-        }
-    }
+class Store(private val backend: StoreBackend) : AutoCloseable {
+    constructor(path: Path?) : this(FileStore(path))
 
     @Synchronized
-    operator fun get(key: String): String? = values.getProperty(key)
+    operator fun get(key: String): String? = backend[key]
 
     fun getInt(key: String, default: Int = 0): Int = get(key)?.toIntOrNull() ?: default
 
@@ -32,25 +28,49 @@ class Store(private val path: Path?) {
 
     @Synchronized
     operator fun set(key: String, value: Any) {
-        values.setProperty(key, value.toString())
-        save()
+        backend[key] = value.toString()
     }
 
     @Synchronized
-    fun remove(key: String) {
-        if (values.remove(key) != null) save()
-    }
+    fun remove(key: String) = backend.remove(key)
 
     /** Reads and writes in one step, so concurrent commands don't lose updates. */
     @Synchronized
-    fun update(key: String, transform: (String?) -> String): String =
-        transform(values.getProperty(key)).also { set(key, it) }
+    fun update(key: String, transform: (String?) -> String): String = transform(get(key)).also { set(key, it) }
 
     @Synchronized
     fun increment(key: String, by: Long = 1): Long = update(key) { ((it?.toLongOrNull() ?: 0) + by).toString() }.toLong()
 
     @Synchronized
-    fun keys(prefix: String = ""): List<String> =
+    fun keys(prefix: String = ""): List<String> = backend.keys(prefix)
+
+    override fun close() = backend.close()
+
+    companion object {
+        fun inMemory() = Store(null as Path?)
+    }
+}
+
+/** A properties file, or only memory when [path] is null. */
+class FileStore(private val path: Path?) : StoreBackend {
+    private val values by lazy {
+        Properties().also { properties ->
+            if (path != null && path.exists()) path.bufferedReader().use(properties::load)
+        }
+    }
+
+    override fun get(key: String): String? = values.getProperty(key)
+
+    override fun set(key: String, value: String) {
+        values.setProperty(key, value)
+        save()
+    }
+
+    override fun remove(key: String) {
+        if (values.remove(key) != null) save()
+    }
+
+    override fun keys(prefix: String): List<String> =
         values.stringPropertyNames().filter { it.startsWith(prefix) }.sorted()
 
     private fun save() {
@@ -63,9 +83,5 @@ class Store(private val path: Path?) {
         } catch (e: AtomicMoveNotSupportedException) {
             Files.move(temporary, target, REPLACE_EXISTING)
         }
-    }
-
-    companion object {
-        fun inMemory() = Store(null)
     }
 }

@@ -19,6 +19,7 @@ import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.event.*
+import io.github.kiwiwhale.kiwi.discord.form.FormSchema
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.guard.GuardCheck
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
@@ -73,7 +74,9 @@ class DiscordBot internal constructor(
         InteractionDispatcher(application, config, client, rest, registry, gatekeeper, replies, recovery, log)
     private val texts = TextDispatcher(application, config, client, cache, registry, gatekeeper, recovery)
     private val registrar = CommandRegistrar(application, config, rest, log)
-    private val shards = Shards(application, config, token, rest, log)
+    private val shards = Shards(
+        application, config, token, rest, log, if (workerNumber == 0) "" else "worker $workerNumber ",
+    )
     private val state = GuildState(cache, log)
 
     private val jobs = SupervisorJob(application.scope.coroutineContext[Job])
@@ -84,6 +87,20 @@ class DiscordBot internal constructor(
 
     /** Servers the bot is in, as far as the gateway has reported. */
     val guildCount: Int get() = state.count
+
+    /**
+     * Whether this process runs shard 0, which is always true unless `discord.shardIds` splits the bot.
+     * `@Every` and `@Cron` run in every process, so check it in those that should run once.
+     */
+    val isPrimary: Boolean get() = shards.primary
+
+    /**
+     * Fails for a form class that could not be shown: a type that can't be asked for, or an `@Options`
+     * or `{name}` that no function answers to. Call it from a test, so users never find out first.
+     */
+    fun <T : Any> checkForm(type: KClass<T>) = FormSchema(type).check(variables)
+
+    inline fun <reified T : Any> checkForm() = checkForm(T::class)
 
     /** Gateway round trip, or null right after connecting. */
     val latency: Duration? get() = shards.latency
@@ -206,10 +223,13 @@ class DiscordBot internal constructor(
         // Printed first: registering to a server fails until the bot has been invited to it.
         val who = if (workerNumber == 0) "the bot" else "worker $workerNumber"
         if (connectGateway) log.info("Invite $who: ${inviteUrl()}")
-        if (config.registerCommands) registrar.register(applicationId, registry.commands)
+        if (config.registerCommands && shards.primary) registrar.register(applicationId, registry.commands)
+        if (workerNumber == 0) application.metrics.gauge("kiwi_guilds") { guildCount }
         if (connectGateway) shards.connect(::receive, stopApplicationOnFailure = workerNumber == 0)
         errors?.start(work)
-        if (workerNumber == 0) panels.start(work, application.container.get<Store>())
+        if (workerNumber == 0) panels.start(work, application.container.get<Store>()) { guildId ->
+            if (guildId == null) shards.primary else shards.holds(guildId)
+        }
         for (worker in workerBots) {
             try {
                 worker.start(emptyList())

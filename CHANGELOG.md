@@ -2,7 +2,14 @@
 
 ## 2.1.0 (2026-12-27)
 
-Forms that fill themselves in, your own variables, and a written philosophy.
+Forms that fill themselves in, your own variables, a written philosophy, and what a bigger bot needs.
+
+- Forms take up to 25 properties, five to a modal, with a button from one to the next
+- `bot.checkForm<T>()` finds a broken form in a test
+- A `@Variable` or `@Options` function that is too slow no longer keeps a form from opening
+- `kiwi.store=database` keeps the store in the database, and `StoreBackend` allows other storage
+- `discord.shardIds` splits the shards over several processes, with `bot.isPrimary`
+- `/health` and `/metrics` through `kiwi.metrics.port`, and `Metrics` for your own numbers
 
 - `@Variable`: your own `{name}` values, with `fill`, `translate` and `Variables`
 - `@Options`: a menu whose choices are read when the form opens

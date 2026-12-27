@@ -1,13 +1,7 @@
 package example.command
 
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.Default
-import io.github.kiwiwhale.kiwi.discord.annotation.Field
-import io.github.kiwiwhale.kiwi.discord.annotation.Options
-import io.github.kiwiwhale.kiwi.discord.annotation.Placeholder
-import io.github.kiwiwhale.kiwi.discord.annotation.Remember
-import io.github.kiwiwhale.kiwi.discord.annotation.Variable
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.context.fill
 import io.github.kiwiwhale.kiwi.discord.entity.User

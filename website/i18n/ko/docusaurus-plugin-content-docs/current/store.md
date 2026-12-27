@@ -11,5 +11,23 @@ class Points(private val store: Store) {
 `Store`에는 `get`, `set`, `remove`, `getInt`, `getLong`, `getBoolean`, `increment`, `update`, `keys(prefix)`가 있습니다.
 `data/store.properties`에 저장되며 `kiwi.store`로 바꿀 수 있습니다. 이 폴더는 git에 올리지 말고 백업하세요.
 
-값이 바뀔 때마다 파일 전체를 다시 쓰고, 한 프로세스만 사용해야 합니다. 데이터가 많거나 자주 바뀌면 데이터베이스
-라이브러리를 추가해 컴포넌트로 감싸세요. 테스트에서는 메모리 저장소를 씁니다.
+값이 바뀔 때마다 파일 전체를 다시 쓰고, 한 프로세스만 사용해야 합니다. 테스트에서는 메모리 저장소를 씁니다.
+
+## 데이터베이스에 저장하기
+
+[데이터베이스 모듈](database)이 있으면 한 줄로 저장소가 `kiwi_store` 테이블로 옮겨 갑니다.
+
+```properties title="kiwi.properties"
+database.url=jdbc:sqlite:data/kiwi.db
+kiwi.store=database
+```
+
+코드는 그대로이고 패널, 예약 작업, 서버별 설정, 폼 기억도 함께 옮겨 갑니다. 처음 한 번은
+`data/store.properties`에 있던 값을 복사합니다.
+
+- 바뀐 값만 한 줄씩 쓰며, 데이터베이스를 함께 쓰는 프로세스끼리 값이 보입니다.
+- `increment`와 `update`는 한 프로세스 안에서만 한 번에 처리됩니다.
+- 호출이 데이터베이스를 기다리므로 봇과 가까운 곳에 두세요.
+
+다른 저장 방식이 필요하면 `StoreBackend`와 `StoreProvider`를 구현해
+`META-INF/services/io.github.kiwiwhale.kiwi.store.StoreProvider`에 적고, `kiwi.store`에 그 이름을 넣으세요.

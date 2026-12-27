@@ -21,7 +21,6 @@ import kotlin.time.toKotlinDuration
 /** A task that is waiting to run. */
 data class ScheduledTask(val id: String, val name: String, val at: Instant, val arguments: List<String>)
 
-private const val PREFIX = "kiwi.task."
 private val TYPES = setOf<KClass<*>>(String::class, Int::class, Long::class, Double::class, Boolean::class)
 
 /**
@@ -34,6 +33,7 @@ class Tasks internal constructor(private val application: Application) {
     private val jobs = ConcurrentHashMap<String, Job>()
     private val running = ConcurrentHashMap.newKeySet<String>()
     private val store: Store get() = application.container.get<Store>()
+    private val prefix get() = application.instance.let { if (it.isEmpty()) "kiwi.task." else "kiwi.task@$it." }
 
     /** Runs the task once [delay] has passed, and returns an id that [cancel] takes. */
     fun after(delay: Duration, name: String, vararg arguments: Any): String =
@@ -50,15 +50,15 @@ class Tasks internal constructor(private val application: Application) {
     /** False when the task has already run, is running or never existed. */
     @Synchronized
     fun cancel(id: String): Boolean {
-        if (id in running || store[PREFIX + id] == null) return false
+        if (id in running || store[prefix + id] == null) return false
         jobs.remove(id)?.cancel()
-        store.remove(PREFIX + id)
+        store.remove(prefix + id)
         return true
     }
 
     /** What is waiting, soonest first. */
     fun scheduled(name: String? = null): List<ScheduledTask> =
-        store.keys(PREFIX).mapNotNull { read(it.removePrefix(PREFIX)) }
+        store.keys(prefix).mapNotNull { read(it.removePrefix(prefix)) }
             .filter { name == null || it.name == name }
             .sortedBy { it.at }
 
@@ -101,14 +101,14 @@ class Tasks internal constructor(private val application: Application) {
         val task = ScheduledTask(UUID.randomUUID().toString().take(13), name, at, arguments.map { it.toString() })
         synchronized(this) {
             val parts = listOf(name, at.toEpochMilli().toString()) + task.arguments
-            store[PREFIX + task.id] = parts.joinToString("|") { URLEncoder.encode(it, Charsets.UTF_8) }
+            store[prefix + task.id] = parts.joinToString("|") { URLEncoder.encode(it, Charsets.UTF_8) }
             launch(task)
         }
         return task.id
     }
 
     private fun read(id: String): ScheduledTask? {
-        val parts = store[PREFIX + id]?.split('|')?.map { URLDecoder.decode(it, Charsets.UTF_8) } ?: return null
+        val parts = store[prefix + id]?.split('|')?.map { URLDecoder.decode(it, Charsets.UTF_8) } ?: return null
         val millis = parts.getOrNull(1)?.toLongOrNull() ?: return null
         return ScheduledTask(id, parts[0], Instant.ofEpochMilli(millis), parts.drop(2))
     }
@@ -132,7 +132,7 @@ class Tasks internal constructor(private val application: Application) {
 
     private suspend fun run(task: ScheduledTask, handler: Handler) {
         synchronized(this) {
-            if (store[PREFIX + task.id] == null) return
+            if (store[prefix + task.id] == null) return
             running.add(task.id)
         }
         try {
@@ -154,7 +154,7 @@ class Tasks internal constructor(private val application: Application) {
             log.error("${handler.name} failed", e)
         }
         synchronized(this) {
-            store.remove(PREFIX + task.id)
+            store.remove(prefix + task.id)
             running.remove(task.id)
             jobs.remove(task.id)
         }

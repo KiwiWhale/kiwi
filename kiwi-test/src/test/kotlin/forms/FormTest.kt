@@ -1,11 +1,12 @@
 package forms
 
+import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
 import io.github.kiwiwhale.kiwi.discord.annotation.*
-import io.github.kiwiwhale.kiwi.discord.context.forgetForm
-import io.github.kiwiwhale.kiwi.discord.context.fill
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
+import io.github.kiwiwhale.kiwi.discord.context.fill
+import io.github.kiwiwhale.kiwi.discord.context.forgetForm
 import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
 import io.github.kiwiwhale.kiwi.test.TestUser
@@ -16,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -43,6 +45,15 @@ data class Order(
 )
 
 data class Give(@Placeholder("Who?") val target: User, @Placeholder("How big?") val size: Level)
+
+data class Slow(@Default("{slow}") val name: String)
+
+data class Signup(
+    val first: String, val second: String, val third: String, val fourth: String, val fifth: String,
+    val sixth: String, val seventh: Int,
+)
+
+data class Broken(@Default("{nope}") val name: String)
 
 data class Punish(
     val target: User,
@@ -95,6 +106,25 @@ class Forms {
     fun forget(context: CommandContext): String {
         context.forgetForm<Order>()
         return "Forgotten"
+    }
+
+    var signup: Signup? = null
+
+    @Command("signup", "Sign up")
+    suspend fun signup(context: CommandContext) {
+        signup = context.form<Signup>("Sign up") ?: return
+        context.reply("Welcome ${signup!!.first}")
+    }
+
+    @Variable("slow")
+    fun slow(): String {
+        Thread.sleep(2500)
+        return "late"
+    }
+
+    @Command("slow", "Slow")
+    suspend fun slowForm(context: CommandContext) {
+        context.form<Slow>("Slow")
     }
 
     var punish: Punish? = null
@@ -206,6 +236,62 @@ class FormTest {
         component<Forms>().stock = emptyList()
         val answer = slash("order")
         assertTrue("nothing to choose" in answer.content.orEmpty(), answer.content)
+    }
+
+    @Test
+    fun aLongFormTakesTwoModals() = bot {
+        coroutineScope {
+            val run = async { slash("signup") }
+            val one = modal()
+            assertTrue("Sign up (1/2)" in one, one)
+            val next = async { awaitComponents() }
+            submit(id(one), "first" to "a", "second" to "b", "third" to "c", "fourth" to "d", "fifth" to "e")
+            val button = next.await().single()
+            val two = click(button)
+            val shown = two.calls.first { ":modal" in it.body.orEmpty() }.body!!
+            assertTrue("Sign up (2/2)" in shown, shown)
+            val answer = submit(Regex("kiwi:[^\"]*:modal").find(shown)!!.value, "sixth" to "f", "seventh" to "7")
+            run.await()
+            assertTrue("Welcome a" in discord.calls.joinToString { it.body.orEmpty() }, answer.content)
+        }
+        assertEquals(Signup("a", "b", "c", "d", "e", "f", 7), component<Forms>().signup)
+    }
+
+    @Test
+    fun aClosedSecondModalCanBeOpenedAgain() = bot {
+        coroutineScope {
+            val run = async { slash("signup") }
+            val one = modal()
+            val next = async { awaitComponents() }
+            submit(id(one), "first" to "a", "second" to "b", "third" to "c", "fourth" to "d", "fifth" to "e")
+            val button = next.await().single()
+            click(button)
+            // Closed without sending: Discord says nothing. Pressing again gives a new modal.
+            val again = click(button)
+            val shown = again.calls.first { ":modal" in it.body.orEmpty() }.body!!
+            submit(Regex("kiwi:[^\"]*:modal").find(shown)!!.value, "sixth" to "f", "seventh" to "7")
+            run.await()
+        }
+        assertEquals("f", component<Forms>().signup?.sixth)
+    }
+
+    @Test
+    fun checkFormFindsWhatWouldOnlyFailLater() = bot {
+        bot.checkForm<Order>()
+        val error = assertFailsWith<KiwiException> { bot.checkForm<Broken>() }
+        assertTrue("nope" in error.message.orEmpty())
+    }
+
+    @Test
+    fun aSlowVariableDoesNotStopTheFormFromOpening() = bot {
+        coroutineScope {
+            val started = System.currentTimeMillis()
+            val run = async { slash("slow") }
+            val shown = modal()
+            assertTrue(System.currentTimeMillis() - started < 2400)
+            assertTrue("late" !in shown, shown)
+            run.cancel()
+        }
     }
 
     @Test
