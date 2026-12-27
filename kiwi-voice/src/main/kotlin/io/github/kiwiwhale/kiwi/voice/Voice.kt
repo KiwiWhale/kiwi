@@ -100,7 +100,7 @@ class Voice internal constructor(
                 ?: throw KiwiException("Could not join voice. Check the bot's Connect permission for that channel")
             joined = true
         } finally {
-            if (!joined) kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { close(connection) }
+            if (!joined) withContext(NonCancellable) { close(connection) }
         }
         log.info("Joined voice channel $channelId")
         return connection
