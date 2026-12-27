@@ -27,6 +27,11 @@ data class Report(
     val urgent: Boolean = false,
 )
 
+data class Profile(
+    @Default("{name}") val nickname: String,
+    @Default("AAA") @Placeholder("Say something") val bio: String?,
+)
+
 data class Punish(
     val target: User,
     val role: Role?,
@@ -47,6 +52,11 @@ class Forms {
         last = context.form<Report>("Report")
         finished = true
         last?.let { context.reply("Got ${it.title}") }
+    }
+
+    @Command("profile", "Profile")
+    suspend fun profile(context: CommandContext) {
+        context.form<Profile>("Profile")
     }
 
     var punish: Punish? = null
@@ -88,6 +98,31 @@ class FormTest {
             assertEquals("Got Spam", answer.content)
         }
         assertEquals(Report("Spam", null, 4, Level.VERY_HIGH, true), component<Forms>().last)
+    }
+
+    @Test
+    fun writesAPlaceholderWhereThereIsNone() = bot {
+        coroutineScope {
+            val run = async { slash("report") }
+            val shown = modal()
+            assertTrue("Enter title\"" in shown, shown)
+            assertTrue("Enter what happened (optional)" in shown, shown)
+            submit(id(shown), "title" to "A", "count" to "1")
+            run.await()
+        }
+    }
+
+    @Test
+    fun fillsTheInputFromDefault() = bot {
+        coroutineScope {
+            val run = async { slash("profile", user = TestUser(username = "mina")) }
+            val shown = modal()
+            listOf("\"value\":\"mina\"", "\"value\":\"AAA\"", "Say something").forEach {
+                assertTrue(it in shown, shown)
+            }
+            submit(id(shown), "nickname" to "mina")
+            run.await()
+        }
     }
 
     @Test

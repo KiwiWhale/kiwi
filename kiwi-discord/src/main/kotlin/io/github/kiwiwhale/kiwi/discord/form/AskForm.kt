@@ -10,17 +10,46 @@ internal suspend fun <T : Any> InteractionContext.askForm(
     type: KClass<T>, title: String, initial: T?, timeout: Duration,
 ): T? {
     val schema = FormSchema(type)
-    val submitted = awaitModalFrom(interaction, responder, title, timeout) { schema.show(this, initial) } ?: return null
+    val locale = interaction.json.stringOrNull("locale")
+    val submitted = awaitModalFrom(interaction, responder, title, timeout) {
+        schema.show(
+            this, initial,
+            hint = { label, required ->
+                val key = if (required) "kiwi.placeholder" else "kiwi.placeholderOptional"
+                client.translations.find(key, locale, "field" to label) ?: defaultHint(locale, label, required)
+            },
+            fill = { text ->
+                text.replace("{name}", member?.displayName ?: user.displayName)
+                    .replace("{username}", user.username)
+                    .replace("{id}", user.id)
+            },
+        )
+    } ?: return null
     // The submitted modal is a new interaction, and whatever is said from here on answers it.
     submitted.responder.ephemeralByDefault = responder.ephemeralByDefault
     responder = submitted.responder
     val answer = schema.read(submitted)
     answer.invalid?.let { label ->
-        val locale = interaction.json.stringOrNull("locale")
         responder.fail(
             client.translations.find("kiwi.invalidField", locale, "field" to label)
                 ?: "Check the value of \"$label\" and try again.",
         )
     }
     return answer.value
+}
+
+private fun defaultHint(locale: String?, label: String, required: Boolean): String {
+    if (locale == "ko") {
+        val last = label.last()
+        val text = when {
+            last !in '가'..'힣' -> "$label 입력"
+            last == '요' || last == '까' -> "여기에 입력해 주세요"
+            (last - '가') % 28 == 0 -> "${label}를 입력해 주세요"
+            else -> "${label}을 입력해 주세요"
+        }
+        return if (required) text else "$text (선택)"
+    }
+    // "What happened" reads on as "Enter what happened", while "ID" keeps its capitals.
+    val named = if (label.getOrNull(1)?.isUpperCase() == true) label else label.replaceFirstChar { it.lowercase() }
+    return if (required) "Enter $named" else "Enter $named (optional)"
 }

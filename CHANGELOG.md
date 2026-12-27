@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `@Placeholder` for the grey text of a form input, written from the label when there is none
+- `@Default` to fill a form input, with `{name}`, `{username}` and `{id}`
+
 ## 2.0.0 (2026-12-27)
 
 Forms, panels and tasks, and every module sorted into packages.

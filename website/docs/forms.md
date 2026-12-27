@@ -32,6 +32,28 @@ suspend fun report(context: CommandContext) {
 - A form has 1 to 5 properties, which is Discord's limit for a modal.
 - It has to be the first response, so call it before replying, deferring or slow work, and not after `@Confirm`.
 
+## Prefilled inputs
+
+```kotlin
+data class Profile(
+    @Default("{name}") val nickname: String,
+    @Default("AAA") val code: String?,
+)
+```
+
+The text that is already in the input when the form opens. `{name}` is the user's name in this server, `{username}` the account name and `{id}` the user's id. It works on text and number inputs, and an object passed to `context.form("Edit", profile)` wins over it.
+
+## Placeholders
+
+```kotlin
+data class Profile(
+    @Placeholder("Tell us your name") val name: String,
+    val bio: String?,
+)
+```
+
+The grey text in an empty input. Without it kiwi writes one from the label, adding `(optional)` where the property is nullable or has a default. Change the automatic text with `kiwi.placeholder` and `kiwi.placeholderOptional` (`{field}`) in a lang file.
+
 ## Picking people and files
 
 ```kotlin

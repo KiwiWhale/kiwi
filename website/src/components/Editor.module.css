@@ -1,0 +1,16 @@
+.editor { display: grid; flex: 1; }
+.editor pre, .editor textarea {
+  grid-area: 1 / 1; box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 0.9rem 1rem;
+  border: 0; border-radius: 0; font: 0.76rem/1.7 var(--ifm-font-family-monospace); letter-spacing: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; font-variant-ligatures: none;
+}
+.editor pre { background: transparent !important; color: #f4fbe4; }
+.editor textarea {
+  resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: #f4fbe4;
+}
+.editor textarea:focus-visible { outline: 2px solid var(--kw-green); outline-offset: -2px; }
+.editor textarea::selection { background: rgba(155, 211, 63, 0.35); }
+/* iOS zooms into anything smaller than 16px when it is focused. */
+@media (pointer: coarse) {
+  .editor pre, .editor textarea { font-size: 16px; }
+}

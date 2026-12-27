@@ -1,10 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.form
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.ChannelTypes
-import io.github.kiwiwhale.kiwi.discord.annotation.Field
-import io.github.kiwiwhale.kiwi.discord.annotation.Length
-import io.github.kiwiwhale.kiwi.discord.annotation.Range
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.ModalContext
 import io.github.kiwiwhale.kiwi.discord.entity.Attachment
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
@@ -38,13 +35,23 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             val kind = kind(parameter)
             val supported = kind in TYPED || kind in PICKED || kind == Boolean::class || kind.isSubclassOf(Enum::class)
             if (!supported) throw KiwiException("${type.simpleName}.${parameter.name}: a form field can't be ${kind.simpleName}")
+            if (parameter.findAnnotation<Default>() != null && kind !in TYPED) {
+                throw KiwiException("${type.simpleName}.${parameter.name}: @Default fills text and number inputs only")
+            }
             if (kind.isSubclassOf(Enum::class) && constants(kind).size !in 2..25) {
                 throw KiwiException("${type.simpleName}.${parameter.name}: a choice needs 2 to 25 values")
             }
         }
     }
 
-    fun show(modal: ModalBuilder, initial: T?) {
+    /**
+     * [hint] writes the placeholder of a text input that has none of its own, and [fill] puts the user
+     * into the text of `@Default`.
+     */
+    fun show(
+        modal: ModalBuilder, initial: T?, hint: (label: String, required: Boolean) -> String,
+        fill: (String) -> String,
+    ) {
         for (parameter in parameters) {
             val id = parameter.name!!
             val field = parameter.findAnnotation<Field>()
@@ -72,12 +79,17 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
                     }
                 }
                 else -> {
-                    val placeholder = field?.placeholder?.ifEmpty { null }
+                    val placeholder = (parameter.findAnnotation<Placeholder>()?.text?.ifEmpty { null }
+                        ?: field?.placeholder?.ifEmpty { null }
+                        ?: hint(label, required)).take(100)
                     val maxLength = parameter.findAnnotation<Length>()?.max?.coerceAtMost(4000)
+                    // The object being edited wins over @Default.
+                    val value = if (initial != null) current?.toString()
+                    else parameter.findAnnotation<Default>()?.value?.let(fill)?.take(maxLength ?: 4000)
                     if (field?.long == true) {
-                        modal.paragraph(id, label, required, placeholder, current?.toString(), maxLength, description)
+                        modal.paragraph(id, label, required, placeholder, value, maxLength, description)
                     } else {
-                        modal.short(id, label, required, placeholder, current?.toString(), maxLength, description)
+                        modal.short(id, label, required, placeholder, value, maxLength, description)
                     }
                 }
             }

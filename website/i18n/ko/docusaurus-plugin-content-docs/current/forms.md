@@ -32,6 +32,28 @@ suspend fun report(context: CommandContext) {
 - 프로퍼티는 1~5개입니다. Discord 모달의 제한입니다.
 - 첫 응답이어야 하므로 답장, defer, 오래 걸리는 작업보다 먼저 호출하고, `@Confirm`과 함께 쓰지 않습니다.
 
+## 미리 채우기
+
+```kotlin
+data class Profile(
+    @Default("{name}") val nickname: String,
+    @Default("AAA") val code: String?,
+)
+```
+
+창이 열릴 때 칸에 미리 적혀 있는 글입니다. `{name}`은 서버에서의 이름, `{username}`은 계정 이름, `{id}`는 사용자 ID입니다. 텍스트와 숫자 칸에만 쓸 수 있고, `context.form("Edit", profile)`처럼 객체를 넘기면 그 값이 우선합니다.
+
+## 힌트 문구
+
+```kotlin
+data class Profile(
+    @Placeholder("이름을 입력해주세요.") val name: String,
+    val bio: String?,
+)
+```
+
+빈 칸에 회색으로 보이는 글입니다. 적지 않으면 kiwi가 라벨로 만들어 줍니다. 필수가 아닌 칸(nullable이거나 기본값이 있는 칸)에는 `(선택)`이 붙습니다. 자동 문구는 lang 파일의 `kiwi.placeholder`, `kiwi.placeholderOptional`(`{field}`)로 바꿉니다.
+
 ## 사람과 파일 고르기
 
 ```kotlin

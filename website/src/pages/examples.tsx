@@ -1,91 +1,132 @@
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import {type FormEvent, type ReactNode, useState} from 'react';
 import chat from '../components/Demo.module.css';
+import Editor from '../components/Editor';
+import {
+  type Input,
+  Problem,
+  readForm,
+  readPanel,
+  readPoll,
+  readReminder,
+  type Reply,
+  type Scope
+} from '../components/playground';
 import styles from './examples.module.css';
 
 function words(korean: boolean) {
   return korean
     ? {
         title: '예제',
-        lead: '2.0의 새 기능입니다. 오른쪽 채팅을 직접 눌러 보세요.',
+        lead: '코드를 고치고 실행해 보세요. 오른쪽 채팅이 그대로 바뀝니다.',
+        note: '브라우저에서 Kotlin을 컴파일하지는 않고, 선언을 읽어서 화면을 만듭니다. @Placeholder와 @Default는 2.0.1부터 쓸 수 있습니다.',
         guide: '문서 보기',
-        you: '나',
+        run: '실행',
+        reset: '처음으로',
+        edit: '코드 편집',
+        you: '미나',
         send: '보내기',
         submit: '제출',
         cancel: '취소',
+        pick: '선택하세요',
         privately: '나에게만 보입니다',
         edited: '(수정됨)',
-        formTitle: '폼: 클래스가 곧 모달',
-        formText: 'data class의 프로퍼티가 입력 칸이 되고, 채워진 객체로 돌아옵니다.',
-        report: '신고',
-        subject: '제목',
-        detail: '무슨 일인가요',
-        reason: '이유',
-        reasons: ['Spam', 'Abuse', 'Other'],
-        example: '광고가 계속 올라와요',
-        received: (title: string, reason: string) => `접수했습니다: ${title} (${reason})`,
-        panelTitle: '패널: 스스로 갱신되는 메시지',
-        panelText: '한 번 올리면 같은 메시지를 계속 고칩니다. 내용이 바뀔 때만 Discord를 호출합니다.',
-        status: 'Status',
-        servers: 'Servers',
         join: '새 서버에 초대',
-        taskTitle: '예약 작업: 재시작해도 유지',
-        taskText: '나중에 할 일을 예약합니다. 봇을 다시 켜도 남아 있습니다.',
-        remindText: '물 마시기',
-        will: '1시간 뒤에 알려 드릴게요.',
         restart: '봇 재시작',
         restarted: '봇을 다시 켰습니다. 예약은 그대로입니다.',
-        skip: '1시간 뒤로',
+        skip: '시간 건너뛰기',
+        water: '물 마시기',
+        task: '보낼 내용',
+        sections: {
+          forms: ['폼: 클래스가 곧 모달', 'data class의 프로퍼티가 입력 칸이 되고, 채워진 객체로 돌아옵니다.'],
+          pickers: ['사람과 역할 고르기', '타입을 User나 Role로 쓰면 선택 메뉴가 됩니다.'],
+          panels: ['패널: 스스로 갱신되는 메시지', '한 번 올리면 같은 메시지를 계속 고칩니다.'],
+          buttons: ['버튼', '버튼의 id와 같은 @Button 함수가 눌림을 받습니다.'],
+          tasks: ['예약 작업: 재시작해도 유지', '나중에 할 일을 예약합니다. 봇을 다시 켜도 남아 있습니다.'],
+        },
+        problems: {
+          bracket: '괄호가 닫히지 않았어요',
+          class: 'data class를 찾지 못했어요',
+          count: '폼의 프로퍼티는 1~5개예요. 지금: ',
+          property: '프로퍼티를 읽지 못했어요: ',
+          type: '폼에 쓸 수 없는 타입이에요: ',
+          default: '@Default는 텍스트와 숫자 칸에만 써요: ',
+          form: 'context.form<…>("제목")이 필요해요',
+          panel: '@Panel("이름")이 필요해요',
+          every: 'every는 5s 이상이어야 해요: ',
+          unknownPanel: '이 이름의 @Panel이 없어요: ',
+          button: 'button("id", "이름")이 필요해요',
+          handler: '이 버튼을 처리하는 @Button이 없어요: ',
+          after: 'tasks.after(…)가 필요해요',
+          task: '@Task 함수가 필요해요',
+          message: 'client.directMessage(userId, …)가 필요해요',
+        },
       }
     : {
         title: 'Examples',
-        lead: 'What is new in 2.0. The chat on the right works, so try it.',
+        lead: 'Change the code and run it. The chat on the right follows.',
+        note: 'Kotlin is not compiled in your browser: the page reads the declarations and draws them. @Placeholder and @Default arrive in 2.0.1.',
         guide: 'Read the guide',
-        you: 'you',
+        run: 'Run',
+        reset: 'Reset',
+        edit: 'Edit the code',
+        you: 'mina',
         send: 'Send',
         submit: 'Submit',
         cancel: 'Cancel',
+        pick: 'Choose one',
         privately: 'Only you can see this',
         edited: '(edited)',
-        formTitle: 'Forms: a class is the modal',
-        formText: 'Each property of a data class becomes an input, and you get the object back.',
-        report: 'Report',
-        subject: 'Title',
-        detail: 'What happened',
-        reason: 'Reason',
-        reasons: ['Spam', 'Abuse', 'Other'],
-        example: 'Someone keeps posting ads',
-        received: (title: string, reason: string) => `Got ${title} (${reason})`,
-        panelTitle: 'Panels: a message that stays current',
-        panelText: 'Posted once, then edited in place. Discord is only called when something changed.',
-        status: 'Status',
-        servers: 'Servers',
         join: 'Add to a server',
-        taskTitle: 'Tasks: later, even after a restart',
-        taskText: 'Schedule work for later. It is still there when the bot comes back.',
-        remindText: 'Drink water',
-        will: "I'll remind you in 1 hour.",
         restart: 'Restart the bot',
         restarted: 'The bot is back. The reminder is still waiting.',
-        skip: 'Skip 1 hour',
+        skip: 'Skip ahead',
+        water: 'Drink water',
+        task: 'What to send',
+        sections: {
+          forms: ['Forms: a class is the modal', 'Each property of a data class becomes an input, and you get the object back.'],
+          pickers: ['Picking people and roles', 'Type a property as User or Role and it becomes a menu.'],
+          panels: ['Panels: a message that stays current', 'Posted once, then edited in place.'],
+          buttons: ['Buttons', 'The @Button function with the same id gets the click.'],
+          tasks: ['Tasks: later, even after a restart', 'Schedule work for later. It is still there when the bot comes back.'],
+        },
+        problems: {
+          bracket: 'A bracket is not closed',
+          class: 'No data class found',
+          count: 'A form has 1 to 5 properties. Now: ',
+          property: "Can't read the property: ",
+          type: "A form field can't be ",
+          default: '@Default fills text and number inputs only: ',
+          form: 'context.form<…>("Title") is missing',
+          panel: '@Panel("name") is missing',
+          every: 'every is 5s at least: ',
+          unknownPanel: 'No @Panel named ',
+          button: 'button("id", "label") is missing',
+          handler: 'No @Button handles ',
+          after: 'tasks.after(…) is missing',
+          task: 'A @Task function is missing',
+          message: 'client.directMessage(userId, …) is missing',
+        },
       };
 }
 
 type Words = ReturnType<typeof words>;
+type SceneProps = {code: string; w: Words; korean: boolean};
 
-function Message({you, name, used, children}: {you?: boolean; name?: string; used?: string; children: ReactNode}) {
+const userOf = (w: Words): Scope => ({user: w.you, name: w.you, username: 'mina', id: '100'});
+
+function Message({used, children}: {used?: string; children: ReactNode}) {
   const logo = useBaseUrl('img/logo.svg');
   return (
     <li className={chat.message}>
-      {you ? <span className={chat.avatar} aria-hidden="true" /> : <img className={chat.avatar} src={logo} alt="" />}
+      <img className={chat.avatar} src={logo} alt="" />
       <div>
         <div className={chat.author}>
-          <strong>{you ? name : 'kiwi'}</strong>
-          {!you && <span className={chat.botTag}>bot</span>}
+          <strong>kiwi</strong>
+          <span className={chat.botTag}>bot</span>
           {used && <span className={chat.used}>{used}</span>}
         </div>
         {children}
@@ -94,15 +135,80 @@ function Message({you, name, used, children}: {you?: boolean; name?: string; use
   );
 }
 
-function FormScene({w}: {w: Words}) {
+function Embed({title, fields}: {title?: string; fields?: [string, string][]}) {
+  return (
+    <div className={styles.embed}>
+      {title && <strong>{title}</strong>}
+      {fields?.map(([name, value], i) => (
+        <div key={i}>
+          <span>{name}</span>
+          {value}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const members = ['mina', 'jun', 'sora'];
+const roles = ['Mod', 'Member'];
+
+function Control({input, w, value, onChange}: {input: Input; w: Words; value: string; onChange: (v: string) => void}) {
+  const common = {required: input.required, value, placeholder: input.placeholder};
+  if (input.type === 'checkbox') {
+    return <input type="checkbox" checked={value === 'true'} onChange={(e) => onChange(String(e.target.checked))} />;
+  }
+  if (input.type === 'choice') {
+    return (
+      <span className={styles.radios}>
+        {input.options.map((option) => (
+          <label key={option.value}>
+            <input
+              type="radio"
+              name={input.name}
+              required={input.required}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </span>
+    );
+  }
+  if (input.type === 'user' || input.type === 'role' || input.type === 'channel') {
+    const options = input.type === 'user' ? members : input.type === 'role' ? roles : ['general'];
+    return (
+      <select className={chat.select} required={input.required} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{w.pick}</option>
+        {options.map((option) => <option key={option}>{option}</option>)}
+      </select>
+    );
+  }
+  if (input.type === 'file') return <input type="file" required={input.required} />;
+  if (input.long) {
+    return <textarea className={styles.area} rows={2} {...common} onChange={(e) => onChange(e.target.value)} />;
+  }
+  return (
+    <input {...common} inputMode={input.type === 'number' ? 'numeric' : undefined} onChange={(e) => onChange(e.target.value)} />
+  );
+}
+
+function FormScene({code, w, korean}: SceneProps) {
+  const form = readForm(code, korean, userOf(w));
+  const blank = () => Object.fromEntries(form.inputs.map((input) => [input.name, input.value]));
   const [open, setOpen] = useState(true);
-  const [title, setTitle] = useState('');
-  const [reason, setReason] = useState(0);
-  const [answer, setAnswer] = useState('');
+  const [values, setValues] = useState<Scope>(blank);
+  const [answer, setAnswer] = useState<Reply>();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setAnswer(w.received(title.trim() || w.example, w.reasons[reason]));
+    const answers: Scope = {};
+    for (const input of form.inputs) {
+      // What kiwi does with an empty input: the property's default, or null.
+      const fallback = code.match(new RegExp(`\\bval\\s+${input.name}\\s*:[^=,)]*=\\s*(?:\\w+\\.)?(\\w+)`))?.[1];
+      answers[input.name] = values[input.name] || (input.type === 'checkbox' ? 'false' : (fallback ?? 'null'));
+    }
+    setAnswer(form.reply(answers));
     setOpen(false);
   };
 
@@ -110,166 +216,261 @@ function FormScene({w}: {w: Words}) {
     <>
       <ol className={chat.log} aria-live="polite">
         {answer && (
-          <Message used="/report">
-            <div>{answer}</div>
-            <div className={chat.private}>{w.privately}</div>
+          <Message used={`/${form.command}`}>
+            {answer.text ? <div>{answer.text}</div> : <Embed title={answer.title} fields={answer.fields} />}
+            {/ephemeral\s*=\s*true/.test(code) && <div className={chat.private}>{w.privately}</div>}
           </Message>
         )}
       </ol>
       {open && (
         <form className={chat.modal} onSubmit={submit}>
-          <strong>{w.report}</strong>
-          <label>
-            {w.subject}
-            <input value={title} maxLength={60} placeholder={w.example} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label>
-            {w.detail}
-            <textarea className={styles.area} rows={2} maxLength={200} />
-          </label>
-          <fieldset className={styles.radios}>
-            <legend>{w.reason}</legend>
-            {w.reasons.map((label, index) => (
-              <label key={label}>
-                <input type="radio" name="reason" checked={reason === index} onChange={() => setReason(index)} />
-                {label}
-              </label>
-            ))}
-          </fieldset>
-          <button type="submit" className={chat.send}>{w.submit}</button>
+          <strong>{form.title}</strong>
+          {form.inputs.map((input) => {
+            const Row = input.type === 'choice' ? 'div' : 'label';
+            return (
+            <Row key={input.name} className={styles.input}>
+              <span>
+                {input.label}
+                {input.required && input.type !== 'checkbox' && <em className={styles.required}> *</em>}
+              </span>
+              <Control
+                input={input}
+                w={w}
+                value={values[input.name] ?? ''}
+                onChange={(value) => setValues((old) => ({...old, [input.name]: value}))}
+              />
+            </Row>
+            );
+          })}
+          <div className={styles.actions}>
+            <button type="button" className={styles.quiet} onClick={() => setOpen(false)}>{w.cancel}</button>
+            <button type="submit" className={chat.send}>{w.submit}</button>
+          </div>
         </form>
       )}
       <form
         className={chat.composer}
         onSubmit={(event) => {
           event.preventDefault();
-          setTitle('');
+          setValues(blank());
           setOpen(true);
         }}>
-        <span className={chat.typed}>/report</span>
+        <span className={chat.typed}>/{form.command}</span>
         <button type="submit" className={chat.send}>{w.send}</button>
       </form>
     </>
   );
 }
 
-function PanelScene({w}: {w: Words}) {
+function PanelScene({code, w}: SceneProps) {
+  const panel = readPanel(code);
   const [servers, setServers] = useState(1);
   return (
     <>
       <ol className={chat.log} aria-live="polite">
         <Message used={servers > 1 ? w.edited : undefined}>
-          <div className={styles.embed}>
-            <strong>{w.status}</strong>
-            <span>{w.servers}</span>
-            <b>{servers}</b>
-          </div>
+          <Embed title={panel.title} fields={panel.fields({guildCount: String(servers)})} />
         </Message>
       </ol>
       <div className={chat.composer}>
-        <span className={chat.typed}>@Panel("status")</span>
+        <span className={chat.typed}>{panel.every && `every ${panel.every}`}</span>
         <button type="button" className={chat.send} onClick={() => setServers((old) => old + 1)}>{w.join}</button>
       </div>
     </>
   );
 }
 
-function TaskScene({w}: {w: Words}) {
-  const [state, setState] = useState<'asked' | 'restarted' | 'done'>('asked');
+function PollScene({code, w}: SceneProps) {
+  const poll = readPoll(code);
+  const [answer, setAnswer] = useState('');
   return (
     <>
       <ol className={chat.log} aria-live="polite">
-        <Message used={`/remind hours: 1 text: ${w.remindText}`}>
-          <div>{w.will}</div>
+        <Message used={`/${poll.command}`}>
+          <div>{poll.text}</div>
+          <div className={chat.row}>
+            {poll.buttons.map((button) => (
+              <button
+                key={button.id}
+                type="button"
+                className={styles[button.style.toLowerCase()]}
+                onClick={() => setAnswer(button.press(userOf(w)))}>
+                {button.label}
+              </button>
+            ))}
+          </div>
+        </Message>
+        {answer && <Message><div>{answer}</div></Message>}
+      </ol>
+    </>
+  );
+}
+
+function ReminderScene({code, w, korean}: SceneProps) {
+  const reminder = readReminder(code);
+  const [text, setText] = useState(w.water);
+  const [state, setState] = useState<'asked' | 'restarted' | 'done'>('asked');
+  const scope = {hours: '1', text};
+  return (
+    <>
+      <ol className={chat.log} aria-live="polite">
+        <Message used="/remind hours: 1">
+          <div>{reminder.answer(scope)}</div>
         </Message>
         {state === 'restarted' && <li className={styles.notice}>{w.restarted}</li>}
         {state === 'done' && (
           <Message used="DM">
-            <div>{w.remindText}</div>
+            <div>{reminder.message(scope)}</div>
           </Message>
         )}
       </ol>
+      <label className={styles.typing}>
+        {w.task}
+        <input value={text} maxLength={60} onChange={(e) => { setText(e.target.value); setState('asked'); }} />
+      </label>
       <div className={chat.composer}>
-        {state === 'done' ? (
-          <button type="button" className={chat.send} onClick={() => setState('asked')}>/remind</button>
-        ) : (
-          <>
-            <button type="button" className={styles.quiet} onClick={() => setState('restarted')}>{w.restart}</button>
-            <button type="button" className={chat.send} onClick={() => setState('done')}>{w.skip}</button>
-          </>
-        )}
+        <button type="button" className={styles.quiet} onClick={() => setState('restarted')}>{w.restart}</button>
+        <button type="button" className={chat.send} onClick={() => setState('done')}>{w.skip} (1{korean ? '' : ' '}{korean ? ({seconds: '초', minutes: '분', hours: '시간', days: '일'} as Record<string, string>)[reminder.wait] : reminder.wait.slice(0, -1)})</button>
       </div>
     </>
   );
 }
 
-const codes = (korean: boolean) => ({
-  form: `enum class Reason { SPAM, ABUSE, OTHER }
+const codes = (k: boolean) => ({
+  forms: `enum class Reason { SPAM, ABUSE, OTHER }
 
 data class Report(
-    val title: String,
-    @Field("${korean ? '무슨 일인가요' : 'What happened'}", long = true) val detail: String?,
+    @Placeholder("${k ? '제목을 입력해 주세요' : 'Give it a title'}") val title: String,
+    @Field("${k ? '내용' : 'Details'}", long = true) val detail: String?,
+    @Default("{name}") val writer: String,
     val reason: Reason = Reason.OTHER,
 )
 
-@Command("report", "${korean ? '신고합니다' : 'Report something'}")
+@Command("report", "${k ? '신고합니다' : 'Report something'}")
 suspend fun report(context: CommandContext) {
-    val report = context.form<Report>("${korean ? '신고' : 'Report'}") ?: return
-    context.reply("${korean ? '접수했습니다' : 'Got'} \${report.title}", ephemeral = true)
+    val report = context.form<Report>("${k ? '신고' : 'Report'}") ?: return
+    context.reply {
+        embed {
+            title = "\${report.title}"
+            field("${k ? '이유' : 'Reason'}", "\${report.reason}")
+            field("${k ? '작성자' : 'From'}", "\${report.writer}")
+        }
+        ephemeral = true
+    }
 }`,
-  panel: `@Panel("status", every = "1m")
+  pickers: `data class Punish(
+    val target: User,
+    val role: Role?,
+    @Placeholder("${k ? '이유를 적어 주세요' : 'Say why'}") val why: String,
+)
+
+@Command("punish", "${k ? '제재합니다' : 'Punish a member'}")
+suspend fun punish(context: CommandContext) {
+    val punish = context.form<Punish>("${k ? '제재' : 'Punish'}") ?: return
+    context.reply("\${punish.target.username}: \${punish.why}")
+}`,
+  panels: `@Panel("status", every = "1m")
 fun status() = embed {
-    title = "Status"
-    field("Servers", "\${bot.guildCount}", inline = true)
+    title = "${k ? '현황' : 'Status'}"
+    field("${k ? '서버' : 'Servers'}", "\${bot.guildCount}", inline = true)
 }
 
-@Command("board", "${korean ? '현황판을 여기에' : 'Put the status panel here'}")
+@Command("board", "${k ? '현황판을 여기에' : 'Put the status panel here'}")
 suspend fun board(context: CommandContext) {
     panels.show("status", context.channelId!!)
 }`,
-  task: `@Command("remind", "${korean ? '나중에 알려주기' : 'Remind me later'}")
+  buttons: `@Command("poll", "${k ? '투표를 엽니다' : 'Start a poll'}")
+fun poll() = message {
+    content = "${k ? '오늘 저녁은 피자?' : 'Pizza tonight?'}"
+    row {
+        button("yes", "${k ? '좋아' : 'Yes'}", ButtonStyle.SUCCESS)
+        button("no", "${k ? '싫어' : 'No'}", ButtonStyle.DANGER)
+    }
+}
+
+@Button("yes")
+fun yes(context: ComponentContext) = "\${context.user.displayName}${k ? '님 참석' : ' is in'}"
+
+@Button("no")
+fun no(context: ComponentContext) = "\${context.user.displayName}${k ? '님 불참' : ' is out'}"`,
+  tasks: `@Command("remind", "${k ? '나중에 알려주기' : 'Remind me later'}")
 fun remind(context: CommandContext, hours: Int, text: String): String {
     tasks.after(hours.hours, ::deliver, context.user.id, text)
-    return "${korean ? '$hours시간 뒤에 알려 드릴게요.' : "I'll remind you in $hours hour."}"
+    return "${k ? '$hours시간 뒤에 알려 드릴게요.' : "I'll remind you in $hours hour."}"
 }
 
 @Task
 suspend fun deliver(userId: String, text: String) {
-    client.directMessage(userId, text)
+    client.directMessage(userId, "⏰ $text")
 }`,
 });
+
+const examples = [
+  {id: 'forms', doc: 'forms', file: 'Reports.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'pickers', doc: 'forms', file: 'Moderation.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'panels', doc: 'panels', file: 'Board.kt', Scene: PanelScene, read: readPanel},
+  {id: 'buttons', doc: 'components', file: 'Poll.kt', Scene: PollScene, read: readPoll},
+  {id: 'tasks', doc: 'scheduling', file: 'Reminders.kt', Scene: ReminderScene, read: readReminder},
+] as const;
+
+function Example({example, w, korean}: {example: (typeof examples)[number]; w: Words; korean: boolean}) {
+  const original = codes(korean)[example.id];
+  const [code, setCode] = useState(original);
+  // What the chat shows: the code as it was last run, and a counter so that each run starts over.
+  const [ran, setRan] = useState({code: original, times: 0});
+  const [problem, setProblem] = useState('');
+  const [title, text] = w.sections[example.id];
+
+  const run = (next: string) => {
+    try {
+      example.read(next, korean, w);
+      setProblem('');
+      setRan((old) => ({code: next, times: old.times + 1}));
+    } catch (error) {
+      if (!(error instanceof Problem)) throw error;
+      setProblem(w.problems[error.key as keyof Words['problems']] + error.detail);
+    }
+  };
+
+  return (
+    <section id={example.id} className={styles.section}>
+      <h2>{title}</h2>
+      <p>
+        {text} <Link to={`/docs/${example.doc}`}>{w.guide}</Link>
+      </p>
+      <div className={styles.pair}>
+        <div className={styles.code}>
+          <div className={styles.bar}>
+            <span>{example.file}</span>
+            <button type="button" className={styles.reset} onClick={() => { setCode(original); run(original); }}>
+              {w.reset}
+            </button>
+            <button type="button" className={styles.run} onClick={() => run(code)}>▶ {w.run}</button>
+          </div>
+          <Editor code={code} label={`${w.edit}: ${example.file}`} onChange={setCode} onRun={() => run(code)} />
+          {problem && <p className={styles.problem} role="alert">{problem}</p>}
+        </div>
+        <div className={styles.chat}>
+          <div className={chat.channel}># general</div>
+          <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Examples(): ReactNode {
   const korean = useDocusaurusContext().i18n.currentLocale === 'ko';
   const w = words(korean);
-  const code = codes(korean);
-  const sections = [
-    {id: 'forms', title: w.formTitle, text: w.formText, file: 'Reports.kt', code: code.form, scene: <FormScene w={w} />},
-    {id: 'panels', title: w.panelTitle, text: w.panelText, file: 'Board.kt', code: code.panel, scene: <PanelScene w={w} />},
-    {id: 'scheduling', title: w.taskTitle, text: w.taskText, file: 'Reminders.kt', code: code.task, scene: <TaskScene w={w} />},
-  ];
 
   return (
     <Layout title={w.title} description={w.lead}>
       <main className={`container ${styles.page}`}>
         <h1>{w.title}</h1>
         <p className={styles.lead}>{w.lead}</p>
-        {sections.map((section) => (
-          <section key={section.id} id={section.id} className={styles.section}>
-            <h2>{section.title}</h2>
-            <p>
-              {section.text} <Link to={`/docs/${section.id}`}>{w.guide}</Link>
-            </p>
-            <div className={styles.pair}>
-              <div className={styles.code}>
-                <CodeBlock language="kotlin" title={section.file}>{section.code}</CodeBlock>
-              </div>
-              <div className={styles.chat}>
-                <div className={chat.channel}># general</div>
-                {section.scene}
-              </div>
-            </div>
-          </section>
+        <p className={styles.small}>{w.note}</p>
+        {examples.map((example) => (
+          <Example key={example.id} example={example} w={w} korean={korean} />
         ))}
       </main>
     </Layout>
