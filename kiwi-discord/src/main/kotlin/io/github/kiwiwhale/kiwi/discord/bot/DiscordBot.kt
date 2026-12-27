@@ -4,7 +4,9 @@ import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.discord.action.CurrentClient
+import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.action.runningClients
+import io.github.kiwiwhale.kiwi.discord.action.send
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.command.CommandBuilder
@@ -15,10 +17,18 @@ import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
 import io.github.kiwiwhale.kiwi.discord.context.ModalContext
 import io.github.kiwiwhale.kiwi.discord.context.Replies
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
+import io.github.kiwiwhale.kiwi.discord.entity.Invite
 import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
-import io.github.kiwiwhale.kiwi.discord.event.*
+import io.github.kiwiwhale.kiwi.discord.event.DiscordEvent
+import io.github.kiwiwhale.kiwi.discord.event.EventHub
+import io.github.kiwiwhale.kiwi.discord.event.MessageCreate
+import io.github.kiwiwhale.kiwi.discord.event.RawEvent
+import io.github.kiwiwhale.kiwi.discord.event.ReactionAdd
+import io.github.kiwiwhale.kiwi.discord.event.intentsFor
+import io.github.kiwiwhale.kiwi.discord.event.parseEvent
+import io.github.kiwiwhale.kiwi.discord.gateway.Gateway
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.guard.GuardCheck
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
@@ -26,13 +36,17 @@ import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import io.github.kiwiwhale.kiwi.discord.internal.int
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.message.modal
+import io.github.kiwiwhale.kiwi.discord.panel.Panels
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
+import io.github.kiwiwhale.kiwi.start
+import io.github.kiwiwhale.kiwi.store.Store
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.*
+import java.util.*
 import kotlin.reflect.KClass
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -58,8 +72,9 @@ class DiscordBot internal constructor(
     private val replies = Replies(application.translations, config.messages)
     private val gatekeeper = Gatekeeper(config.owners, cache, replies, checks)
     private val recovery = Recovery(replies)
+    val panels = Panels(client, cache)
     private val hub = EventHub(client, cache, log)
-    private val registry = HandlerRegistry(application, hub, recovery, checks)
+    private val registry = HandlerRegistry(application, hub, recovery, panels, checks)
     private val interactions =
         InteractionDispatcher(application, config, client, rest, registry, gatekeeper, replies, recovery, log)
     private val texts = TextDispatcher(application, config, client, cache, registry, gatekeeper, recovery)
@@ -199,6 +214,7 @@ class DiscordBot internal constructor(
         if (connectGateway) log.info("Invite $who: ${inviteUrl()}")
         if (config.registerCommands) registrar.register(applicationId, registry.commands)
         if (connectGateway) shards.connect(::receive, stopApplicationOnFailure = workerNumber == 0)
+        if (workerNumber == 0) panels.start(work, application.container.get<Store>())
         for (worker in workerBots) {
             try {
                 worker.start(emptyList())
@@ -217,6 +233,7 @@ class DiscordBot internal constructor(
 
     override suspend fun stop() {
         runningClients -= client
+        panels.stop()
         workerBots.forEach { it.stop() }
         shards.close()
         withTimeoutOrNull(5000) { jobs.children.toList().joinAll() }

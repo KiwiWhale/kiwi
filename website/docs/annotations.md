@@ -16,6 +16,7 @@ Annotations are in the `annotation` package of their module, such as `io.github.
 | `@OnStart` `@OnStop` | function | Runs when the application starts or stops |
 | `@Every("5m")` | function | Runs repeatedly |
 | `@Cron("0 9 * * *")` | function | Runs on a calendar schedule |
+| `@Task` | function | Runs later, once, and survives a restart |
 | `@EventListener` | function | Receives published objects of its parameter's type |
 
 ## Handlers
@@ -28,6 +29,7 @@ Annotations are in the `annotation` package of their module, such as `io.github.
 | `@Autocomplete(command, option)` | Typing in an option |
 | `@Button("id")` `@Select("id")` | A component. `{name}` parts of the ID become parameters |
 | `@Modal("id")` | A submitted modal |
+| `@Panel("name")` | A message kiwi keeps up to date |
 | `@Subscribe` | A gateway event, chosen by the parameter type |
 | `@ExceptionHandler` | A command, component or modal that threw |
 

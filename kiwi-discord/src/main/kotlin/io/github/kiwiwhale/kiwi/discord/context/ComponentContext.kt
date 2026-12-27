@@ -1,8 +1,17 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
-import io.github.kiwiwhale.kiwi.discord.entity.*
+import io.github.kiwiwhale.kiwi.discord.entity.Channel
+import io.github.kiwiwhale.kiwi.discord.entity.Message
+import io.github.kiwiwhale.kiwi.discord.entity.Role
+import io.github.kiwiwhale.kiwi.discord.entity.User
+import io.github.kiwiwhale.kiwi.discord.entity.parseChannel
+import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
+import io.github.kiwiwhale.kiwi.discord.entity.parseRole
+import io.github.kiwiwhale.kiwi.discord.entity.parseUser
+import io.github.kiwiwhale.kiwi.discord.form.askForm
 import io.github.kiwiwhale.kiwi.discord.internal.obj
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.strings
@@ -10,6 +19,7 @@ import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
 import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
 import io.github.kiwiwhale.kiwi.discord.message.message
 import io.github.kiwiwhale.kiwi.discord.message.modal
+import kotlin.reflect.KClass
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -41,4 +51,15 @@ class ComponentContext internal constructor(
      */
     suspend fun awaitModal(title: String, timeout: Duration = 10.minutes, block: ModalBuilder.() -> Unit): ModalContext? =
         awaitModalFrom(interaction, responder, title, timeout, block)
+
+    /**
+     * Shows [T] as a modal, one input for each constructor property, and returns what was typed.
+     * Replies after this answer the modal. null if it wasn't sent in time or a value didn't fit,
+     * in which case the user has been told. See `@Field`, `@Range` and `@Length`.
+     */
+    suspend inline fun <reified T : Any> form(title: String, initial: T? = null, timeout: Duration = 10.minutes): T? =
+        form(T::class, title, initial, timeout)
+
+    suspend fun <T : Any> form(type: KClass<T>, title: String, initial: T? = null, timeout: Duration = 10.minutes): T? =
+        askForm(type, title, initial, timeout)
 }

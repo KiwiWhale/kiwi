@@ -1,0 +1,130 @@
+package io.github.kiwiwhale.kiwi.discord.form
+
+import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.annotation.Field
+import io.github.kiwiwhale.kiwi.discord.annotation.Length
+import io.github.kiwiwhale.kiwi.discord.annotation.Range
+import io.github.kiwiwhale.kiwi.discord.context.ModalContext
+import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
+import kotlin.reflect.KClass
+import kotlin.reflect.KParameter
+import kotlin.reflect.full.findAnnotation
+import kotlin.reflect.full.isSubclassOf
+import kotlin.reflect.full.memberProperties
+import kotlin.reflect.full.primaryConstructor
+import kotlin.reflect.jvm.isAccessible
+
+/** The fields of a form class: how to ask for them and how to build the object from the answers. */
+internal class FormSchema<T : Any>(private val type: KClass<T>) {
+    private val constructor = type.primaryConstructor
+        ?: throw KiwiException("A form is a class with a constructor, ${type.simpleName} has none")
+    private val parameters = constructor.parameters
+
+    /** Either the object, or the label of the first field that doesn't fit. */
+    class Answer<T>(val value: T?, val invalid: String? = null)
+
+    init {
+        constructor.isAccessible = true
+        if (parameters.size !in 1..5) throw KiwiException("A form has 1 to 5 fields, ${type.simpleName} has ${parameters.size}")
+        for (parameter in parameters) {
+            val kind = kind(parameter)
+            val supported = kind == String::class || kind == Int::class || kind == Long::class ||
+                kind == Double::class || kind == Boolean::class || kind.isSubclassOf(Enum::class)
+            if (!supported) throw KiwiException("${type.simpleName}.${parameter.name}: a form field can't be ${kind.simpleName}")
+            if (kind.isSubclassOf(Enum::class) && constants(kind).size !in 2..25) {
+                throw KiwiException("${type.simpleName}.${parameter.name}: a choice needs 2 to 25 values")
+            }
+        }
+    }
+
+    fun show(modal: ModalBuilder, initial: T?) {
+        for (parameter in parameters) {
+            val id = parameter.name!!
+            val field = parameter.findAnnotation<Field>()
+            val label = label(parameter)
+            val description = field?.description?.ifEmpty { null }
+            val required = !parameter.type.isMarkedNullable && !parameter.isOptional
+            val current = initial?.let { valueOf(it, id) }
+            val kind = kind(parameter)
+            when {
+                kind == Boolean::class -> modal.checkbox(id, label, current == true, description)
+                kind.isSubclassOf(Enum::class) -> {
+                    val constants = constants(kind)
+                    if (constants.size <= 10) modal.radio(id, label, required, description) {
+                        constants.forEach { option(it.name, title(it), default = it == current) }
+                    } else modal.select(id, label, required = required, description = description) {
+                        constants.forEach { option(title(it), it.name, default = it == current) }
+                    }
+                }
+                else -> {
+                    val placeholder = field?.placeholder?.ifEmpty { null }
+                    val maxLength = parameter.findAnnotation<Length>()?.max?.coerceAtMost(4000)
+                    if (field?.long == true) {
+                        modal.paragraph(id, label, required, placeholder, current?.toString(), maxLength, description)
+                    } else {
+                        modal.short(id, label, required, placeholder, current?.toString(), maxLength, description)
+                    }
+                }
+            }
+        }
+    }
+
+    fun read(context: ModalContext): Answer<T> {
+        val arguments = HashMap<KParameter, Any?>()
+        for (parameter in parameters) {
+            val id = parameter.name!!
+            val kind = kind(parameter)
+            if (kind == Boolean::class) {
+                arguments[parameter] = context.checked(id)
+                continue
+            }
+            val text = context.fields[id].orEmpty()
+            if (text.isBlank()) {
+                // A default value wins over null.
+                if (parameter.isOptional) continue
+                if (!parameter.type.isMarkedNullable) return Answer(null, label(parameter))
+                arguments[parameter] = null
+                continue
+            }
+            arguments[parameter] = convert(parameter, kind, text) ?: return Answer(null, label(parameter))
+        }
+        return Answer(constructor.callBy(arguments))
+    }
+
+    private fun convert(parameter: KParameter, kind: KClass<*>, text: String): Any? {
+        if (kind == String::class) {
+            val length = parameter.findAnnotation<Length>()
+            return text.takeIf { length == null || it.length in length.min..length.max }
+        }
+        if (kind.isSubclassOf(Enum::class)) return constants(kind).firstOrNull { it.name == text }
+        val range = parameter.findAnnotation<Range>()
+        val number: Number = when (kind) {
+            Int::class -> text.trim().toIntOrNull()
+            Long::class -> text.trim().toLongOrNull()
+            else -> text.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
+        } ?: return null
+        return number.takeIf { range == null || it.toDouble() in range.min.toDouble()..range.max.toDouble() }
+    }
+
+    private fun kind(parameter: KParameter) = parameter.type.classifier as KClass<*>
+
+    private fun label(parameter: KParameter) =
+        parameter.findAnnotation<Field>()?.label?.ifEmpty { null } ?: words(parameter.name!!)
+
+    private fun constants(kind: KClass<*>) = kind.java.enumConstants.map { it as Enum<*> }
+
+    // An enum that overrides toString names itself.
+    private fun title(constant: Enum<*>) =
+        constant.toString().takeIf { it != constant.name } ?: words(constant.name.lowercase())
+
+    private fun words(name: String) = name.replace('_', ' ')
+        .replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), " ")
+        .lowercase()
+        .replaceFirstChar { it.uppercase() }
+
+    private fun valueOf(instance: T, name: String): Any? =
+        type.memberProperties.firstOrNull { it.name == name }?.let {
+            it.isAccessible = true
+            it.get(instance)
+        }
+}

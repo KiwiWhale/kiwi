@@ -2,8 +2,13 @@
 
 ## 2.0.0 (2026-12-27)
 
+Forms, panels and tasks, and every module sorted into packages.
+
 Breaking: imports changed. See [Upgrading to 2.0](https://kiwiwhale.github.io/kiwi/docs/upgrading).
 
+- `context.form<T>()`: a data class becomes a modal and comes back filled in, with `@Field`
+- `@Panel`: a message that is posted once and kept up to date, through `Panels`
+- `@Task`: run something later, kept across restarts, through `Tasks`
 - Every module is split into packages by role, with the annotations in an `annotation` package
 - `DiscordBot` is split into smaller internal classes
 - The REST methods of `DiscordClient` are grouped by area (`MessageApi`, `ChannelApi` and others) in place of `ServerApi` and `ManageApi`

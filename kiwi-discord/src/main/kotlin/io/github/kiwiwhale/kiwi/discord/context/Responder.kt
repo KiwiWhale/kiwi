@@ -1,6 +1,12 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.action.delete
+import io.github.kiwiwhale.kiwi.discord.action.edit
+import io.github.kiwiwhale.kiwi.discord.action.message
+import io.github.kiwiwhale.kiwi.discord.action.reply
+import io.github.kiwiwhale.kiwi.discord.action.send
+import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import io.github.kiwiwhale.kiwi.discord.internal.int
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
@@ -8,6 +14,7 @@ import io.github.kiwiwhale.kiwi.discord.message.ModalData
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.Upload
 import io.github.kiwiwhale.kiwi.discord.message.message
+import io.github.kiwiwhale.kiwi.discord.message.modal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
@@ -26,7 +33,7 @@ internal class Responder(
     private val applicationId: String,
     private val interactionId: String,
     private val token: String,
-    val ephemeralByDefault: Boolean,
+    var ephemeralByDefault: Boolean,
 ) {
     private enum class State { NONE, DEFERRED, DEFERRED_UPDATE, REPLIED }
 

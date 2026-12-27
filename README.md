@@ -116,6 +116,65 @@ class Vote(private val store: Store) {
 }
 ```
 
+### Forms: a class is the modal
+
+```kotlin
+enum class Reason { SPAM, ABUSE, OTHER }
+
+data class Report(
+    val title: String,
+    @Field("What happened", long = true) val detail: String?,
+    val reason: Reason = Reason.OTHER,
+)
+
+@Command("report", "Report something")
+suspend fun report(context: CommandContext) {
+    val report = context.form<Report>("Report") ?: return
+    context.reply("Got ${report.title} (${report.reason})", ephemeral = true)
+}
+```
+
+### Panels: a message that stays current
+
+```kotlin
+@Component
+class Board(private val bot: DiscordBot) {
+    @Panel("status", every = "1m")
+    fun status() = embed {
+        title = "Status"
+        field("Servers", "${bot.guildCount}", inline = true)
+    }
+}
+
+@Component
+class BoardCommands(private val panels: Panels) {
+    @Ephemeral
+    @Command("board", "Put the status panel here")
+    suspend fun board(context: CommandContext): String {
+        panels.show("status", context.channelId!!)
+        return "Done"
+    }
+}
+```
+
+### Later, even after a restart
+
+```kotlin
+@Component
+class Reminders(private val client: DiscordClient, private val tasks: Tasks) {
+    @Command("remind", "Remind me later")
+    fun remind(context: CommandContext, hours: Int, text: String): String {
+        tasks.after(hours.hours, ::deliver, context.user.id, text)
+        return "I'll remind you in $hours hour(s)."
+    }
+
+    @Task
+    suspend fun deliver(userId: String, text: String) {
+        client.directMessage(userId, text)
+    }
+}
+```
+
 ### Asking
 
 ```kotlin

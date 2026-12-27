@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.annotation.Option
 import io.github.kiwiwhale.kiwi.discord.channel.ThreadChannel
 import io.github.kiwiwhale.kiwi.discord.channel.lookUp
 import io.github.kiwiwhale.kiwi.discord.channel.typed
@@ -10,10 +11,12 @@ import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
 import io.github.kiwiwhale.kiwi.discord.entity.parseUser
+import io.github.kiwiwhale.kiwi.discord.form.askForm
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
 import io.github.kiwiwhale.kiwi.discord.message.modal
 import kotlinx.serialization.json.JsonObject
+import kotlin.reflect.KClass
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -50,4 +53,15 @@ class CommandContext internal constructor(
      */
     suspend fun awaitModal(title: String, timeout: Duration = 10.minutes, block: ModalBuilder.() -> Unit): ModalContext? =
         awaitModalFrom(interaction, responder, title, timeout, block)
+
+    /**
+     * Shows [T] as a modal, one input for each constructor property, and returns what was typed.
+     * Replies after this answer the modal. null if it wasn't sent in time or a value didn't fit,
+     * in which case the user has been told. See `@Field`, `@Range` and `@Length`.
+     */
+    suspend inline fun <reified T : Any> form(title: String, initial: T? = null, timeout: Duration = 10.minutes): T? =
+        form(T::class, title, initial, timeout)
+
+    suspend fun <T : Any> form(type: KClass<T>, title: String, initial: T? = null, timeout: Duration = 10.minutes): T? =
+        askForm(type, title, initial, timeout)
 }

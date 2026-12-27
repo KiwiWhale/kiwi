@@ -2,7 +2,18 @@ package io.github.kiwiwhale.kiwi.discord.bot
 
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.discord.annotation.*
+import io.github.kiwiwhale.kiwi.discord.annotation.Autocomplete
+import io.github.kiwiwhale.kiwi.discord.annotation.Button
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.discord.annotation.ExceptionHandler
+import io.github.kiwiwhale.kiwi.discord.annotation.MessageCommand
+import io.github.kiwiwhale.kiwi.discord.annotation.Modal
+import io.github.kiwiwhale.kiwi.discord.annotation.Panel
+import io.github.kiwiwhale.kiwi.discord.annotation.Post
+import io.github.kiwiwhale.kiwi.discord.annotation.Select
+import io.github.kiwiwhale.kiwi.discord.annotation.Subscribe
+import io.github.kiwiwhale.kiwi.discord.annotation.TextCommand
+import io.github.kiwiwhale.kiwi.discord.annotation.UserCommand
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
 import io.github.kiwiwhale.kiwi.discord.http.JdkTransport
@@ -17,7 +28,7 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
     override val handles = setOf(
         Command::class, UserCommand::class, MessageCommand::class, Button::class, Select::class,
         Modal::class, Autocomplete::class, Subscribe::class, Post::class, ExceptionHandler::class,
-        TextCommand::class,
+        TextCommand::class, Panel::class,
     )
 
     override fun create(application: Application, configure: DiscordConfig.() -> Unit): DiscordBot {
@@ -54,6 +65,7 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         application.provide(Workers(bot))
         application.provide(bot)
         application.provide(bot.client)
+        application.provide(bot.panels)
         val guildSettings = GuildSettings(application.container.get<Store>())
         bot.client.guildSettings = guildSettings
         application.provide(guildSettings)

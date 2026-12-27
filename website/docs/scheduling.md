@@ -31,3 +31,29 @@ class Announcer(private val client: DiscordClient) {
 The fields are `minute hour day month weekday`. A sixth field in front adds seconds. `*`, lists (`1,15`), ranges
 (`9-18`), steps (`*/10`) and names (`MON`, `JAN`) work. When both day and weekday are restricted, either one is enough.
 Without `zone` the machine's time zone is used, so set it when you host somewhere else.
+
+## Later, once
+
+`@Task` is work you ask for when you need it, such as a reminder or the end of a mute.
+
+```kotlin
+@Component
+class Reminders(private val client: DiscordClient, private val tasks: Tasks) {
+    @Command("remind", "Remind me later")
+    fun remind(context: CommandContext, hours: Int, text: String): String {
+        tasks.after(hours.hours, ::deliver, context.user.id, text)
+        return "I'll remind you in $hours hour(s)."
+    }
+
+    @Task
+    suspend fun deliver(userId: String, text: String) {
+        client.directMessage(userId, text)
+    }
+}
+```
+
+- `tasks.after(3.days, ...)` or `tasks.at(instant, ...)` returns an id for `tasks.cancel(id)`. `tasks.scheduled()` lists what is waiting.
+- Waiting tasks are saved in the [store](store). An overdue one runs as soon as the bot is up again.
+- A task that was running when the bot stopped runs again, so make it safe to repeat. One that throws is logged and dropped.
+- Parameters can be String, Int, Long, Double or Boolean.
+- Tasks can be added once the application has started.

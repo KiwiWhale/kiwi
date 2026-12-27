@@ -1,7 +1,10 @@
 package io.github.kiwiwhale.kiwi
 
-import io.github.kiwiwhale.kiwi.annotation.*
 import io.github.kiwiwhale.kiwi.annotation.EventListener
+import io.github.kiwiwhale.kiwi.annotation.HandlerAnnotation
+import io.github.kiwiwhale.kiwi.annotation.OnStart
+import io.github.kiwiwhale.kiwi.annotation.OnStop
+import io.github.kiwiwhale.kiwi.annotation.Profile
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.di.Container
 import io.github.kiwiwhale.kiwi.di.Handler
@@ -15,6 +18,7 @@ import io.github.kiwiwhale.kiwi.plugin.Plugin
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
 import io.github.kiwiwhale.kiwi.store.Store
 import kotlinx.coroutines.*
+import kotlinx.coroutines.CompletableDeferred
 import java.nio.file.Path
 import java.util.*
 import java.util.concurrent.atomic.AtomicBoolean
@@ -33,6 +37,9 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     private val resources = ArrayList<AutoCloseable>()
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Completes once every plugin and `@OnStart` function has run. */
+    internal val ready = CompletableDeferred<Unit>()
     val container = Container(configuration)
     val events = EventPublisher()
     val translations = Translations(root.java.classLoader, configuration["kiwi.language"] ?: "en")
@@ -95,6 +102,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
             instance.start(handlers.filter { it.annotation.annotationClass in plugin.handles })
         }
         handlers.filter { it.annotation is OnStart }.forEach { it.call() }
+        ready.complete(Unit)
         val millis = (System.nanoTime() - began) / 1_000_000
         if (configuration.profiles.isNotEmpty()) log.info("Profile: ${configuration.profiles.joinToString()}")
         val noun = if (components.size == 1) "component" else "components"

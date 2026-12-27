@@ -4,9 +4,11 @@ import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.annotation.Cron
 import io.github.kiwiwhale.kiwi.annotation.Every
+import io.github.kiwiwhale.kiwi.annotation.Task
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
+import io.github.kiwiwhale.kiwi.start
 import kotlinx.coroutines.*
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -14,20 +16,21 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toKotlinDuration
 
-class Scheduler internal constructor(private val application: Application) : PluginInstance {
+class Scheduler internal constructor(private val application: Application, private val tasks: Tasks) : PluginInstance {
     private val log = Log("kiwi.scheduling")
     private val jobs = ArrayList<Job>()
 
     override suspend fun start(handlers: List<Handler>) {
         // Everything is checked before anything runs.
-        val tasks = handlers.map { handler ->
+        val repeating = handlers.filter { it.annotation !is Task }.map { handler ->
             if (handler.parameters.isNotEmpty()) throw KiwiException("${handler.name} must not take parameters")
             when (val annotation = handler.annotation) {
                 is Cron -> cron(handler, annotation)
                 else -> every(handler, annotation as Every)
             }
         }
-        tasks.forEach { task -> jobs += application.scope.launch { task() } }
+        tasks.start(handlers.filter { it.annotation is Task })
+        repeating.forEach { work -> jobs += application.scope.launch { work() } }
     }
 
     private fun every(handler: Handler, every: Every): suspend () -> Unit {
@@ -79,6 +82,7 @@ class Scheduler internal constructor(private val application: Application) : Plu
     }
 
     override suspend fun stop() {
+        tasks.stop()
         jobs.forEach { it.cancel() }
     }
 }

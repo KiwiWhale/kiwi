@@ -1,20 +1,34 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.action.delete
+import io.github.kiwiwhale.kiwi.discord.action.edit
+import io.github.kiwiwhale.kiwi.discord.action.message
+import io.github.kiwiwhale.kiwi.discord.action.reply
+import io.github.kiwiwhale.kiwi.discord.action.send
+import io.github.kiwiwhale.kiwi.discord.annotation.Confirm
+import io.github.kiwiwhale.kiwi.discord.bot.Discord
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
-import io.github.kiwiwhale.kiwi.discord.message.*
+import io.github.kiwiwhale.kiwi.discord.message.ButtonStyle
+import io.github.kiwiwhale.kiwi.discord.message.Embed
+import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
+import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
+import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
+import io.github.kiwiwhale.kiwi.discord.message.embed
+import io.github.kiwiwhale.kiwi.discord.message.message
+import io.github.kiwiwhale.kiwi.discord.message.modal
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 abstract class InteractionContext internal constructor(
     internal val interaction: Interaction,
-    internal val responder: Responder,
+    internal var responder: Responder,
     override val client: DiscordClient,
 ) : CallContext {
     override val user: User get() = interaction.user

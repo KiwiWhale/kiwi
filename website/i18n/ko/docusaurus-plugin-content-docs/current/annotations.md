@@ -16,6 +16,7 @@
 | `@OnStart` `@OnStop` | 함수 | 애플리케이션이 시작하거나 멈출 때 실행합니다 |
 | `@Every("5m")` | 함수 | 반복 실행합니다 |
 | `@Cron("0 9 * * *")` | 함수 | 달력 일정에 맞춰 실행 |
+| `@Task` | function | 나중에 한 번 실행, 재시작해도 유지 |
 | `@EventListener` | 함수 | 매개변수 타입의 발행된 객체를 받음 |
 
 ## 핸들러
@@ -28,6 +29,7 @@
 | `@Autocomplete(command, option)` | 옵션을 입력할 때 |
 | `@Button("id")` `@Select("id")` | 컴포넌트 사용. ID의 `{name}` 부분은 매개변수가 됩니다 |
 | `@Modal("id")` | 모달 제출 |
+| `@Panel("name")` | kiwi가 계속 갱신하는 메시지 |
 | `@Subscribe` | 게이트웨이 이벤트. 매개변수 타입으로 고릅니다 |
 | `@ExceptionHandler` | 예외를 던진 명령어, 컴포넌트, 모달 |
 
