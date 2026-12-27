@@ -19,6 +19,7 @@ import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.event.*
+import io.github.kiwiwhale.kiwi.discord.form.FormSchema
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.guard.GuardCheck
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
@@ -28,7 +29,6 @@ import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import io.github.kiwiwhale.kiwi.discord.panel.Panels
 import io.github.kiwiwhale.kiwi.discord.variable.Variables
-import io.github.kiwiwhale.kiwi.discord.form.FormSchema
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
 import io.github.kiwiwhale.kiwi.store.Store

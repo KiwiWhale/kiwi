@@ -10,7 +10,7 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.PreparedStatement
 import java.sql.SQLException
-import java.util.Properties
+import java.util.*
 
 /**
  * `kiwi.store=database`: the store in the table `kiwi_store` of `database.url`, one row for each key.
