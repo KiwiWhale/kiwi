@@ -9,6 +9,8 @@ Forms that fill themselves in, your own variables, a written philosophy, and wha
 - A `@Variable` or `@Options` function that is too slow no longer keeps a form from opening
 - `kiwi.store=database` keeps the store in the database, and `StoreBackend` allows other storage
 - `discord.shardIds` splits the shards over several processes, with `bot.isPrimary`
+- Commands are registered while the gateway connects, so the bot starts sooner
+- Unchanged commands are no longer sent again to `discord.devGuild` either, which ran into rate limits
 - `/health` and `/metrics` through `kiwi.metrics.port`, and `Metrics` for your own numbers
 
 - `@Variable`: your own `{name}` values, with `fill`, `translate` and `Variables`

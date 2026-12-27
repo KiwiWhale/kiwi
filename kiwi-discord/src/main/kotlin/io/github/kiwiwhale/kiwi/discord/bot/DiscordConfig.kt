@@ -19,7 +19,7 @@ class DiscordConfig {
     var devGuild: String? = null
     var registerCommands: Boolean = true
 
-    /** Skips registering global commands that haven't changed. Needs a store that is kept between runs. */
+    /** Skips registering commands that haven't changed. Needs a store that is kept between runs. */
     var registerOnlyChanges: Boolean = true
 
     /** What `@TextCommand` messages start with. */

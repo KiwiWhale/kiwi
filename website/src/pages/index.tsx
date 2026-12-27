@@ -167,6 +167,9 @@ export default function Home(): ReactNode {
                 Write a Kotlin function. kiwi turns it into a slash command, a button or an event handler.
               </Translate>
             </p>
+            <p className={styles.speed}>
+              <Translate id="home.speed">Ready in under 2 seconds.</Translate>
+            </p>
             <div className={styles.actions}>
               <Link className={styles.primary} to="/docs/getting-started">
                 <Translate id="home.start">Get started</Translate>

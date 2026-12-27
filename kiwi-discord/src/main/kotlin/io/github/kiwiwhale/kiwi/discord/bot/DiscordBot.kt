@@ -19,7 +19,6 @@ import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.event.*
-import io.github.kiwiwhale.kiwi.discord.form.FormSchema
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.guard.GuardCheck
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
@@ -29,6 +28,7 @@ import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import io.github.kiwiwhale.kiwi.discord.panel.Panels
 import io.github.kiwiwhale.kiwi.discord.variable.Variables
+import io.github.kiwiwhale.kiwi.discord.form.FormSchema
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
 import io.github.kiwiwhale.kiwi.store.Store
@@ -223,9 +223,12 @@ class DiscordBot internal constructor(
         // Printed first: registering to a server fails until the bot has been invited to it.
         val who = if (workerNumber == 0) "the bot" else "worker $workerNumber"
         if (connectGateway) log.info("Invite $who: ${inviteUrl()}")
-        if (config.registerCommands && shards.primary) registrar.register(applicationId, registry.commands)
+        // Both wait on Discord and neither needs the other, so they go at the same time.
+        coroutineScope {
+            if (config.registerCommands && shards.primary) launch { registrar.register(applicationId, registry.commands) }
+            if (connectGateway) shards.connect(::receive, stopApplicationOnFailure = workerNumber == 0)
+        }
         if (workerNumber == 0) application.metrics.gauge("kiwi_guilds") { guildCount }
-        if (connectGateway) shards.connect(::receive, stopApplicationOnFailure = workerNumber == 0)
         errors?.start(work)
         if (workerNumber == 0) panels.start(work, application.container.get<Store>()) { guildId ->
             if (guildId == null) shards.primary else shards.holds(guildId)

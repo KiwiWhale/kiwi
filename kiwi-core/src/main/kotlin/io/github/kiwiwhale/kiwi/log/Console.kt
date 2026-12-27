@@ -52,7 +52,9 @@ internal class LogFormatter(private val color: Boolean) : Formatter() {
         val prefix = if (color) "$GRAY$now$RESET $tint$level$RESET ${GRAY}${record.loggerName}$RESET"
         else "$now $level ${record.loggerName}"
         val trace = record.thrown?.let { "\n" + it.stackTraceToString().trimEnd() }.orEmpty()
-        return "$prefix - ${formatMessage(record)}$trace\n"
+        // Clears what was on the line before, such as the end of Gradle's progress bar.
+        val clear = if (color) "\u001B[K" else ""
+        return "$prefix - ${formatMessage(record)}$trace$clear\n"
     }
 }
 

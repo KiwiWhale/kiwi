@@ -35,7 +35,7 @@ No token, no network: slash commands, buttons, modals and events against a fake 
 
 ## And the rest
 
-- **Restarts skip registration** when the global commands have not changed.
+- **Restarts skip registration** when the commands have not changed.
 - **Requests are checked against Discord's OpenAPI description** in kiwi's own tests.
 - **Music, database and translations** are modules of the same project, wired by dependency injection.
 - **Safe by default:** nobody is pinged by accident, and exception text never reaches users.

@@ -37,3 +37,8 @@ tasks.shadowJar {
 tasks.assemble {
     dependsOn(tasks.shadowJar)
 }
+
+tasks.named<JavaExec>("run") {
+    // Starts sooner, at the price of top speed: for development only.
+    jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "--enable-native-access=ALL-UNNAMED")
+}

@@ -96,5 +96,6 @@ class Weather {
 
 ## 재시작
 
-전역 명령어는 지난 실행과 달라졌을 때만 디스코드에 보냅니다. 이전 상태는 저장소에 기억합니다. 다른 프로그램이 명령어를
-바꿨다면 `registerOnlyChanges = false`로 매번 보낼 수 있습니다.
+명령어는 저장소에 기억해 둔 지난 실행과 다를 때만 Discord에 보냅니다. `discord.devGuild`에서는 봇을 내보내면 명령어가
+지워지므로, 아직 남아 있는지도 Discord에 물어봅니다. 다른 프로그램이 명령어를 바꿨다면 `registerOnlyChanges = false`로
+매번 보낼 수 있습니다.

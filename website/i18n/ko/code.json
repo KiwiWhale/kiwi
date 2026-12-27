@@ -1,4 +1,7 @@
 {
+  "home.speed": {
+    "message": "2초 안에 켜집니다."
+  },
   "home.tagline": {
     "message": "디스코드 봇을 간단하게."
   },

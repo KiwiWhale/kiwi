@@ -39,6 +39,8 @@ application {
 
 tasks.named<JavaExec>("run") {
     workingDir = rootDir
+    // Starts sooner, at the price of top speed: for development only.
+    jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "--enable-native-access=ALL-UNNAMED")
 }
 
 // One jar with everything in it, for `java -jar`.

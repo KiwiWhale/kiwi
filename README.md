@@ -39,6 +39,20 @@
 | 5 | **Fail early, in words** | A wrong declaration or a switched-off intent is reported with what to change, as soon as kiwi can see it. |
 | 6 | **Safe unless you say otherwise** | Nobody is pinged by accident, exception text stays in the log, and what users type is never filled with variables. |
 
+## Fast
+
+The [example bot](example) is **ready in under 2 seconds**, logged in to Discord with 35 commands registered.
+
+| | Three starts |
+|---|---|
+| `./gradlew :example:run` | 1.83 s, 1.69 s, 1.64 s |
+| `java -jar` | 1.75 s, 1.63 s, 1.65 s |
+
+Measured on a MacBook Pro with Java 25, from kiwi's own `started in` line, so Gradle's build time is not in it. Your
+machine and network will give other numbers.
+
+Writing it is quick too: one annotated function is a feature, and `kiwiTest` tries it without a token or a connection.
+
 ## Quick start
 
 **1.** Add kiwi.

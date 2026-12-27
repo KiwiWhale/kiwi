@@ -10,7 +10,7 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.PreparedStatement
 import java.sql.SQLException
-import java.util.*
+import java.util.Properties
 
 /**
  * `kiwi.store=database`: the store in the table `kiwi_store` of `database.url`, one row for each key.
@@ -76,7 +76,11 @@ class DatabaseStore(private val url: String, private val user: String? = null, p
 
     @Synchronized
     override fun close() {
-        runCatching { connection?.close() }
+        try {
+            connection?.close()
+        } catch (e: SQLException) {
+            Log("kiwi.data").warn("Could not close the store connection: ${e.message}")
+        }
         connection = null
     }
 

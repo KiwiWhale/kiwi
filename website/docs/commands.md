@@ -96,5 +96,6 @@ class Weather {
 
 ## Restarts
 
-Global commands are sent to Discord only when they differ from the last run, which kiwi remembers in its store. Set
+Commands are sent to Discord only when they differ from the last run, which kiwi remembers in its store. For
+`discord.devGuild` it also asks Discord whether they are still there, since removing the bot deletes them. Set
 `registerOnlyChanges = false` to send them every time, for example after another program changed them.
