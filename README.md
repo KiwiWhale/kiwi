@@ -125,6 +125,7 @@ data class Report(
     val title: String,
     @Field("What happened", long = true) val detail: String?,
     val reason: Reason = Reason.OTHER,
+    val proof: Attachment?,          // users, roles, channels and files too
 )
 
 @Command("report", "Report something")

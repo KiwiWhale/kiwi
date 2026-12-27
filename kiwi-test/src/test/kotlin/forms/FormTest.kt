@@ -2,12 +2,19 @@ package forms
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.annotation.ChannelTypes
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral
 import io.github.kiwiwhale.kiwi.discord.annotation.Field
 import io.github.kiwiwhale.kiwi.discord.annotation.Range
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
+import io.github.kiwiwhale.kiwi.discord.entity.Attachment
+import io.github.kiwiwhale.kiwi.discord.entity.Channel
+import io.github.kiwiwhale.kiwi.discord.entity.ChannelType
+import io.github.kiwiwhale.kiwi.discord.entity.Role
+import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
+import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -27,6 +34,13 @@ data class Report(
     val urgent: Boolean = false,
 )
 
+data class Punish(
+    val target: User,
+    val role: Role?,
+    @ChannelTypes(ChannelType.TEXT) val channel: Channel?,
+    val proof: Attachment?,
+)
+
 @KiwiApplication
 class FormBot
 
@@ -40,6 +54,14 @@ class Forms {
         last = context.form<Report>("Report")
         finished = true
         last?.let { context.reply("Got ${it.title}") }
+    }
+
+    var punish: Punish? = null
+
+    @Command("punish", "Punish")
+    suspend fun punish(context: CommandContext) {
+        punish = context.form<Punish>("Punish") ?: return
+        context.reply("Punished ${punish!!.target.username}")
     }
 
     @Ephemeral
@@ -96,6 +118,30 @@ class FormTest {
         }
         assertEquals(null, component<Forms>().last)
         assertTrue(component<Forms>().finished)
+    }
+
+    @Test
+    fun picksUsersRolesChannelsAndFiles() = bot {
+        coroutineScope {
+            val run = async { slash("punish") }
+            val shown = modal()
+            listOf("\"type\":5", "\"type\":6", "\"type\":8", "\"type\":19", "\"channel_types\":[0]").forEach {
+                assertTrue(it in shown, it)
+            }
+            val answer = submit(
+                id(shown),
+                "target" to listOf(TestUser(id = "55", username = "bad")),
+                "role" to listOf(Role("66", "Muted", 0)),
+                "channel" to emptyList<Channel>(),
+                "proof" to listOf("shot.png"),
+            )
+            run.await()
+            assertEquals("Punished bad", answer.content)
+        }
+        val punish = component<Forms>().punish!!
+        assertEquals("66", punish.role?.id)
+        assertEquals(null, punish.channel)
+        assertEquals("shot.png", punish.proof?.filename)
     }
 
     @Test

@@ -37,6 +37,7 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
             token = settings["discord.token"]
             devGuild = settings["discord.devGuild"]
             settings["discord.prefix"]?.let { prefix = it }
+            errorChannel = settings["discord.errorChannel"]?.ifBlank { null }
             settings["discord.workers"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.let(workers::addAll)
             settings["discord.owners"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }

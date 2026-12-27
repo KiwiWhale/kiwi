@@ -70,6 +70,9 @@ class DiscordConfig {
     val commandBlocks: List<DiscordBot.() -> Unit> get() = commandList
     val moduleBlocks: List<Application.() -> Unit> get() = moduleList
 
+    /** Logged errors are copied to this channel. Also `discord.errorChannel`. Keep it private. */
+    var errorChannel: String? = null
+
     /** Commands, components and events written with the DSL. */
     fun commands(block: DiscordBot.() -> Unit) {
         commandList.add(block)

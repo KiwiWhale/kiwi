@@ -1,10 +1,15 @@
 package io.github.kiwiwhale.kiwi.discord.form
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.annotation.ChannelTypes
 import io.github.kiwiwhale.kiwi.discord.annotation.Field
 import io.github.kiwiwhale.kiwi.discord.annotation.Length
 import io.github.kiwiwhale.kiwi.discord.annotation.Range
 import io.github.kiwiwhale.kiwi.discord.context.ModalContext
+import io.github.kiwiwhale.kiwi.discord.entity.Attachment
+import io.github.kiwiwhale.kiwi.discord.entity.Channel
+import io.github.kiwiwhale.kiwi.discord.entity.Role
+import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
 import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
@@ -13,6 +18,9 @@ import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.isAccessible
+
+private val TYPED = setOf<KClass<*>>(String::class, Int::class, Long::class, Double::class)
+private val PICKED = setOf<KClass<*>>(User::class, Role::class, Channel::class, Attachment::class)
 
 /** The fields of a form class: how to ask for them and how to build the object from the answers. */
 internal class FormSchema<T : Any>(private val type: KClass<T>) {
@@ -28,8 +36,7 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
         if (parameters.size !in 1..5) throw KiwiException("A form has 1 to 5 fields, ${type.simpleName} has ${parameters.size}")
         for (parameter in parameters) {
             val kind = kind(parameter)
-            val supported = kind == String::class || kind == Int::class || kind == Long::class ||
-                kind == Double::class || kind == Boolean::class || kind.isSubclassOf(Enum::class)
+            val supported = kind in TYPED || kind in PICKED || kind == Boolean::class || kind.isSubclassOf(Enum::class)
             if (!supported) throw KiwiException("${type.simpleName}.${parameter.name}: a form field can't be ${kind.simpleName}")
             if (kind.isSubclassOf(Enum::class) && constants(kind).size !in 2..25) {
                 throw KiwiException("${type.simpleName}.${parameter.name}: a choice needs 2 to 25 values")
@@ -48,6 +55,14 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             val kind = kind(parameter)
             when {
                 kind == Boolean::class -> modal.checkbox(id, label, current == true, description)
+                // Pickers always start empty.
+                kind == User::class -> modal.userSelect(id, label, required = required, description = description)
+                kind == Role::class -> modal.roleSelect(id, label, required = required, description = description)
+                kind == Channel::class -> modal.channelSelect(
+                    id, label, required = required, description = description,
+                    types = parameter.findAnnotation<ChannelTypes>()?.value?.toList().orEmpty(),
+                )
+                kind == Attachment::class -> modal.files(id, label, required = required, description = description)
                 kind.isSubclassOf(Enum::class) -> {
                     val constants = constants(kind)
                     if (constants.size <= 10) modal.radio(id, label, required, description) {
@@ -76,6 +91,20 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             val kind = kind(parameter)
             if (kind == Boolean::class) {
                 arguments[parameter] = context.checked(id)
+                continue
+            }
+            if (kind in PICKED) {
+                val picked = when (kind) {
+                    User::class -> context.users(id)
+                    Role::class -> context.roles(id)
+                    Channel::class -> context.channels(id)
+                    else -> context.files(id)
+                }.firstOrNull()
+                if (picked == null) {
+                    if (parameter.isOptional) continue
+                    if (!parameter.type.isMarkedNullable) return Answer(null, label(parameter))
+                }
+                arguments[parameter] = picked
                 continue
             }
             val text = context.fields[id].orEmpty()

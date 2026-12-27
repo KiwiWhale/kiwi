@@ -82,7 +82,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
 
     /**
      * Submits a modal. A String answers a text field or radio group, a Boolean a checkbox,
-     * and a List a select menu, checkbox group or file upload (file names).
+     * and a List a select menu, checkbox group, file upload (file names) or picker (TestUser, Role, Channel).
      */
     suspend fun submit(customId: String, vararg fields: Pair<String, Any>, user: TestUser = TestUser()): Response =
         interact(5, user) {
@@ -94,7 +94,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
                         putJsonObject("component") {
                             put("custom_id", id)
                             when (value) {
-                                is List<*> -> putJsonArray("values") { value.forEach { add(JsonPrimitive(it.toString())) } }
+                                is List<*> -> putJsonArray("values") { value.forEach { add(JsonPrimitive(idOf(it!!))) } }
                                 is Boolean -> put("value", value)
                                 else -> put("value", value.toString())
                             }
@@ -103,11 +103,27 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
                 }
             }
             putJsonObject("resolved") {
+                val picked = fields.map { it.second }.filterIsInstance<List<*>>().flatten()
+                putJsonObject("users") {
+                    picked.filterIsInstance<TestUser>().forEach { putJsonObject(it.id) { user(it) } }
+                }
+                putJsonObject("roles") {
+                    picked.filterIsInstance<Role>().forEach { putJsonObject(it.id) { role(it.id, it.name, it.permissions) } }
+                }
+                putJsonObject("channels") {
+                    picked.filterIsInstance<Channel>().forEach {
+                        putJsonObject(it.id) {
+                            put("id", it.id)
+                            put("name", it.name)
+                            put("type", it.type)
+                        }
+                    }
+                }
                 putJsonObject("attachments") {
-                    fields.map { it.second }.filterIsInstance<List<*>>().flatten().forEach { name ->
-                        putJsonObject(name.toString()) {
-                            put("id", name.toString())
-                            put("filename", name.toString())
+                    picked.filterIsInstance<String>().forEach { name ->
+                        putJsonObject(name) {
+                            put("id", name)
+                            put("filename", name)
                             put("url", "https://cdn.example/$name")
                         }
                     }
@@ -261,6 +277,13 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
                 }
             }
         }
+    }
+
+    private fun idOf(value: Any): String = when (value) {
+        is TestUser -> value.id
+        is Role -> value.id
+        is Channel -> value.id
+        else -> value.toString()
     }
 
     private fun typeOf(value: Any) = when (value) {

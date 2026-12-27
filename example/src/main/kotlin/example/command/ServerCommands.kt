@@ -3,6 +3,9 @@ package example.command
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
+import io.github.kiwiwhale.kiwi.discord.channel.CategoryChannel
+import io.github.kiwiwhale.kiwi.discord.channel.ThreadChannel
+import io.github.kiwiwhale.kiwi.discord.channel.typed
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.message.Colors
 import io.github.kiwiwhale.kiwi.discord.message.message
@@ -19,8 +22,8 @@ class ServerCommands(private val bot: DiscordBot) {
             title = guild?.name ?: "This server"
             color = Colors.KIWI
             field("Members", "${guild?.memberCount ?: "?"}", inline = true)
-            field("Channels", "${bot.cache.channels(id).size}", inline = true)
-            field("Roles", "${bot.cache.roles(id).size}", inline = true)
+            field("Channels", "${bot.cache.channels(id).count { it.typed !is CategoryChannel && it.typed !is ThreadChannel }}", inline = true)
+            field("Roles", "${bot.cache.roles(id).count { it.id != id }}", inline = true)
         }
     }
 

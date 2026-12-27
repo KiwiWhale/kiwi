@@ -73,6 +73,7 @@ class DiscordBot internal constructor(
     private val gatekeeper = Gatekeeper(config.owners, cache, replies, checks)
     private val recovery = Recovery(replies)
     val panels = Panels(client, cache)
+    private val errors = config.errorChannel?.takeIf { workerNumber == 0 }?.let { ErrorReports(client, it, token) }
     private val hub = EventHub(client, cache, log)
     private val registry = HandlerRegistry(application, hub, recovery, panels, checks)
     private val interactions =
@@ -214,6 +215,7 @@ class DiscordBot internal constructor(
         if (connectGateway) log.info("Invite $who: ${inviteUrl()}")
         if (config.registerCommands) registrar.register(applicationId, registry.commands)
         if (connectGateway) shards.connect(::receive, stopApplicationOnFailure = workerNumber == 0)
+        errors?.start(work)
         if (workerNumber == 0) panels.start(work, application.container.get<Store>())
         for (worker in workerBots) {
             try {
@@ -234,6 +236,7 @@ class DiscordBot internal constructor(
     override suspend fun stop() {
         runningClients -= client
         panels.stop()
+        errors?.stop()
         workerBots.forEach { it.stop() }
         shards.close()
         withTimeoutOrNull(5000) { jobs.children.toList().joinAll() }
