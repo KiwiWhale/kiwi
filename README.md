@@ -13,50 +13,35 @@
 </p>
 
 <p align="center">
-  <a href="https://kiwiwhale.github.io/kiwi/"><b>Documentation</b></a> &nbsp;·&nbsp;
-  <a href="#philosophy">Philosophy</a> &nbsp;·&nbsp;
+  <a href="https://kiwiwhale.github.io/kiwi/">Documentation</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#tour">Tour</a> &nbsp;·&nbsp;
+  <a href="#ide-plugin">IDE plugin</a> &nbsp;·&nbsp;
   <a href="#compare">Compare</a> &nbsp;·&nbsp;
-  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework">IntelliJ plugin</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
   <a href="README.ko.md">한국어</a>
 </p>
 
 <br>
 
-<p align="center">A coroutine-native Kotlin framework for Discord bots.<br><b>You write types and functions. kiwi does the wiring.</b></p>
+<p align="center">A coroutine-native Kotlin framework for Discord bots, on its own gateway and REST client.<br><b>You write types and functions. kiwi does the wiring.</b></p>
 
 <p align="center">
   <img src="assets/flow.svg" alt="A Kotlin function annotated with @Command answers the /work slash command in Discord" width="100%">
 </p>
 
-## Philosophy
-
-| | Rule | What it means |
-|:-:|---|---|
-| 1 | **A function is a feature** | Annotate a function and it is a command, a button, a panel or a task. There is nothing to register. |
-| 2 | **The type is the screen** | Parameters become options and a data class becomes a modal. You describe the data, not the Discord JSON. |
-| 3 | **One noun per name** | `@Command`, `@Panel`, `@Task`, `@Variable`. If you can say what it is, you can guess its name. |
-| 4 | **It carries on after a restart** | Tasks, panels, server settings and remembered form answers are saved without extra work. |
-| 5 | **Fail early, in words** | A wrong declaration or a switched-off intent is reported with what to change, as soon as kiwi can see it. |
-| 6 | **Safe unless you say otherwise** | Nobody is pinged by accident, exception text stays in the log, and what users type is never filled with variables. |
-
-## Fast
-
-**Fast to write. Fast to start.** One annotated function is a feature, and `kiwiTest` tries it without a token or a
-connection. This is how long the [example bot](example) took to log in to Discord with 35 commands registered:
-
-| | Three starts |
-|---|---|
-| `./gradlew :example:run` | 1.83 s, 1.69 s, 1.64 s |
-| `java -jar` | 1.75 s, 1.63 s, 1.65 s |
-
-Measured on a MacBook Pro with Java 25, from kiwi's own `started in` line, so Gradle's build time is not in it. Your
-machine and network will give other numbers.
+<table>
+  <tr>
+    <td width="25%" valign="top"><b>One function, one feature</b><br><br>Annotate it and it is a command, a button, a panel or a task. Nothing to register.</td>
+    <td width="25%" valign="top"><b>The type is the screen</b><br><br>Parameters become options and a data class becomes a modal.</td>
+    <td width="25%" valign="top"><b>Carries on after a restart</b><br><br>Tasks, panels, settings and remembered answers are saved.</td>
+    <td width="25%" valign="top"><b>Tested without Discord</b><br><br>A fake Discord and a test library come with it.</td>
+  </tr>
+</table>
 
 ## Quick start
 
-**1.** Add kiwi.
+**1.** Add kiwi (Java 21 or newer).
 
 ```kotlin
 // build.gradle.kts
@@ -93,10 +78,17 @@ application { mainClass.set("mybot.MyBotKt") }
 // src/main/kotlin/mybot/MyBot.kt
 package mybot
 
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.kiwi
+
 @KiwiApplication
 class MyBot
 
-fun main() = kiwi<MyBot>()
+fun main() {
+    kiwi<MyBot>()
+}
 
 @Component
 class Commands {
@@ -105,19 +97,19 @@ class Commands {
 }
 ```
 
-**3.** Put your token in `.env`, then run `./gradlew run`.
+**3.** Put your token in `.env` and run `./gradlew run`.
 
 ```bash
 DISCORD_TOKEN=YOUR_TOKEN
 DISCORD_DEV_GUILD=YOUR_SERVER_ID
 ```
 
-Open the invite link printed in the log and type `/ping`. Or copy the [`template`](template) folder and start from there.
+Open the invite link printed in the log and type `/ping`. To start from a ready project, copy [`template`](template).
 
 > [!NOTE]
 > Keep `.env` out of git. Registration **replaces** the bot's command list with the commands in your code.
 
-## A tour
+## Tour
 
 ### A class is the modal
 
@@ -145,20 +137,29 @@ class Reports {
 }
 ```
 
-### Your own variables
+### Buttons that carry values
 
 ```kotlin
-@Component
-class Wallet(private val store: Store) {
-    @Variable("coins")
-    fun coins(user: User) = store.getInt("coins.${user.id}")
+data class Vote(val topic: String, val agree: Boolean)
 
-    @Command("wallet", "Show my coins")
-    suspend fun wallet(context: CommandContext) = context.fill("{name} has {coins} coins")
+@Component
+class Votes {
+    @Command("vote", "Ask for a yes or no")
+    fun vote(topic: String) = message {
+        content = topic
+        row {
+            button(Vote(topic.take(50), agree = true), "Yes", ButtonStyle.SUCCESS)
+            button(Vote(topic.take(50), agree = false), "No", ButtonStyle.DANGER)
+        }
+    }
+
+    @Button
+    suspend fun voted(context: ComponentContext, vote: Vote) =
+        context.reply("${vote.topic}: ${vote.agree}", ephemeral = true)
 }
 ```
 
-### Panels: a message that stays current
+### A message that stays current
 
 ```kotlin
 @Component
@@ -202,11 +203,35 @@ class Reminders(private val client: DiscordClient, private val tasks: Tasks) {
 ### Tests
 
 ```kotlin
-@Test
-fun ping() = kiwiTest<MyBot> {
-    assertEquals("pong", slash("ping").content)
+class PingTest {
+    @Test
+    fun `answers ping`() = kiwiTest<MyBot> {
+        assertEquals("pong", slash("ping").content)
+    }
+}
+
+// or as blocks
+val pingTests = botTests<MyBot>("ping") {
+    test("answers pong") { slash("ping") shouldReply "pong" }
 }
 ```
+
+<details>
+<summary><b>Your own variables</b></summary>
+<br>
+
+```kotlin
+@Component
+class Wallet(private val store: Store) {
+    @Variable("coins")
+    fun coins(user: User) = store.getInt("coins.${user.id}")
+
+    @Command("wallet", "Show my coins")
+    suspend fun wallet(context: CommandContext) = context.fill("{name} has {coins} coins")
+}
+```
+
+</details>
 
 <details>
 <summary><b>Components V2 layouts</b></summary>
@@ -238,6 +263,20 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 </details>
 
+## IDE plugin
+
+[**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) on the JetBrains Marketplace, for IntelliJ IDEA 2026.3 or newer.
+In the IDE: **Settings → Plugins → Marketplace**, search for `Kiwi Bot Framework` and install.
+
+| | |
+|---|---|
+| **Run tests** | ▶ beside each test, to run or debug only that one |
+| **See the connections** | from commands, buttons, events and components to where they are used, and a Kiwi tool window |
+| **Catch mistakes** | refused command names, unanswered buttons, missing translations, broken schedules, with quick fixes |
+| **Write less** | completion for settings and translation keys, file and live templates, a new bot from the menu |
+
+[Guide](https://kiwiwhale.github.io/kiwi/docs/intellij) · [Source](kiwi-intellij)
+
 ## Features
 
 | Area | What you get |
@@ -252,6 +291,22 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **Voice** | play, queue, record, Lavalink, worker bots for several channels |
 | **Running** | sharding over one or several processes, `/health` and `/metrics`, a file or database store, one runnable jar |
 | **Developing** | own test library, restart on change (`kiwi-devtools`), [IntelliJ plugin](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
+
+## Modules
+
+| Module | For |
+|---|---|
+| [`kiwi-core`](kiwi-core) | application, dependency injection, config, scheduling, store |
+| [`kiwi-discord`](kiwi-discord) | gateway, REST, commands, components, events |
+| [`kiwi-data`](kiwi-data) | database and migrations |
+| [`kiwi-exposed`](kiwi-exposed) | Exposed DSL and DAO with HikariCP |
+| [`kiwi-voice`](kiwi-voice) | voice playback and recording, Java 22+ |
+| [`kiwi-lavalink`](kiwi-lavalink) | music through a Lavalink server |
+| [`kiwi-test`](kiwi-test) | tests against a fake Discord |
+| [`kiwi-check`](kiwi-check) | kiwi's own test library: `@Test`, test blocks and a runner |
+| [`kiwi-devtools`](kiwi-devtools) | restarts the bot after a build while developing |
+
+The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Compare
 
@@ -275,36 +330,6 @@ Checked on 27 December 2026: kiwi 3.0.0, [Kord](https://github.com/kordlib/kord)
 <sub>"—": the project does not list it as its own feature; a separate library may cover it.</sub>
 
 **Pick something else** if you need Java 8 to 20 or years of production use (JDA), or Kotlin on JavaScript (Kord). kiwi is young, has a small community and is unproven on very large bots.
-
-## Modules
-
-| Module | For |
-|---|---|
-| [`kiwi-core`](kiwi-core) | application, dependency injection, config, scheduling, store |
-| [`kiwi-discord`](kiwi-discord) | gateway, REST, commands, components, events |
-| [`kiwi-data`](kiwi-data) | database and migrations |
-| [`kiwi-exposed`](kiwi-exposed) | Exposed DSL and DAO with HikariCP |
-| [`kiwi-voice`](kiwi-voice) | voice playback and recording, Java 22+ |
-| [`kiwi-lavalink`](kiwi-lavalink) | music through a Lavalink server |
-| [`kiwi-test`](kiwi-test) | tests against a fake Discord |
-| [`kiwi-check`](kiwi-check) | kiwi's own test library: `@Test`, test blocks and a runner |
-| [`kiwi-devtools`](kiwi-devtools) | restarts the bot after a build while developing |
-
-The [`example`](example) bot uses all of it: `./gradlew :example:run`.
-
-## IDE plugin
-
-[**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) on the JetBrains Marketplace, for IntelliJ IDEA 2026.3 or newer.
-In the IDE: **Settings → Plugins → Marketplace**, search for `Kiwi Bot Framework` and install.
-
-| | |
-|---|---|
-| **Run tests** | ▶ beside each test, to run or debug only that one |
-| **See the connections** | from commands, buttons, events and components to where they are used, and a Kiwi tool window |
-| **Catch mistakes** | refused command names, unanswered buttons, missing translations, broken schedules, with quick fixes |
-| **Write less** | completion for settings and translation keys, file and live templates, a new bot from the menu |
-
-[Guide](https://kiwiwhale.github.io/kiwi/docs/intellij) · [Source](kiwi-intellij)
 
 ## Documentation
 

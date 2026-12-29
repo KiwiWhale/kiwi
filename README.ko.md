@@ -13,50 +13,35 @@
 </p>
 
 <p align="center">
-  <a href="https://kiwiwhale.github.io/kiwi/ko/"><b>문서</b></a> &nbsp;·&nbsp;
-  <a href="#철학">철학</a> &nbsp;·&nbsp;
+  <a href="https://kiwiwhale.github.io/kiwi/ko/">문서</a> &nbsp;·&nbsp;
   <a href="#빠른-시작">빠른 시작</a> &nbsp;·&nbsp;
+  <a href="#둘러보기">둘러보기</a> &nbsp;·&nbsp;
+  <a href="#ide-플러그인">IDE 플러그인</a> &nbsp;·&nbsp;
   <a href="#비교">비교</a> &nbsp;·&nbsp;
-  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework">IntelliJ 플러그인</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">변경 기록</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
 
 <br>
 
-<p align="center">코루틴 네이티브 Kotlin 디스코드 봇 프레임워크.<br><b>타입과 함수만 쓰면, 연결은 kiwi가 합니다.</b></p>
+<p align="center">자체 게이트웨이와 REST 클라이언트 위에 만든, 코루틴 기반 Kotlin 디스코드 봇 프레임워크.<br><b>타입과 함수만 쓰면, 나머지는 kiwi가 연결합니다.</b></p>
 
 <p align="center">
   <img src="assets/flow.svg" alt="@Command를 붙인 Kotlin 함수가 디스코드의 /work 명령어에 답하는 그림" width="100%">
 </p>
 
-## 철학
-
-| | 원칙 | 뜻 |
-|:-:|---|---|
-| 1 | **함수가 곧 기능** | 함수에 어노테이션을 붙이면 명령어, 버튼, 패널, 예약 작업이 됩니다. 따로 등록하지 않습니다. |
-| 2 | **타입이 곧 화면** | 매개변수는 옵션이 되고 data class는 모달이 됩니다. Discord JSON이 아니라 데이터를 적습니다. |
-| 3 | **이름은 명사 하나** | `@Command`, `@Panel`, `@Task`, `@Variable`. 무엇인지 말할 수 있으면 이름도 짐작할 수 있습니다. |
-| 4 | **껐다 켜도 이어진다** | 예약 작업, 패널, 서버 설정, 기억한 폼 입력은 따로 저장하지 않아도 남습니다. |
-| 5 | **일찍, 말로 실패한다** | 잘못 적은 선언이나 꺼진 인텐트는 알아챌 수 있는 가장 이른 때에 무엇을 고칠지 알려 줍니다. |
-| 6 | **따로 말하지 않으면 안전하게** | 실수로 멘션하지 않고, 예외 내용은 로그에만 남고, 사용자가 입력한 글에는 변수를 채우지 않습니다. |
-
-## 빠릅니다
-
-**빨리 만들고, 빨리 켜져요.** 어노테이션을 붙인 함수 하나가 기능이 되고, `kiwiTest`로 토큰이나 연결 없이 확인합니다.
-[예제 봇](example)이 Discord에 로그인하고 명령어 35개를 등록하기까지 걸린 시간입니다.
-
-| | 세 번 켠 결과 |
-|---|---|
-| `./gradlew :example:run` | 1.83초, 1.69초, 1.64초 |
-| `java -jar` | 1.75초, 1.63초, 1.65초 |
-
-MacBook Pro와 Java 25에서 kiwi의 `started in` 로그로 쟀고, Gradle 빌드 시간은 빠져 있습니다. 컴퓨터와 네트워크에
-따라 숫자는 달라집니다.
+<table>
+  <tr>
+    <td width="25%" valign="top"><b>함수 하나가 기능 하나</b><br><br>어노테이션을 붙이면 명령어, 버튼, 패널, 예약 작업이 됩니다. 등록할 것이 없습니다.</td>
+    <td width="25%" valign="top"><b>타입이 곧 화면</b><br><br>매개변수는 옵션이 되고 data class는 모달이 됩니다.</td>
+    <td width="25%" valign="top"><b>껐다 켜도 이어짐</b><br><br>예약 작업, 패널, 설정, 기억한 입력이 저장됩니다.</td>
+    <td width="25%" valign="top"><b>디스코드 없이 테스트</b><br><br>가짜 디스코드와 테스트 라이브러리가 함께 있습니다.</td>
+  </tr>
+</table>
 
 ## 빠른 시작
 
-**1.** kiwi를 추가합니다.
+**1.** kiwi를 추가합니다 (Java 21 이상).
 
 ```kotlin
 // build.gradle.kts
@@ -72,7 +57,7 @@ dependencies {
     testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
 }
 
-// kiwi 테스트 실행기: ./gradlew test  또는 ./gradlew test -Pfilter=ping
+// kiwi 자체 테스트 실행기: ./gradlew test, 골라서는 ./gradlew test -Pfilter=ping
 val kiwiTest = tasks.register<JavaExec>("kiwiTest") {
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass.set("io.github.kiwiwhale.kiwi.check.Runner")
@@ -87,16 +72,23 @@ tasks.test {
 application { mainClass.set("mybot.MyBotKt") }
 ```
 
-**2.** 명령어를 만듭니다.
+**2.** 명령어를 작성합니다.
 
 ```kotlin
 // src/main/kotlin/mybot/MyBot.kt
 package mybot
 
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.kiwi
+
 @KiwiApplication
 class MyBot
 
-fun main() = kiwi<MyBot>()
+fun main() {
+    kiwi<MyBot>()
+}
 
 @Component
 class Commands {
@@ -112,10 +104,10 @@ DISCORD_TOKEN=YOUR_TOKEN
 DISCORD_DEV_GUILD=YOUR_SERVER_ID
 ```
 
-로그에 나온 초대 링크를 열고 `/ping`을 입력하세요. [`template`](template) 폴더를 복사해서 시작해도 됩니다.
+로그에 나온 초대 링크를 열고 `/ping`을 입력하세요. 준비된 프로젝트로 시작하려면 [`template`](template) 폴더를 복사하면 됩니다.
 
 > [!NOTE]
-> `.env`는 git에 올리지 마세요. 명령어 등록은 봇의 명령어 목록을 코드에 있는 것으로 **교체**합니다.
+> `.env`는 git에 올리지 마세요. 명령어를 등록하면 봇의 기존 명령어 목록이 코드의 명령어로 **교체**됩니다.
 
 ## 둘러보기
 
@@ -145,20 +137,29 @@ class Reports {
 }
 ```
 
-### 나만의 변수
+### 값을 담는 버튼
 
 ```kotlin
-@Component
-class Wallet(private val store: Store) {
-    @Variable("coins")
-    fun coins(user: User) = store.getInt("coins.${user.id}")
+data class Vote(val topic: String, val agree: Boolean)
 
-    @Command("wallet", "내 코인 보기")
-    suspend fun wallet(context: CommandContext) = context.fill("{name}님의 코인: {coins}")
+@Component
+class Votes {
+    @Command("vote", "찬반 묻기")
+    fun vote(topic: String) = message {
+        content = topic
+        row {
+            button(Vote(topic.take(50), agree = true), "찬성", ButtonStyle.SUCCESS)
+            button(Vote(topic.take(50), agree = false), "반대", ButtonStyle.DANGER)
+        }
+    }
+
+    @Button
+    suspend fun voted(context: ComponentContext, vote: Vote) =
+        context.reply("${vote.topic}: ${vote.agree}", ephemeral = true)
 }
 ```
 
-### 패널: 스스로 갱신되는 메시지
+### 스스로 갱신되는 메시지
 
 ```kotlin
 @Component
@@ -181,7 +182,7 @@ class BoardCommands(private val panels: Panels) {
 }
 ```
 
-### 예약: 재시작해도 유지
+### 재시작해도 남는 예약
 
 ```kotlin
 @Component
@@ -199,28 +200,38 @@ class Reminders(private val client: DiscordClient, private val tasks: Tasks) {
 }
 ```
 
-### 물어보기
-
-```kotlin
-@Command("wipe", "전부 삭제")
-@Confirm("정말 전부 삭제할까요?")
-fun wipe() = "삭제했습니다."
-
-@Command("feedback", "의견 보내기")
-suspend fun feedback(context: CommandContext) {
-    val form = context.awaitModal("의견 보내기") { short("title", "제목") } ?: return
-    form.reply("받았습니다: ${form.field("title")}")
-}
-```
-
 ### 테스트
 
 ```kotlin
-@Test
-fun ping() = kiwiTest<MyBot> {
-    assertEquals("pong", slash("ping").content)
+class PingTest {
+    @Test
+    fun `answers ping`() = kiwiTest<MyBot> {
+        assertEquals("pong", slash("ping").content)
+    }
+}
+
+// 블록으로도 쓸 수 있습니다
+val pingTests = botTests<MyBot>("ping") {
+    test("answers pong") { slash("ping") shouldReply "pong" }
 }
 ```
+
+<details>
+<summary><b>나만의 변수</b></summary>
+<br>
+
+```kotlin
+@Component
+class Wallet(private val store: Store) {
+    @Variable("coins")
+    fun coins(user: User) = store.getInt("coins.${user.id}")
+
+    @Command("wallet", "내 코인 보기")
+    suspend fun wallet(context: CommandContext) = context.fill("{name}님의 코인: {coins}")
+}
+```
+
+</details>
 
 <details>
 <summary><b>Components V2 레이아웃</b></summary>
@@ -252,6 +263,20 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 </details>
 
+## IDE 플러그인
+
+JetBrains Marketplace의 [**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework)입니다. IntelliJ IDEA 2026.3 이상에서 씁니다.
+IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 검색해 설치합니다.
+
+| | |
+|---|---|
+| **테스트 실행** | 테스트마다 ▶, 그것만 실행하거나 디버그 |
+| **연결 보기** | 명령어·버튼·이벤트·컴포넌트가 쓰이는 곳으로 이동, Kiwi 도구 창 |
+| **실수 찾기** | 거절되는 명령어 이름, 답 없는 버튼, 빠진 번역, 잘못된 일정을 빠른 수정과 함께 |
+| **덜 쓰기** | 설정·번역 키 자동완성, 파일·라이브 템플릿, 메뉴에서 새 봇 |
+
+[안내](https://kiwiwhale.github.io/kiwi/ko/docs/intellij) · [소스](kiwi-intellij)
+
 ## 기능
 
 | 영역 | 들어 있는 것 |
@@ -266,6 +291,22 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **음성** | 재생, 대기열, 녹음, Lavalink, 여러 채널용 워커 봇 |
 | **실행** | 한 개 또는 여러 프로세스 샤딩, `/health`·`/metrics`, 파일·DB 저장소, 실행 가능한 jar 하나 |
 | **개발** | 자체 테스트 라이브러리, 고치면 다시 시작(`kiwi-devtools`), [IntelliJ 플러그인](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
+
+## 모듈
+
+| 모듈 | 역할 |
+|---|---|
+| [`kiwi-core`](kiwi-core) | 애플리케이션, 의존성 주입, 설정, 스케줄, 저장소 |
+| [`kiwi-discord`](kiwi-discord) | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
+| [`kiwi-data`](kiwi-data) | 데이터베이스와 마이그레이션 |
+| [`kiwi-exposed`](kiwi-exposed) | HikariCP와 Exposed DSL·DAO |
+| [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
+| [`kiwi-lavalink`](kiwi-lavalink) | Lavalink 서버를 통한 음악 |
+| [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
+| [`kiwi-check`](kiwi-check) | kiwi 자체 테스트 라이브러리: `@Test`, 테스트 블록, 실행기 |
+| [`kiwi-devtools`](kiwi-devtools) | 개발 중 빌드하면 봇을 다시 시작 |
+
+[`example`](example) 봇에서 전부 확인할 수 있습니다: `./gradlew :example:run`
 
 ## 비교
 
@@ -289,36 +330,6 @@ suspend fun radio(context: CommandContext, query: String): String {
 <sub>"—": 해당 프로젝트가 자체 기능으로 안내하지 않는다는 뜻입니다. 별도 라이브러리가 있을 수 있습니다.</sub>
 
 **다른 것이 나은 경우:** Java 8~20이 필요하거나 오랜 실사용 검증이 중요하면 JDA, JavaScript에서 도는 Kotlin이 필요하면 Kord입니다. kiwi는 신생 프로젝트라 커뮤니티가 작고, 대형 봇에서 검증되지 않았습니다.
-
-## 모듈
-
-| 모듈 | 역할 |
-|---|---|
-| [`kiwi-core`](kiwi-core) | 애플리케이션, 의존성 주입, 설정, 스케줄, 저장소 |
-| [`kiwi-discord`](kiwi-discord) | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
-| [`kiwi-data`](kiwi-data) | 데이터베이스와 마이그레이션 |
-| [`kiwi-exposed`](kiwi-exposed) | HikariCP와 Exposed DSL·DAO |
-| [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
-| [`kiwi-lavalink`](kiwi-lavalink) | Lavalink 서버를 통한 음악 |
-| [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
-| [`kiwi-check`](kiwi-check) | kiwi 자체 테스트 라이브러리: `@Test`, 테스트 블록, 실행기 |
-| [`kiwi-devtools`](kiwi-devtools) | 개발 중 빌드하면 봇을 다시 시작 |
-
-[`example`](example) 봇에서 전부 확인할 수 있습니다: `./gradlew :example:run`
-
-## IDE 플러그인
-
-JetBrains Marketplace의 [**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework)입니다. IntelliJ IDEA 2026.3 이상에서 씁니다.
-IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 검색해 설치합니다.
-
-| | |
-|---|---|
-| **테스트 실행** | 테스트마다 ▶, 그것만 실행하거나 디버그 |
-| **연결 보기** | 명령어·버튼·이벤트·컴포넌트가 쓰이는 곳으로 이동, Kiwi 도구 창 |
-| **실수 찾기** | 거절되는 명령어 이름, 답 없는 버튼, 빠진 번역, 잘못된 일정을 빠른 수정과 함께 |
-| **덜 쓰기** | 설정·번역 키 자동완성, 파일·라이브 템플릿, 메뉴에서 새 봇 |
-
-[안내](https://kiwiwhale.github.io/kiwi/ko/docs/intellij) · [소스](kiwi-intellij)
 
 ## 문서
 
