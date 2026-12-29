@@ -31,6 +31,18 @@ class Orders {
 - 파라미터 이름이 옵션 이름이 됩니다(`userName`은 `user_name`). `@Option(name = "...")`으로 바꿀 수 있습니다.
 - nullable이거나 기본값이 있으면 선택 옵션입니다.
 - 지원 타입: `String`, `Int`, `Long`, `Double`, `Boolean`, `User`, `Member`, `Role`, `Channel`, `Mentionable`, `Attachment`, enum.
+- `Duration`은 `10m`, `1h 30m`, `2d`처럼 입력합니다. 시간이 아닌 글에는 `kiwi.invalidField`로 답합니다.
+- `String`, 숫자, `Boolean`을 감싼 `value class`도 됩니다. `init`의 검사가 함수보다 먼저 실행됩니다.
+
+  ```kotlin
+  @JvmInline
+  value class Coins(val amount: Int) {
+      init { require(amount > 0) }
+  }
+
+  @Command("pay", "코인 내기")
+  fun pay(amount: Coins) = "${amount.amount}개를 냈습니다"
+  ```
 - `CommandContext` 파라미터를 추가하면 호출자, 서버, 답장 함수를 쓸 수 있습니다.
 
 ## DSL

@@ -25,6 +25,8 @@ class CommandBuilder internal constructor(private val name: String, private val 
     fun long(name: String, description: String = ""): CommandOption<Long> = add(name, description, ValueKind.LONG)
     fun number(name: String, description: String = ""): CommandOption<Double> = add(name, description, ValueKind.NUMBER)
     fun boolean(name: String, description: String = ""): CommandOption<Boolean> = add(name, description, ValueKind.BOOLEAN)
+    /** Typed as `10m` or `1h 30m`. */
+    fun duration(name: String, description: String = ""): CommandOption<Duration> = add(name, description, ValueKind.DURATION)
     fun user(name: String, description: String = ""): CommandOption<User> = add(name, description, ValueKind.USER)
     fun member(name: String, description: String = ""): CommandOption<Member> = add(name, description, ValueKind.MEMBER)
     fun role(name: String, description: String = ""): CommandOption<Role> = add(name, description, ValueKind.ROLE)

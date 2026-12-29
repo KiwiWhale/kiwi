@@ -168,7 +168,7 @@ export default function Home(): ReactNode {
               </Translate>
             </p>
             <p className={styles.speed}>
-              <Translate id="home.speed">Ready in under 2 seconds.</Translate>
+              <Translate id="home.speed">Fast to write. Fast to start.</Translate>
             </p>
             <div className={styles.actions}>
               <Link className={styles.primary} to="/docs/getting-started">

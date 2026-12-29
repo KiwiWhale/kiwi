@@ -63,4 +63,17 @@ class CommandContext internal constructor(
 
     suspend fun <T : Any> form(type: KClass<T>, title: String, initial: T? = null, timeout: Duration = 10.minutes): T? =
         askForm(type, title, initial, timeout)
+
+    /**
+     * Opens this server's settings in a form, filled with what is saved, and saves what comes back.
+     * null when nothing was saved. Guard the command with `@RequirePermission`.
+     */
+    suspend inline fun <reified T : Any> editSettings(title: String = "Settings", timeout: Duration = 10.minutes): T? =
+        editSettings(T::class, title, timeout)
+
+    suspend fun <T : Any> editSettings(type: KClass<T>, title: String = "Settings", timeout: Duration = 10.minutes): T? {
+        val guild = guildId ?: throw KiwiException("Settings can only be changed in a server")
+        val edited = form(type, title, settings(type), timeout) ?: return null
+        return client.guildSettings.update(type, guild) { edited }
+    }
 }

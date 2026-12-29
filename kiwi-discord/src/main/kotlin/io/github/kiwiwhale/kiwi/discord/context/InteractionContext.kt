@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.form.enumTitle
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.User
@@ -98,6 +99,16 @@ abstract class InteractionContext internal constructor(
     }
 
     /** Asks with two buttons. False when cancelled or not answered in time. */
+    /** Asks to pick a value of [E], such as `choose<Color>("Which one?")`. null when not answered in time. */
+    suspend inline fun <reified E : Enum<E>> choose(
+        question: String, timeout: Duration = 1.minutes, ephemeral: Boolean = false,
+    ): E? {
+        val values = enumValues<E>()
+        val labels = values.map { enumTitle(it) }
+        val picked = choose(question, *labels.toTypedArray(), timeout = timeout, ephemeral = ephemeral)
+        return picked?.let { values[labels.indexOf(it)] }
+    }
+
     suspend fun confirm(
         question: String, yes: String = "Confirm", no: String = "Cancel",
         style: ButtonStyle = ButtonStyle.DANGER, timeout: Duration = 30.seconds, ephemeral: Boolean = false,

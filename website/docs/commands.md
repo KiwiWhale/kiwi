@@ -31,6 +31,18 @@ class Orders {
 - Parameter names become option names (`userName` becomes `user_name`). Override with `@Option(name = "...")`.
 - A parameter is optional when it is nullable or has a default.
 - Types: `String`, `Int`, `Long`, `Double`, `Boolean`, `User`, `Member`, `Role`, `Channel`, `Mentionable`, `Attachment`, enums.
+- `Duration` is typed as `10m`, `1h 30m` or `2d`. Text that isn't a time is answered with `kiwi.invalidField`.
+- A `value class` around a `String`, number or `Boolean` works too, and its `init` checks run before your function:
+
+  ```kotlin
+  @JvmInline
+  value class Coins(val amount: Int) {
+      init { require(amount > 0) }
+  }
+
+  @Command("pay", "Pay coins")
+  fun pay(amount: Coins) = "Paid ${amount.amount}"
+  ```
 - Add a `CommandContext` parameter to reach the caller, the server and reply functions.
 
 ## DSL

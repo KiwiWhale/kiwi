@@ -1,0 +1,13 @@
+# Secrets stay out of the image.
+.env
+.env.*
+kiwi.properties
+kiwi-*.properties
+
+data/
+build/
+target/
+.gradle/
+.kotlin/
+.idea/
+*.iml

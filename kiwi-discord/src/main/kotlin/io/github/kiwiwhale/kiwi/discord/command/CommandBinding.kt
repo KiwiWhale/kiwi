@@ -1,6 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord.command
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.config.boxValue
+import io.github.kiwiwhale.kiwi.config.valueType
 import io.github.kiwiwhale.kiwi.config.convertValue
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.discord.annotation.*
@@ -19,6 +21,7 @@ import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.findAnnotations
 import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.isSubclassOf
+import kotlin.time.Duration
 
 internal val KParameter.kClass: KClass<*> get() = type.classifier as KClass<*>
 
@@ -29,7 +32,7 @@ internal fun Handler.guards(): Guards {
         permissions = annotations.filterIsInstance<RequirePermission>().firstOrNull()?.value?.toSet().orEmpty(),
         guildOnly = annotations.any { it is GuildOnly },
         ephemeral = annotations.any { it is Ephemeral },
-        cooldown = cooldown?.let { kotlin.time.Duration.parse("${it}s") },
+        cooldown = cooldown?.let { Duration.parse("${it}s") },
         invokerOnly = annotations.any { it is InvokerOnly },
         botPermissions = annotations.filterIsInstance<RequireBotPermission>().firstOrNull()?.value?.toSet().orEmpty(),
         ownerOnly = annotations.any { it is OwnerOnly },
@@ -59,7 +62,20 @@ internal fun Handler.checkReturnType() {
 
 private fun snakeCase(name: String) = name.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").lowercase()
 
-private fun valueKind(handler: Handler, parameter: KParameter): ValueKind = when (parameter.kClass) {
+private val WRAPPABLE = setOf(String::class, Int::class, Long::class, Double::class, Boolean::class)
+
+/** What Discord is asked for: the parameter's class, or the one inside its `value class`. */
+private fun optionClass(handler: Handler, parameter: KParameter): KClass<*> {
+    val type = parameter.kClass
+    // Duration is a value class too, but it is read from text.
+    if (!type.isValue || type == Duration::class) return type
+    return (valueType(type).classifier as KClass<*>).also {
+        if (it !in WRAPPABLE || type.qualifiedName?.startsWith("kotlin.") == true) throw KiwiException("${handler.name}: ${type.simpleName} must wrap a String, number or Boolean")
+    }
+}
+
+private fun valueKind(handler: Handler, parameter: KParameter): ValueKind = when (val type = optionClass(handler, parameter)) {
+    Duration::class -> ValueKind.DURATION
     String::class -> ValueKind.STRING
     Int::class -> ValueKind.INT
     Long::class -> ValueKind.LONG
@@ -72,7 +88,7 @@ private fun valueKind(handler: Handler, parameter: KParameter): ValueKind = when
     CategoryChannel::class, MessageChannel::class -> ValueKind.CHANNEL
     Attachment::class -> ValueKind.ATTACHMENT
     Mentionable::class -> ValueKind.MENTIONABLE
-    else -> if (parameter.kClass.java.isEnum) ValueKind.STRING else throw KiwiException(
+    else -> if (type.java.isEnum) ValueKind.STRING else throw KiwiException(
         "${handler.name}: unsupported parameter type ${parameter.type}"
     )
 }
@@ -90,7 +106,8 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
             val meta = parameter.findAnnotation<Option>()
             val optionName = meta?.name?.ifEmpty { null } ?: snakeCase(parameter.name!!)
             val option = CommandOption<Any?>(
-                optionName, meta?.description.orEmpty(), valueKind(handler, parameter),
+                optionName, meta?.description ?: if (parameter.kClass == Duration::class) "Such as 10m or 1h 30m" else "",
+                valueKind(handler, parameter),
                 required = !parameter.isOptional && !parameter.type.isMarkedNullable,
             )
             option.localized = parameter.localizations()
@@ -101,6 +118,7 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
             }
             parameter.findAnnotation<Range>()?.let { range ->
                 if (option.kind == ValueKind.STRING) throw KiwiException("${handler.name}: use @Length for text")
+                if (option.kind == ValueKind.DURATION) throw KiwiException("${handler.name}: @Range is for numbers")
                 option.min = range.min.takeIf { it != Long.MIN_VALUE }
                 option.max = range.max.takeIf { it != Long.MAX_VALUE }
             }
@@ -110,7 +128,7 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
                 option.max = length.max.toLong()
             }
             parameter.findAnnotation<Choices>()?.let { choices ->
-                if (parameter.kClass != String::class) throw KiwiException("${handler.name}: @Choices is for String")
+                if (optionClass(handler, parameter) != String::class) throw KiwiException("${handler.name}: @Choices is for String")
                 option.choices = choices.value.map { Choice(it) }
             }
             if (parameter.kClass.java.isEnum) {
@@ -137,9 +155,13 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
                 value != null -> arguments[parameter] =
                     if (parameter.kClass.java.isEnum) convertValue(value.string("value"), parameter.type)
                     else optionValue(context.interaction, option.kind, value).let {
-                        // Discord sends only part of a channel with a command; the cache has the rest.
-                        if (channelKinds(parameter.kClass) == null) it
-                        else (it as Channel).let { sent -> (context.client.cache?.channel(sent.id) ?: sent).typed }
+                        when {
+                            // Discord sends only part of a channel with a command; the cache has the rest.
+                            channelKinds(parameter.kClass) != null ->
+                                (it as Channel).let { sent -> (context.client.cache?.channel(sent.id) ?: sent).typed }
+                            parameter.kClass.isValue && parameter.kClass != Duration::class -> boxValue(parameter.kClass, it)
+                            else -> it
+                        }
                     }
                 parameter.isOptional -> Unit
                 parameter.type.isMarkedNullable -> arguments[parameter] = null

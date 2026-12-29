@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.form
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.config.convertValue
 import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.ModalContext
 import io.github.kiwiwhale.kiwi.discord.entity.Attachment
@@ -13,8 +14,10 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.*
 import kotlin.reflect.jvm.isAccessible
+import kotlin.time.Duration
 
-private val TYPED = setOf<KClass<*>>(String::class, Int::class, Long::class, Double::class)
+private val TYPED = setOf<KClass<*>>(String::class, Int::class, Long::class, Double::class, Duration::class)
+private val LISTS = setOf<KClass<*>>(List::class, Set::class)
 private val PICKED = setOf(User::class, Role::class, Channel::class, Attachment::class)
 
 /** The fields of a form class: how to ask for them and how to build the object from the answers. */
@@ -38,7 +41,8 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             if (parameter.hasAnnotation<Placeholder>() && (kind == Boolean::class || kind == Attachment::class)) {
                 throw KiwiException("$where: a checkbox or a file upload has no placeholder")
             }
-            val supported = kind in TYPED || kind in PICKED || kind == Boolean::class || kind.isSubclassOf(Enum::class)
+            val supported = kind in TYPED || kind in PICKED || kind == Boolean::class || kind.isSubclassOf(Enum::class) ||
+                (kind in LISTS && listable(parameter))
             if (!supported) throw KiwiException("${type.simpleName}.${parameter.name}: a form field can't be ${kind.simpleName}")
             if (parameter.hasAnnotation<Default>() && kind !in TYPED) {
                 throw KiwiException("$where: @Default fills text and number inputs only")
@@ -96,11 +100,17 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
                 ?: field?.placeholder?.ifEmpty { null }
             val kind = kind(parameter)
             val source = parameter.findAnnotation<Options>()
-            val typed = kind in TYPED && source == null
-            (own?.let { fill(it) } ?: if (typed) hint(label(parameter), required(parameter)) else null)
+            val typed = (kind in TYPED || kind in LISTS) && source == null
+            // These two are easier shown than described.
+            val sample = when {
+                kind == Duration::class -> "10m, 1h 30m"
+                kind in LISTS -> "a, b, c"
+                else -> null
+            }
+            (own?.let { fill(it) } ?: sample ?: if (typed) hint(label(parameter), required(parameter)) else null)
                 ?.let { placeholders[id] = it.take(if (typed) 100 else 150) }
             // The object being edited wins, then what was sent last time, then @Default.
-            val current = if (initial != null) valueOf(initial, id)?.let { (it as? Enum<*>)?.name ?: it.toString() }
+            val current = if (initial != null) valueOf(initial, id)?.let(::typedText)
             else remembered[id] ?: parameter.findAnnotation<Default>()?.value?.let { fill(it) }
             current?.let { values[id] = it }
             source?.let { offered[id] = choices(it.name) }
@@ -221,6 +231,12 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             return text.takeIf { length == null || it.length in length.min..length.max }
         }
         if (kind.isSubclassOf(Enum::class)) return constants(kind).firstOrNull { it.name == text }
+        if (kind == Duration::class) return Duration.parseOrNull(text.trim())
+        if (kind in LISTS) return try {
+            convertValue(text.replace('\n', ','), parameter.type)
+        } catch (_: KiwiException) {
+            null
+        }
         val range = parameter.findAnnotation<Range>()
         val number: Number = when (kind) {
             Int::class -> text.trim().toIntOrNull()
@@ -228,6 +244,18 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             else -> text.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
         } ?: return null
         return number.takeIf { range == null || it.toDouble() in range.min.toDouble()..range.max.toDouble() }
+    }
+
+    private fun listable(parameter: KParameter): Boolean {
+        val element = parameter.type.arguments.single().type?.classifier as? KClass<*> ?: return false
+        return element in TYPED || element == Boolean::class || element.isSubclassOf(Enum::class)
+    }
+
+    // What the input shows, in the form it is read back in.
+    private fun typedText(value: Any): String = when (value) {
+        is Enum<*> -> value.name
+        is Collection<*> -> value.joinToString(", ") { typedText(it!!) }
+        else -> value.toString()
     }
 
     private fun required(parameter: KParameter) = !parameter.type.isMarkedNullable && !parameter.isOptional
@@ -239,14 +267,7 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
 
     private fun constants(kind: KClass<*>) = kind.java.enumConstants.map { it as Enum<*> }
 
-    // An enum that overrides toString names itself.
-    private fun title(constant: Enum<*>) =
-        constant.toString().takeIf { it != constant.name } ?: words(constant.name.lowercase())
-
-    private fun words(name: String) = name.replace('_', ' ')
-        .replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), " ")
-        .lowercase()
-        .replaceFirstChar { it.uppercase() }
+    private fun title(constant: Enum<*>) = enumTitle(constant)
 
     private fun valueOf(instance: T, name: String): Any? =
         type.memberProperties.firstOrNull { it.name == name }?.let {
@@ -254,3 +275,13 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             it.get(instance)
         }
 }
+
+/** How an enum value is shown: its toString when it has one of its own, else its name in words. */
+@PublishedApi
+internal fun enumTitle(constant: Enum<*>): String =
+    constant.toString().takeIf { it != constant.name } ?: words(constant.name.lowercase())
+
+private fun words(name: String) = name.replace('_', ' ')
+    .replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), " ")
+    .lowercase()
+    .replaceFirstChar { it.uppercase() }

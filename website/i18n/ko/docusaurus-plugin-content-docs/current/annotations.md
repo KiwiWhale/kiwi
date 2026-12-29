@@ -27,7 +27,7 @@
 | `@TextCommand("name")` | `!name` 같은 채팅 메시지 |
 | `@UserCommand` `@MessageCommand` | 컨텍스트 메뉴 명령어 |
 | `@Autocomplete(command, option)` | 옵션을 입력할 때 |
-| `@Button("id")` `@Select("id")` | 컴포넌트 사용. ID의 `{name}` 부분은 매개변수가 됩니다 |
+| `@Button("id")` `@Select("id")` | 컴포넌트 사용. ID의 `{name}` 부분은 매개변수가 됩니다. ID가 없으면 data class를 받습니다 |
 | `@Modal("id")` | 모달 제출 |
 | `@Panel("name")` | kiwi가 계속 갱신하는 메시지 |
 | `@Subscribe` | 게이트웨이 이벤트. 매개변수 타입으로 고릅니다 |

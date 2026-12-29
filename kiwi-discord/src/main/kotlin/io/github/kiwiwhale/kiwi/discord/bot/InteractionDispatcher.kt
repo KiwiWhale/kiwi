@@ -1,5 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
+import io.github.kiwiwhale.kiwi.discord.command.InvalidOption
+import io.github.kiwiwhale.kiwi.discord.interaction.DATA_PREFIX
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.command.Guards
@@ -97,7 +99,7 @@ internal class InteractionDispatcher(
         }
         val [handler, path] = found
         val context = ComponentContext(interaction, responder, client, path)
-        execute(context, "component:${System.identityHashCode(handler)}", "component" to id.substringBefore(':'), handler.guards, component = true) {
+        execute(context, "component:${System.identityHashCode(handler)}", "component" to id.removePrefix(DATA_PREFIX).substringBefore(':'), handler.guards, component = true) {
             handler.execute(context)
         }
     }
@@ -194,6 +196,13 @@ internal class InteractionDispatcher(
                 toMessage(result)?.let { context.responder.reply(it) }
                 context.responder.finish(component)
             }
+        } catch (e: InvalidOption) {
+            outcome = "refused"
+            val locale = context.interaction.json.stringOrNull("locale")
+            context.responder.fail(
+                application.translations.find("kiwi.invalidField", locale, "field" to e.option)
+                    ?: "Check the value of \"${e.option}\" and try again.",
+            )
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             outcome = "error"

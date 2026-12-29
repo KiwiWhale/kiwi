@@ -38,6 +38,33 @@ Anyone who can see a message can press its buttons. Put `@RequirePermission` on 
 `@InvokerOnly`.
 :::
 
+## Buttons that carry data
+
+Give `button` a data class instead of an ID. The `@Button` without an ID that takes the class hears the click.
+
+```kotlin
+data class Vote(val pollId: Int, val choice: Int)
+
+row { button(Vote(pollId = 12, choice = 1), "Yes") }
+
+@Button
+suspend fun vote(context: ComponentContext, vote: Vote) = context.update { content = "Voted ${vote.choice}" }
+```
+
+- Properties: `String`, numbers, `Boolean`, `Duration`, enums and value classes, each may be nullable. `:` is fine here.
+- The whole ID is still limited to 100 characters, so carry ids, not text.
+- A `data object` makes a button without values.
+- For a menu, `customId(data)` gives the ID and `@Select` takes the class. Tests use it too: `click(customId(Vote(12, 1)))`.
+- The class name is part of the ID. Renaming it leaves the buttons already sent without a handler.
+
+## Asking for an enum
+
+```kotlin
+enum class Color { RED, DARK_BLUE }
+
+val color = context.choose<Color>("Which color?") ?: return
+```
+
 ## Select menus
 
 Use `stringSelect`, `userSelect`, `roleSelect` or `channelSelect` and handle them with `@Select`. Read

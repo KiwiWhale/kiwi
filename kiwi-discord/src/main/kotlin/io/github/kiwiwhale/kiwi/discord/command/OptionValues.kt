@@ -5,6 +5,7 @@ import io.github.kiwiwhale.kiwi.discord.context.Interaction
 import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Duration
 
 internal fun optionValue(interaction: Interaction, kind: ValueKind, option: JsonObject): Any {
     val raw = option.string("value")
@@ -16,6 +17,7 @@ internal fun optionValue(interaction: Interaction, kind: ValueKind, option: Json
         ValueKind.LONG -> raw.toLong()
         ValueKind.NUMBER -> raw.toDouble()
         ValueKind.BOOLEAN -> raw.toBooleanStrict()
+        ValueKind.DURATION -> Duration.parseOrNull(raw.trim()) ?: throw InvalidOption(option.string("name"))
         ValueKind.USER -> parseUser(resolved("users"))
         ValueKind.MEMBER -> parseMember(resolved("members"), resolved("users"), interaction.guildId)
         ValueKind.ROLE -> parseRole(resolved("roles"))

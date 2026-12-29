@@ -21,6 +21,8 @@ suspend fun report(context: CommandContext) {
 | 프로퍼티 | 입력 칸 |
 |---|---|
 | `String`, `Int`, `Long`, `Double` | 텍스트 칸, `long = true`면 여러 줄 |
+| `Duration` | 텍스트 칸, `10m`이나 `1h 30m`처럼 입력 |
+| 글자, 숫자, 시간, enum의 `List`와 `Set` | 텍스트 칸, 쉼표로 구분 |
 | `Boolean` | 체크박스 |
 | enum | 10개까지는 라디오, 25개까지는 메뉴 |
 | `User`, `Role`, `Channel` | 선택 메뉴 |

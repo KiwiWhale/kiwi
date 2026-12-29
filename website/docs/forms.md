@@ -21,6 +21,8 @@ suspend fun report(context: CommandContext) {
 | Property | Input |
 |---|---|
 | `String`, `Int`, `Long`, `Double` | Text field, `long = true` for a text area |
+| `Duration` | Text field, typed as `10m` or `1h 30m` |
+| `List`, `Set` of text, numbers, durations or enums | Text field, values separated by commas |
 | `Boolean` | Checkbox |
 | enum | Radio group up to 10 values, a menu up to 25 |
 | `User`, `Role`, `Channel` | A picker |

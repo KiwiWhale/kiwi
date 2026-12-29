@@ -18,8 +18,8 @@ That is the whole entry point. Everything else is a component found by package s
 
 kiwi follows six rules, written down in [Philosophy](philosophy).
 
-The example bot is ready in under 2 seconds, logged in with 35 commands registered (MacBook Pro, Java 25; Gradle's
-build time not included).
+Fast to write, fast to start: the example bot logged in with 35 commands registered in 1.6 to 1.8 seconds
+(MacBook Pro, Java 25; Gradle's build time not included).
 
 ## Coming from Spring
 

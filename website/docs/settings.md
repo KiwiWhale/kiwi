@@ -27,3 +27,20 @@ class Welcome {
 
 Settings are kept in the [Store](store.md). For a lot of data, or data you search through, use a
 [database](exposed.md).
+
+## Edit them in a form
+
+`editSettings` opens a modal filled with what is saved, and saves what comes back. No command for each value.
+
+```kotlin
+@GuildOnly
+@RequirePermission(Permission.MANAGE_GUILD)
+@Command("setup", "Change the settings")
+suspend fun setup(context: CommandContext) {
+    context.editSettings<WelcomeSettings>("Welcome") ?: return
+    context.reply("Saved.", ephemeral = true)
+}
+```
+
+It follows the rules of [forms](forms.md): up to 25 properties, and it has to be the first response. An input left
+empty goes back to the default. A comma separates the values of a list, so a value can't contain one.

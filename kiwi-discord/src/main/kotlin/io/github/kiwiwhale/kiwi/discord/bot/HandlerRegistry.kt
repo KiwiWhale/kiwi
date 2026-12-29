@@ -13,6 +13,7 @@ import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.event.EventHub
 import io.github.kiwiwhale.kiwi.discord.guard.GuardCheck
 import io.github.kiwiwhale.kiwi.discord.interaction.Routes
+import io.github.kiwiwhale.kiwi.discord.interaction.dataPattern
 import io.github.kiwiwhale.kiwi.discord.message.Colors
 import io.github.kiwiwhale.kiwi.discord.message.embed
 import io.github.kiwiwhale.kiwi.discord.panel.Panels
@@ -50,8 +51,8 @@ internal class HandlerRegistry(
                 is Command -> commands += slashCommand(handler, annotation)
                 is UserCommand -> commands += menuCommand(handler, annotation.name, 2)
                 is MessageCommand -> commands += menuCommand(handler, annotation.name, 3)
-                is Button -> buttons.add(annotation.id, componentHandler(handler, annotation.id, select = false))
-                is Select -> selects.add(annotation.id, componentHandler(handler, annotation.id, select = true))
+                is Button -> addComponent(buttons, handler, annotation.id, select = false)
+                is Select -> addComponent(selects, handler, annotation.id, select = true)
                 is Modal -> modals.add(annotation.id, modalHandler(handler, annotation.id))
                 is Autocomplete -> completions += handler
                 is Subscribe -> events.subscribe(handler)
@@ -78,6 +79,18 @@ internal class HandlerRegistry(
         if (commands.any { it.type == 1 && it.name == "help" }) return
         commands += helpCommand()
         validateCommands(commands)
+    }
+
+    private val dataNames = HashMap<String, KClass<*>>()
+
+    private fun addComponent(routes: Routes<Interactive<ComponentContext>>, handler: Handler, id: String, select: Boolean) {
+        if (id.isNotEmpty()) return routes.add(id, componentHandler(handler, id, select))
+        val type = dataClass(handler, select)
+        val typed = typedHandler(handler, select)
+        val pattern = dataPattern(type)
+        val other = dataNames.put(type.simpleName!!, type)
+        if (other != null && other != type) throw KiwiException("Two button data classes are called ${type.simpleName}")
+        routes.add(pattern, typed)
     }
 
     private fun addCompleter(handler: Handler) {

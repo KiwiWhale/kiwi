@@ -2,6 +2,7 @@ package io.github.kiwiwhale.kiwi.discord.command
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.config.convertValue
+import io.github.kiwiwhale.kiwi.config.valueType
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.discord.annotation.Ephemeral
 import io.github.kiwiwhale.kiwi.discord.annotation.InvokerOnly
@@ -66,6 +67,9 @@ internal class TextDefinition(
                     convertValue(word.text, parameter.type)
                 } catch (_: KiwiException) {
                     return null
+                } catch (_: IllegalArgumentException) {
+                    // A value class refused it.
+                    return null
                 }
             }
             next = if (rest) words.size else next + 1
@@ -94,7 +98,8 @@ internal fun textCommand(handler: Handler, name: String): TextDefinition {
     }
     handler.parameters.forEach {
         val type = it.type.classifier as KClass<*>
-        if (!it.isContext() && type !in SIMPLE && !type.java.isEnum) {
+        val wrapped = if (type.isValue && type != Duration::class) valueType(type).classifier else type
+        if (!it.isContext() && wrapped !in SIMPLE && !type.java.isEnum) {
             throw KiwiException("${handler.name}: unsupported parameter type ${it.type}")
         }
     }

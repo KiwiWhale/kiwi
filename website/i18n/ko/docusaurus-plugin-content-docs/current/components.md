@@ -37,6 +37,33 @@ class Polls {
 `@InvokerOnly`를 사용하세요.
 :::
 
+## 값을 담는 버튼
+
+`button`에 ID 대신 data class를 넘깁니다. 그 클래스를 받는, ID 없는 `@Button`이 클릭을 받습니다.
+
+```kotlin
+data class Vote(val pollId: Int, val choice: Int)
+
+row { button(Vote(pollId = 12, choice = 1), "찬성") }
+
+@Button
+suspend fun vote(context: ComponentContext, vote: Vote) = context.update { content = "${vote.choice}번에 투표" }
+```
+
+- 프로퍼티는 `String`, 숫자, `Boolean`, `Duration`, enum, value class이며 nullable도 됩니다. 여기서는 `:`를 써도 됩니다.
+- ID 전체는 여전히 100자까지라서, 긴 글 대신 id를 담으세요.
+- 값이 없는 버튼은 `data object`로 만듭니다.
+- 메뉴에는 `customId(data)`를 ID로 주고 `@Select`에서 클래스를 받습니다. 테스트도 `click(customId(Vote(12, 1)))`처럼 씁니다.
+- 클래스 이름이 ID에 들어갑니다. 이름을 바꾸면 이미 보낸 버튼은 처리되지 않습니다.
+
+## enum으로 고르기
+
+```kotlin
+enum class Color { RED, DARK_BLUE }
+
+val color = context.choose<Color>("무슨 색?") ?: return
+```
+
 ## 선택 메뉴
 
 `stringSelect`, `userSelect`, `roleSelect`, `channelSelect`로 만들고 `@Select`로 처리합니다. `context.values`,

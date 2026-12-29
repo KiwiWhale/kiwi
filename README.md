@@ -41,7 +41,8 @@
 
 ## Fast
 
-The [example bot](example) is **ready in under 2 seconds**, logged in to Discord with 35 commands registered.
+**Fast to write. Fast to start.** One annotated function is a feature, and `kiwiTest` tries it without a token or a
+connection. This is how long the [example bot](example) took to log in to Discord with 35 commands registered:
 
 | | Three starts |
 |---|---|
@@ -50,8 +51,6 @@ The [example bot](example) is **ready in under 2 seconds**, logged in to Discord
 
 Measured on a MacBook Pro with Java 25, from kiwi's own `started in` line, so Gradle's build time is not in it. Your
 machine and network will give other numbers.
-
-Writing it is quick too: one annotated function is a feature, and `kiwiTest` tries it without a token or a connection.
 
 ## Quick start
 

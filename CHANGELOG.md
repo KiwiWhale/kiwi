@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.0
+
+Kotlin types in more places.
+
+- `context.editSettings<T>()` edits server settings in a form
+- `button(data, label)` and a `@Button` that takes the data class; `customId(data)` for menus and tests
+- `context.choose<MyEnum>(question)`
+- `Duration` options in slash commands, and `duration(name)` in the DSL
+- `value class` parameters in commands and text commands
+- Forms take `Duration`, `List` and `Set`
+- The template has a `Dockerfile`
+- `Colors.hex("#9BD33F")`, `Colors.rgb` and more named colors
+
 ## 2.1.0 (2026-12-27)
 
 Forms that fill themselves in, your own variables, a written philosophy, and what a bigger bot needs.
@@ -11,7 +24,6 @@ Forms that fill themselves in, your own variables, a written philosophy, and wha
 - `discord.shardIds` splits the shards over several processes, with `bot.isPrimary`
 - Commands are registered while the gateway connects, so the bot starts sooner
 - Unchanged commands are no longer sent again to `discord.devGuild` either, which ran into rate limits
-- `Colors.hex("#9BD33F")`, `Colors.rgb` and more named colors
 - `/health` and `/metrics` through `kiwi.metrics.port`, and `Metrics` for your own numbers
 
 - `@Variable`: your own `{name}` values, with `fill`, `translate` and `Variables`

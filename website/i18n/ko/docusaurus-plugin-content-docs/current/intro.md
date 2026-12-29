@@ -18,7 +18,8 @@ fun main() = kiwi<MyBot>()
 
 kiwi가 지키는 여섯 가지 원칙은 [철학](philosophy)에 있습니다.
 
-예제 봇은 명령어 35개를 등록하고 로그인하기까지 2초가 걸리지 않습니다(MacBook Pro, Java 25, Gradle 빌드 시간 제외).
+빨리 만들고, 빨리 켜져요. 예제 봇은 명령어 35개를 등록하고 로그인하기까지 1.6~1.8초가 걸렸습니다(MacBook Pro,
+Java 25, Gradle 빌드 시간 제외).
 
 ## Spring에서 넘어온다면
 

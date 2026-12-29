@@ -9,9 +9,31 @@ import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Role
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.interaction.IdPattern
+import io.github.kiwiwhale.kiwi.discord.interaction.readData
+import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 
 internal class Interactive<C : InteractionContext>(val guards: Guards, val execute: suspend (C) -> Any?)
+
+/** The data class a `@Button` or `@Select` without an id takes. */
+internal fun dataClass(handler: Handler, select: Boolean): KClass<*> = handler.parameters
+    .filterNot { it.kClass == ComponentContext::class || (select && it.name == "values" && it.kClass == List::class) }
+    .singleOrNull()?.kClass
+    ?: throw KiwiException("${handler.name}: without an id, take exactly one data class")
+
+internal fun typedHandler(handler: Handler, select: Boolean): Interactive<ComponentContext> {
+    handler.checkReturnType()
+    val type = dataClass(handler, select)
+    return Interactive(handler.guards()) { context ->
+        handler.call(handler.parameters.associateWith { parameter ->
+            when (parameter.kClass) {
+                ComponentContext::class -> context
+                type -> readData(type) { context.path(it) }
+                else -> context.values
+            }
+        })
+    }
+}
 
 internal fun componentHandler(handler: Handler, id: String, select: Boolean): Interactive<ComponentContext> {
     handler.checkReturnType()

@@ -27,7 +27,7 @@ Annotations are in the `annotation` package of their module, such as `io.github.
 | `@TextCommand("name")` | A chat message such as `!name` |
 | `@UserCommand` `@MessageCommand` | A context menu command |
 | `@Autocomplete(command, option)` | Typing in an option |
-| `@Button("id")` `@Select("id")` | A component. `{name}` parts of the ID become parameters |
+| `@Button("id")` `@Select("id")` | A component. `{name}` parts of the ID become parameters. Without an ID, it takes a data class |
 | `@Modal("id")` | A submitted modal |
 | `@Panel("name")` | A message kiwi keeps up to date |
 | `@Subscribe` | A gateway event, chosen by the parameter type |

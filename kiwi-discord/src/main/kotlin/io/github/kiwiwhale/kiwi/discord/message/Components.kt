@@ -3,6 +3,7 @@ package io.github.kiwiwhale.kiwi.discord.message
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.entity.ChannelType
 import io.github.kiwiwhale.kiwi.discord.entity.Emoji
+import io.github.kiwiwhale.kiwi.discord.interaction.customId
 import kotlinx.serialization.json.*
 
 internal fun emojiJson(text: String) = Emoji.of(text).let { emoji ->
@@ -36,6 +37,12 @@ class RowBuilder {
             put("disabled", disabled)
         }
     }
+
+    /** A button whose click reaches the `@Button` function that takes [data]'s class. */
+    fun button(
+        data: Any, label: String, style: ButtonStyle = ButtonStyle.PRIMARY, disabled: Boolean = false,
+        emoji: String? = null,
+    ) = button(customId(data), label, style, disabled, emoji)
 
     fun link(url: String, label: String, emoji: String? = null) {
         components += buildJsonObject {

@@ -10,7 +10,7 @@ internal enum class OptionType(val code: Int) {
 
 internal enum class ValueKind(val type: OptionType) {
     STRING(OptionType.STRING), INT(OptionType.INTEGER), LONG(OptionType.INTEGER), NUMBER(OptionType.NUMBER),
-    BOOLEAN(OptionType.BOOLEAN), USER(OptionType.USER), MEMBER(OptionType.USER), ROLE(OptionType.ROLE),
+    BOOLEAN(OptionType.BOOLEAN), DURATION(OptionType.STRING), USER(OptionType.USER), MEMBER(OptionType.USER), ROLE(OptionType.ROLE),
     CHANNEL(OptionType.CHANNEL), ATTACHMENT(OptionType.ATTACHMENT), MENTIONABLE(OptionType.MENTIONABLE),
 }
 
@@ -38,3 +38,6 @@ class CommandOption<T> internal constructor(
         it.completer = completer
     }
 }
+
+/** Text that could not be read as the option's type. The caller is told, not the log. */
+internal class InvalidOption(val option: String) : RuntimeException("Cannot read option '$option'")

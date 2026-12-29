@@ -47,3 +47,15 @@ DISCORD_DEV_GUILD=YOUR_SERVER_ID
 ## 시작 템플릿
 
 저장소의 `template` 폴더를 복사해 바로 시작할 수 있습니다. 명령어, 서버별 설정, 번역, 테스트가 들어 있습니다.
+
+## Docker
+
+[템플릿](https://github.com/KiwiWhale/kiwi/tree/main/template)에 `Dockerfile`이 있습니다.
+
+```bash
+docker build -t my-bot .
+docker run -d --env-file .env -v my-bot-data:/app/data my-bot
+```
+
+토큰은 컨테이너를 켤 때 `.env`에서 읽고 이미지에는 들어가지 않습니다. `kiwi.properties`도 이미지에서 빠지니, 그 설정은
+`.env`로 옮기거나 파일을 `/app/kiwi.properties`로 연결하세요.
