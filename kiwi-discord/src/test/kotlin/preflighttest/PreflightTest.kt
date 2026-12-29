@@ -1,10 +1,10 @@
 package preflighttest
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.discord.bot.missingSwitches
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class PreflightTest {
     private val wanted = setOf(Intent.GUILDS, Intent.GUILD_MEMBERS, Intent.MESSAGE_CONTENT)

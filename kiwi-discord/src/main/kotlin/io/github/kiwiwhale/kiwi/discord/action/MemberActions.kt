@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.action
 
+import io.github.kiwiwhale.kiwi.discord.entity.VoiceState
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Member
@@ -39,3 +40,15 @@ suspend fun Member.can(permission: Permission, channel: Channel? = null): Boolea
 /** Whether the role order lets this member kick, ban or time out [target]. */
 suspend fun Member.canModerate(target: Member): Boolean =
     currentClient().cache?.canModerate(server(), user.id, target.user.id) == true
+
+suspend fun Member.setRoles(roleIds: List<String>, reason: String? = null) =
+    currentClient().setRoles(server(), user.id, roleIds, reason)
+
+suspend fun Member.mute(muted: Boolean = true, reason: String? = null) =
+    currentClient().serverMute(server(), user.id, muted, reason)
+
+suspend fun Member.deafen(deafened: Boolean = true, reason: String? = null) =
+    currentClient().serverDeafen(server(), user.id, deafened, reason)
+
+/** Where they are in voice, or null. */
+suspend fun Member.voiceState(): VoiceState? = currentClient().voiceState(server(), user.id)

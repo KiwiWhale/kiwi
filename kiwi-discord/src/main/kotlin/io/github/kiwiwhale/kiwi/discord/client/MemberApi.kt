@@ -4,9 +4,12 @@ import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
 
 /** Members, users and voice states. */
 sealed interface MemberApi : DiscordApi {
@@ -19,6 +22,22 @@ sealed interface MemberApi : DiscordApi {
     suspend fun searchMembers(guildId: String, query: String, limit: Int = 25): List<Member> =
         list("/guilds/$guildId/members/search${query("query" to query, "limit" to limit)}")
             .map { parseMember(it, guildId = guildId) }
+
+    /**
+     * Adds a user to a server with the access token they granted through OAuth2 (`guilds.join`).
+     * null when they are in it already.
+     */
+    suspend fun addMember(
+        guildId: String, userId: String, accessToken: String, nick: String? = null, roleIds: List<String> = emptyList(),
+    ): Member? {
+        val body = buildJsonObject {
+            put("access_token", accessToken)
+            nick?.let { put("nick", it) }
+            if (roleIds.isNotEmpty()) put("roles", buildJsonArray { roleIds.forEach { add(it) } })
+        }
+        val reply = rest.request("PUT", "/guilds/$guildId/members/$userId", body) as? JsonObject ?: return null
+        return parseMember(reply, guildId = guildId)
+    }
 
     suspend fun setRoles(guildId: String, userId: String, roleIds: List<String>, reason: String? = null) {
         editMember(guildId, userId, "roles", buildJsonArray { roleIds.forEach { add(it) } }, reason)

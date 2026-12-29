@@ -71,6 +71,17 @@ internal fun parseEvent(name: String, data: JsonObject, previous: Any? = null): 
     "ENTITLEMENT_CREATE" -> EntitlementCreate(parseEntitlement(data))
     "ENTITLEMENT_UPDATE" -> EntitlementUpdate(parseEntitlement(data))
     "ENTITLEMENT_DELETE" -> EntitlementDelete(parseEntitlement(data))
+    "INTEGRATION_CREATE" -> IntegrationCreate(data.string("guild_id"), parseIntegration(data))
+    "INTEGRATION_UPDATE" -> IntegrationUpdate(data.string("guild_id"), parseIntegration(data))
+    "INTEGRATION_DELETE" -> IntegrationDelete(data.string("guild_id"), data.string("id"))
+    "THREAD_MEMBER_UPDATE" -> ThreadMemberUpdate(data.string("guild_id"), data.string("id"), data.string("user_id"))
+    "THREAD_LIST_SYNC" -> ThreadListSync(data.string("guild_id"), data.objects("threads").map { parseChannel(it, data.string("guild_id")) })
+    "SUBSCRIPTION_CREATE" -> SubscriptionCreate(parseSubscription(data))
+    "SUBSCRIPTION_UPDATE" -> SubscriptionUpdate(parseSubscription(data))
+    "SUBSCRIPTION_DELETE" -> SubscriptionDelete(parseSubscription(data))
+    "APPLICATION_COMMAND_PERMISSIONS_UPDATE" -> CommandPermissionsUpdate(data.string("guild_id"), data.string("id"), data.objects("permissions"))
+    "GUILD_SOUNDBOARD_SOUNDS_UPDATE" -> SoundsUpdate(data.string("guild_id"), data.objects("soundboard_sounds").map(::parseSound))
+    "VOICE_CHANNEL_STATUS_UPDATE" -> VoiceStatusUpdate(data.string("guild_id"), data.string("id"), data.stringOrNull("status"))
     else -> null
 }
 

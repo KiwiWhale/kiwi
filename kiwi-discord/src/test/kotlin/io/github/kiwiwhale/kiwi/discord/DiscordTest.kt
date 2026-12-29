@@ -1,6 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.check.*
+import io.github.kiwiwhale.kiwi.check.annotation.*
 import io.github.kiwiwhale.kiwi.discord.command.CommandBuilder
 import io.github.kiwiwhale.kiwi.discord.command.registrationPayload
 import io.github.kiwiwhale.kiwi.discord.command.validateCommands
@@ -10,7 +12,6 @@ import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import io.github.kiwiwhale.kiwi.discord.interaction.IdPattern
 import io.github.kiwiwhale.kiwi.discord.message.message
 import kotlinx.coroutines.runBlocking
-import kotlin.test.*
 
 class DiscordTest {
     @Test

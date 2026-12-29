@@ -159,7 +159,11 @@ internal fun slashCommand(handler: Handler, annotation: Command): CommandDefinit
                             // Discord sends only part of a channel with a command; the cache has the rest.
                             channelKinds(parameter.kClass) != null ->
                                 (it as Channel).let { sent -> (context.client.cache?.channel(sent.id) ?: sent).typed }
-                            parameter.kClass.isValue && parameter.kClass != Duration::class -> boxValue(parameter.kClass, it)
+                            parameter.kClass.isValue && parameter.kClass != Duration::class -> try {
+                                boxValue(parameter.kClass, it)
+                            } catch (_: IllegalArgumentException) {
+                                throw InvalidOption(option.name)
+                            }
                             else -> it
                         }
                     }

@@ -22,6 +22,7 @@ import io.github.kiwiwhale.kiwi.discord.event.*
 import io.github.kiwiwhale.kiwi.discord.form.FormSchema
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.guard.GuardCheck
+import io.github.kiwiwhale.kiwi.discord.http.DiscordHttpException
 import io.github.kiwiwhale.kiwi.discord.http.HttpTransport
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import io.github.kiwiwhale.kiwi.discord.internal.int
@@ -72,7 +73,9 @@ class DiscordBot internal constructor(
     private val registry = HandlerRegistry(application, hub, recovery, panels, variables, checks)
     private val interactions =
         InteractionDispatcher(application, config, client, rest, registry, gatekeeper, replies, recovery, log)
-    private val texts = TextDispatcher(application, config, client, cache, registry, gatekeeper, recovery)
+    private val texts = TextDispatcher(
+        application, config, client, cache, registry, gatekeeper, recovery, interactions.clicks,
+    )
     private val registrar = CommandRegistrar(application, config, rest, log)
     private val shards = Shards(
         application, config, token, rest, log, if (workerNumber == 0) "" else "worker $workerNumber ",
@@ -214,7 +217,16 @@ class DiscordBot internal constructor(
             config.intents.addAll(listOf(Intent.GUILD_MESSAGES, Intent.DIRECT_MESSAGES, Intent.MESSAGE_CONTENT))
         }
         if (config.loadMembersAtStartup) config.intents.add(Intent.GUILD_MEMBERS)
-        val self = rest.request("GET", "/applications/@me") as? JsonObject
+        val self = try {
+            rest.request("GET", "/applications/@me") as? JsonObject
+        } catch (e: DiscordHttpException) {
+            if (e.status != 401) throw e
+            val which = if (workerNumber == 0) "DISCORD_TOKEN" else "the token of worker $workerNumber"
+            throw KiwiException(
+                "Discord refused $which. Copy it again from https://discord.com/developers/applications" +
+                    "  ->  your application  ->  Bot", e,
+            )
+        }
         applicationId = self?.stringOrNull("id") ?: throw KiwiException("Could not read the application id")
         // Said here in words, rather than as close code 4014 after connecting.
         val flags = self.int("flags")
@@ -228,7 +240,7 @@ class DiscordBot internal constructor(
         if (connectGateway) log.info("Invite $who: ${inviteUrl()}")
         // Both wait on Discord and neither needs the other, so they go at the same time.
         coroutineScope {
-            if (config.registerCommands && shards.primary) launch { registrar.register(applicationId, registry.commands) }
+            if (config.registerCommands && shards.primary) launch { registerCommands() }
             if (connectGateway) shards.connect(::receive, stopApplicationOnFailure = workerNumber == 0)
         }
         if (workerNumber == 0) application.metrics.gauge("kiwi_guilds") { guildCount }
@@ -246,6 +258,19 @@ class DiscordBot internal constructor(
                 stop()
                 throw KiwiException("Worker ${worker.workerNumber} could not start: ${e.message}", e)
             }
+        }
+    }
+
+    private suspend fun registerCommands() {
+        try {
+            registrar.register(applicationId, registry.commands)
+        } catch (e: DiscordHttpException) {
+            val server = config.devGuild
+            if (e.status != 403 || server.isNullOrBlank()) throw e
+            throw KiwiException(
+                "The bot is not in server $server (discord.devGuild), so it can't add commands there. " +
+                    "Invite it: ${inviteUrl()}", e,
+            )
         }
     }
 
@@ -314,6 +339,7 @@ class DiscordBot internal constructor(
     }
 
     private suspend fun deliverEvents(name: String, data: JsonObject, tracked: GuildState.Tracked) {
+        log.debug { "Event $name" }
         publish(RawEvent(name, data))
         tracked.join?.let { publish(it) }
         parseEvent(name, data, tracked.previous)?.let { event ->

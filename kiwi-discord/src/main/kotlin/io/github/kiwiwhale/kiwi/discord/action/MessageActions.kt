@@ -1,5 +1,9 @@
 package io.github.kiwiwhale.kiwi.discord.action
 
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.Flow
+import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
@@ -35,3 +39,21 @@ suspend fun Message.startThread(name: String): Channel = currentClient().startTh
 suspend fun Message.refresh(): Message = currentClient().message(channelId, id)
 
 // Channels
+
+suspend fun Message.forward(toChannelId: String): Message = currentClient().forward(channelId, id, toChannelId)
+
+/** Publishes a message of an announcement channel to the servers following it. */
+suspend fun Message.publish() = currentClient().crosspost(channelId, id)
+
+suspend fun Message.removeReaction(emoji: String, userId: String) =
+    currentClient().removeReaction(channelId, id, emoji, userId)
+
+/** Takes every reaction off, or every one of [emoji]. */
+suspend fun Message.clearReactions(emoji: String? = null) = currentClient().clearReactions(channelId, id, emoji)
+
+fun Message.reactionUsers(emoji: String): Flow<User> =
+    flow { emitAll(currentClient().reactionUsersFlow(channelId, id, emoji)) }
+
+suspend fun Message.endPoll(): Message = currentClient().endPoll(channelId, id)
+
+suspend fun Message.pollVoters(answerId: Int): List<User> = currentClient().pollVoters(channelId, id, answerId)

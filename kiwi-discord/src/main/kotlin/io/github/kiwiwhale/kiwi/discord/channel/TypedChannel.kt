@@ -1,6 +1,13 @@
 package io.github.kiwiwhale.kiwi.discord.channel
 
 import io.github.kiwiwhale.kiwi.discord.action.currentClient
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration
+import io.github.kiwiwhale.kiwi.discord.entity.Permission
+import io.github.kiwiwhale.kiwi.discord.entity.Invite
+import io.github.kiwiwhale.kiwi.discord.action.setPermissions
+import io.github.kiwiwhale.kiwi.discord.action.edit
+import io.github.kiwiwhale.kiwi.discord.action.createInvite
 import io.github.kiwiwhale.kiwi.discord.action.delete
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 
@@ -15,6 +22,20 @@ sealed class TypedChannel(val channel: Channel) {
     val mention: String get() = channel.mention
 
     suspend fun delete(reason: String? = null) = channel.delete(reason)
+
+    suspend fun edit(
+        name: String? = null, topic: String? = null, reason: String? = null, nsfw: Boolean? = null,
+        parentId: String? = null, slowmodeSeconds: Int? = null, userLimit: Int? = null,
+    ) = channel.edit(name, topic, reason, nsfw, parentId, slowmodeSeconds, userLimit)
+
+    suspend fun setPermissions(
+        targetId: String, member: Boolean = false, allow: Set<Permission> = emptySet(),
+        deny: Set<Permission> = emptySet(), reason: String? = null,
+    ) = channel.setPermissions(targetId, member, allow, deny, reason)
+
+    suspend fun createInvite(
+        maxAge: Duration = 24.hours, maxUses: Int = 0, temporary: Boolean = false, reason: String? = null,
+    ): Invite = channel.createInvite(maxAge, maxUses, temporary, reason)
 
     override fun equals(other: Any?) = other is TypedChannel && other.channel == channel
 

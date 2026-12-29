@@ -1,5 +1,7 @@
 package openapi
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.discord.client.*
 import io.github.kiwiwhale.kiwi.discord.entity.*
 import io.github.kiwiwhale.kiwi.discord.http.HttpCall
@@ -27,8 +29,6 @@ import kotlin.reflect.full.callSuspendBy
 import kotlin.reflect.full.instanceParameter
 import kotlin.reflect.full.memberFunctions
 import kotlin.reflect.jvm.jvmErasure
-import kotlin.test.Test
-import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds

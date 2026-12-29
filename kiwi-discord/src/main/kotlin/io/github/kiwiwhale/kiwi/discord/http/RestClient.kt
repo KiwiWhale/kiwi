@@ -55,6 +55,7 @@ internal class RestClient(private val transport: HttpTransport) {
             attempt++
             waitUntil(maxOf(bucket?.blockedUntil ?: 0, globalBlockedUntil))
             if (bucket != null) overall.acquire()
+            val began = System.nanoTime()
             val reply = try {
                 transport.send(call)
             } catch (e: IOException) {
@@ -63,6 +64,7 @@ internal class RestClient(private val transport: HttpTransport) {
                 continue
             }
 
+            log.debug { "$route -> ${reply.status} in ${(System.nanoTime() - began) / 1_000_000} ms" }
             if (bucket != null) reply.headers["x-ratelimit-bucket"]?.let { share(call, it, bucket) }
             if (bucket != null && reply.headers["x-ratelimit-remaining"] == "0") {
                 bucket.blockedUntil = after(reply.headers["x-ratelimit-reset-after"]?.toDoubleOrNull() ?: 1.0)

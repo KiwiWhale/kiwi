@@ -1,6 +1,8 @@
 package gatewaytest
 
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.check.*
+import io.github.kiwiwhale.kiwi.check.annotation.*
 import io.github.kiwiwhale.kiwi.discord.gateway.Gateway
 import io.github.kiwiwhale.kiwi.discord.gateway.GatewayTiming
 import io.github.kiwiwhale.kiwi.discord.gateway.IdentifyGate
@@ -9,7 +11,6 @@ import io.github.kiwiwhale.kiwi.discord.guard.RateWindow
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.serialization.json.*
-import kotlin.test.*
 
 private fun String.json() = Json.parseToJsonElement(this) as JsonObject
 private val JsonObject.op get() = getValue("op").jsonPrimitive.content.toInt()

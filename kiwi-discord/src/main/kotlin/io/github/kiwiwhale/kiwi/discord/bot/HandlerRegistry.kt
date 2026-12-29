@@ -111,7 +111,7 @@ internal class HandlerRegistry(
         }
         val elsewhere = textCommands.map { it.guards } + componentGuards
         (commands.map { it.guards } + elsewhere).flatMap { it.custom }.forEach { resolveCheck(it) }
-        if (elsewhere.any { it.confirm != null }) throw KiwiException("@Confirm only works on commands")
+        if (componentGuards.any { it.confirm != null }) throw KiwiException("@Confirm only works on commands")
         recovery.handlers.groupBy { it.type }.values.firstOrNull { it.size > 1 }?.let { same ->
             throw KiwiException("Two @ExceptionHandler functions for ${same[0].type.simpleName}: " +
                 same.joinToString { it.name })

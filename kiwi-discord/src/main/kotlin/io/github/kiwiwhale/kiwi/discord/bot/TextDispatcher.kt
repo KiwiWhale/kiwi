@@ -3,11 +3,13 @@ package io.github.kiwiwhale.kiwi.discord.bot
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
+import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
 import io.github.kiwiwhale.kiwi.discord.context.TextContext
 import io.github.kiwiwhale.kiwi.discord.context.toMessage
 import io.github.kiwiwhale.kiwi.discord.entity.parseMember
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
+import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.discord.internal.obj
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -22,6 +24,7 @@ internal class TextDispatcher(
     private val registry: HandlerRegistry,
     private val gatekeeper: Gatekeeper,
     private val recovery: Recovery,
+    private val clicks: Waiters<ComponentContext>,
 ) {
     suspend fun dispatch(data: JsonObject) {
         val message = parseMessage(data)
@@ -38,7 +41,7 @@ internal class TextDispatcher(
             val granted = guildId?.let { cache.permissions(it, parsed, message.channelId) }
             parsed.copy(permissions = granted.orEmpty().fold(0L) { all, p -> all or p.bit })
         }
-        val context = TextContext(message, member, client, application.translations)
+        val context = TextContext(message, member, client, application.translations, clicks)
         try {
             gatekeeper.refusal(context, "text:${definition.handler.name}", definition.guards)?.let {
                 context.reply(it)
@@ -51,6 +54,8 @@ internal class TextDispatcher(
                     ?: config.messages.usage(usage))
                 return
             }
+            val confirm = definition.guards.confirm
+            if (confirm != null && !context.confirm(confirm.question, confirm.yes, confirm.no)) return
             toMessage(definition.handler.call(arguments))?.let { context.reply(it) }
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()

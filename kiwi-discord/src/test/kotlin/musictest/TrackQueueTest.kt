@@ -1,10 +1,10 @@
 package musictest
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertNull
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.discord.music.TrackQueue
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class TrackQueueTest {
     private fun queue(vararg tracks: String) = TrackQueue<String>().also { tracks.forEach(it::add) }

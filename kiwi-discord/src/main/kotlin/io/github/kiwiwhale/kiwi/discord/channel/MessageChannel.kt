@@ -1,6 +1,9 @@
 package io.github.kiwiwhale.kiwi.discord.channel
 
 import io.github.kiwiwhale.kiwi.discord.action.history
+import io.github.kiwiwhale.kiwi.discord.action.bulkDelete
+import io.github.kiwiwhale.kiwi.discord.action.pins
+import io.github.kiwiwhale.kiwi.discord.action.typing
 import io.github.kiwiwhale.kiwi.discord.action.message
 import io.github.kiwiwhale.kiwi.discord.action.purge
 import io.github.kiwiwhale.kiwi.discord.action.send
@@ -21,6 +24,12 @@ sealed class MessageChannel(channel: Channel) : TypedChannel(channel) {
     suspend fun message(messageId: String): Message = channel.message(messageId)
 
     fun history(): Flow<Message> = channel.history()
+
+    suspend fun typing() = channel.typing()
+
+    suspend fun pins(): List<Message> = channel.pins()
+
+    suspend fun bulkDelete(messageIds: List<String>, reason: String? = null) = channel.bulkDelete(messageIds, reason)
 
     suspend fun purge(count: Int, matching: (Message) -> Boolean = { true }): Int = channel.purge(count, matching)
 }

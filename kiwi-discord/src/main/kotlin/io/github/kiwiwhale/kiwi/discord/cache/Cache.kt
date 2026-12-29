@@ -58,6 +58,18 @@ class Cache internal constructor(private val config: CacheConfig, private val me
     private fun sorted(guildId: String, include: (Channel) -> Boolean): List<Channel> =
         servers[guildId]?.channels?.values?.filter(include)?.sortedWith(compareBy({ it.position }, { it.id })).orEmpty()
 
+    /** Channels called [name], ignoring case. Names need not be unique, so this is a list. */
+    fun channelsNamed(guildId: String, name: String): List<Channel> =
+        channels(guildId).filter { it.name.equals(name, ignoreCase = true) }
+
+    fun rolesNamed(guildId: String, name: String): List<Role> =
+        roles(guildId).filter { it.name.equals(name, ignoreCase = true) }
+
+    /** By nickname, display name or username. Only members the cache holds. */
+    fun membersNamed(guildId: String, name: String): List<Member> = members(guildId).filter { member ->
+        listOfNotNull(member.nick, member.user.globalName, member.user.username).any { it.equals(name, ignoreCase = true) }
+    }
+
     fun role(guildId: String, roleId: String): Role? = servers[guildId]?.roles?.get(roleId)
 
     /** Highest first. */

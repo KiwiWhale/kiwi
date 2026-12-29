@@ -48,10 +48,10 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
             }
         }
         val backend = application.container.find(DiscordBackend::class) as DiscordBackend?
-        val token = if (backend != null) "test-token" else config.token?.trim()?.ifEmpty { null }
-            ?: settings.require("discord.token")
+        val token = if (backend != null) "test-token" else cleanToken(config.token.orEmpty()).ifEmpty { null }
+            ?: cleanToken(settings.require("discord.token"))
         val transport = backend?.transport ?: JdkTransport(config.apiUrl, token)
-        val workerTokens = config.workers.map { it.trim() }.filter { it.isNotEmpty() }
+        val workerTokens = config.workers.map(::cleanToken).filter { it.isNotEmpty() }
         if (workerTokens.toSet().size != workerTokens.size || (backend == null && token in workerTokens)) {
             throw KiwiException("Every bot in discord.token and discord.workers needs its own token")
         }
@@ -84,3 +84,6 @@ fun Application.discord(block: DiscordBot.() -> Unit) = plugin(Discord).block()
 
 private fun number(text: String, key: String): Int =
     text.trim().toIntOrNull() ?: throw KiwiException("$key must be a number: $text")
+
+// Pasting often brings quotes or the "Bot " of a header along.
+internal fun cleanToken(pasted: String): String = pasted.trim().trim('"', '\'').removePrefix("Bot ").trim()

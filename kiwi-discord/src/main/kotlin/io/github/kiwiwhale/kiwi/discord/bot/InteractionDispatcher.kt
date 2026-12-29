@@ -211,6 +211,11 @@ internal class InteractionDispatcher(
             val labels = arrayOf("type" to counted.first, "name" to counted.second)
             application.metrics.count("kiwi_interactions_total", *labels, "outcome" to outcome)
             application.metrics.time("kiwi_interaction_seconds", began.elapsedNow(), *labels)
+            // Who and what, never what they typed.
+            log.debug {
+                "${counted.first} ${counted.second} from user ${context.user.id} in ${context.guildId ?: "a DM"}: " +
+                    "$outcome, ${began.elapsedNow().inWholeMilliseconds} ms"
+            }
         }
     }
 }
