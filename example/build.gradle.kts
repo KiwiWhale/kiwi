@@ -12,6 +12,8 @@ dependencies {
     implementation(project(":kiwi-discord"))
     implementation(project(":kiwi-data"))
     runtimeOnly(libs.sqlite)
+    // Restarts the bot after a build: `./gradlew -t classes` in another terminal.
+    runtimeOnly(project(":kiwi-devtools"))
     testImplementation(project(":kiwi-test"))
 }
 

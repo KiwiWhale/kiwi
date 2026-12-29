@@ -1,15 +1,15 @@
 package example
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertContains
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlin.test.Test
-import kotlin.test.assertContains
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class ExampleBotTest {
     private val admin = TestUser(id = "1001", permissions = setOf(Permission.KICK_MEMBERS, Permission.MANAGE_MESSAGES))
