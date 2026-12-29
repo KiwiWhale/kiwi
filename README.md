@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/Kotlin-2.5-9BD33F?style=flat-square&labelColor=12343B&logo=kotlin&logoColor=F4FBE4" alt="Kotlin 2.5">
   <img src="https://img.shields.io/badge/Java-21%2B-9BD33F?style=flat-square&labelColor=12343B&logo=openjdk&logoColor=F4FBE4" alt="Java 21+">
   <img src="https://img.shields.io/badge/Discord_API-v10-9BD33F?style=flat-square&labelColor=12343B&logo=discord&logoColor=F4FBE4" alt="Discord API v10">
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><img src="https://img.shields.io/jetbrains/plugin/v/37965?style=flat-square&label=IntelliJ%20plugin&labelColor=12343B&color=9BD33F&logo=intellijidea&logoColor=F4FBE4" alt="IntelliJ plugin"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-9BD33F?style=flat-square&labelColor=12343B" alt="License Apache-2.0"></a>
 </p>
 
@@ -16,6 +17,7 @@
   <a href="#philosophy">Philosophy</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#compare">Compare</a> &nbsp;·&nbsp;
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework">IntelliJ plugin</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
   <a href="README.ko.md">한국어</a>
 </p>
@@ -249,7 +251,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **Data** | `kiwi-data` with migrations, or Exposed with HikariCP |
 | **Voice** | play, queue, record, Lavalink, worker bots for several channels |
 | **Running** | sharding over one or several processes, `/health` and `/metrics`, a file or database store, one runnable jar |
-| **Developing** | own test library, restart on change (`kiwi-devtools`), [IntelliJ plugin](kiwi-intellij) |
+| **Developing** | own test library, restart on change (`kiwi-devtools`), [IntelliJ plugin](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
 
 ## Compare
 
@@ -292,8 +294,17 @@ The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## IDE plugin
 
-[Kiwi for IntelliJ](kiwi-intellij) runs a single test from the gutter, shows how commands, buttons and components are
-connected, and finds mistakes before the bot starts. [How to install](https://kiwiwhale.github.io/kiwi/docs/intellij)
+[**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) on the JetBrains Marketplace, for IntelliJ IDEA 2026.3 or newer.
+In the IDE: **Settings → Plugins → Marketplace**, search for `Kiwi Bot Framework` and install.
+
+| | |
+|---|---|
+| **Run tests** | ▶ beside each test, to run or debug only that one |
+| **See the connections** | from commands, buttons, events and components to where they are used, and a Kiwi tool window |
+| **Catch mistakes** | refused command names, unanswered buttons, missing translations, broken schedules, with quick fixes |
+| **Write less** | completion for settings and translation keys, file and live templates, a new bot from the menu |
+
+[Guide](https://kiwiwhale.github.io/kiwi/docs/intellij) · [Source](kiwi-intellij)
 
 ## Documentation
 

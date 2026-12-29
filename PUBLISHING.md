@@ -52,7 +52,7 @@ Releasing from your own machine works with the same four values in `~/.gradle/gr
 It has its own version in `kiwi-intellij/build.gradle.kts`.
 
 1. `cd kiwi-intellij && ./gradlew buildPlugin verifyPlugin`
-2. The first time, upload `target/kiwi-intellij-*.zip` at https://plugins.jetbrains.com.
-3. Later: `PUBLISH_TOKEN=... ./gradlew publishPlugin`. Keep the token and the signing key out of the repository.
+2. It is listed at https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework.
+3. For a new version: `PUBLISH_TOKEN=... ./gradlew publishPlugin`. Keep the token and the signing key out of the repository.
 
 Release kiwi first: the bot that New Kiwi Bot writes needs that version on Maven Central.

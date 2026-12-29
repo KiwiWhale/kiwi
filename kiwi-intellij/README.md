@@ -14,6 +14,9 @@ Support for [kiwi](https://github.com/KiwiWhale/kiwi) in IntelliJ IDEA 2026.3 an
 
 ## Install
 
+From the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework): search for
+`Kiwi Bot Framework` under **Settings → Plugins**. To build it yourself:
+
 ```bash
 ./gradlew buildPlugin   # ../target/kiwi-intellij-*.zip
 ```

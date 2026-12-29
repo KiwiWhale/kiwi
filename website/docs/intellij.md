@@ -4,7 +4,10 @@ Kiwi for IntelliJ teaches the IDE what kiwi's annotations mean. It needs Intelli
 
 ## Install
 
-It is not on the JetBrains Marketplace yet, so build it from the repository:
+In the IDE, open **Settings → Plugins → Marketplace**, search for `Kiwi Bot Framework`, install and restart.
+It is also on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) website.
+
+### Build it yourself
 
 ```bash
 git clone https://github.com/KiwiWhale/kiwi.git

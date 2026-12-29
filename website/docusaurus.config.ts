@@ -19,6 +19,7 @@ const codeTheme: PrismTheme = {
 const repository = 'https://github.com/KiwiWhale/kiwi';
 const korean = process.env.DOCUSAURUS_CURRENT_LOCALE === 'ko';
 const maven = 'https://central.sonatype.com/namespace/io.github.kiwiwhale.kiwi';
+const plugin = 'https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework';
 /** The invite link of the project's Discord server. The navbar shows Community once this is filled in. */
 const community = '';
 
@@ -71,6 +72,7 @@ const config: Config = {
             { label: 'Changelog', href: `${repository}/blob/main/CHANGELOG.md` },
             { label: 'Upgrading', to: '/docs/upgrading' },
             { label: 'Maven Central', href: maven },
+            { label: 'IntelliJ plugin', href: plugin },
           ],
         },
         ...(community ? [{ href: community, label: 'Community', position: 'right' as const }] : []),
@@ -82,6 +84,7 @@ const config: Config = {
       style: 'dark',
       links: [
         { label: 'Maven Central', href: maven },
+        { label: 'IntelliJ plugin', href: plugin },
         { label: 'GitHub', href: repository },
       ],
       copyright: korean

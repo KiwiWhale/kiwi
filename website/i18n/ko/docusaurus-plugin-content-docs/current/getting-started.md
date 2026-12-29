@@ -56,6 +56,8 @@ DISCORD_DEV_GUILD=YOUR_SERVER_ID
 이 파일은 git에 올리지 마세요. `bot`, `applications.commands`
 스코프로 봇을 초대하고 실행한 뒤 `/ping`을 입력합니다.
 
+IntelliJ IDEA를 쓴다면 [kiwi 플러그인](intellij)으로 테스트를 바로 실행하고, 쓰면서 실수를 찾을 수 있습니다.
+
 ## 시작 템플릿
 
 저장소의 `template` 폴더를 복사해 바로 시작할 수 있습니다. 명령어, 서버별 설정, 번역, 테스트가 들어 있습니다.

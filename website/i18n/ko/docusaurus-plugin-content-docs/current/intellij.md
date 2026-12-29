@@ -4,7 +4,10 @@ Kiwi for IntelliJ는 IDE가 kiwi의 어노테이션을 이해하게 합니다. I
 
 ## 설치
 
-아직 JetBrains Marketplace에 없으므로 저장소에서 빌드합니다.
+IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 검색해 설치하고 재시작합니다.
+웹에서는 [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework)에서 볼 수 있습니다.
+
+### 직접 빌드
 
 ```bash
 git clone https://github.com/KiwiWhale/kiwi.git

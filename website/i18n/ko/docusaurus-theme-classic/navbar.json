@@ -16,5 +16,8 @@
   },
   "item.label.Community": {
     "message": "커뮤니티"
+  },
+  "item.label.IntelliJ plugin": {
+    "message": "IntelliJ 플러그인"
   }
 }

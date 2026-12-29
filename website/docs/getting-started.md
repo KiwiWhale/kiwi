@@ -56,6 +56,8 @@ DISCORD_DEV_GUILD=YOUR_SERVER_ID
 Keep this file out of version control. Invite the bot with
 the `bot` and `applications.commands` scopes, run it, and type `/ping`.
 
+Using IntelliJ IDEA? The [kiwi plugin](intellij) runs tests from the gutter and finds mistakes as you write.
+
 ## Starter template
 
 The `template` folder of the repository is a small project to copy: two commands, a per-server setting, translations

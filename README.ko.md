@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/Kotlin-2.5-9BD33F?style=flat-square&labelColor=12343B&logo=kotlin&logoColor=F4FBE4" alt="Kotlin 2.5">
   <img src="https://img.shields.io/badge/Java-21%2B-9BD33F?style=flat-square&labelColor=12343B&logo=openjdk&logoColor=F4FBE4" alt="Java 21+">
   <img src="https://img.shields.io/badge/Discord_API-v10-9BD33F?style=flat-square&labelColor=12343B&logo=discord&logoColor=F4FBE4" alt="Discord API v10">
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><img src="https://img.shields.io/jetbrains/plugin/v/37965?style=flat-square&label=IntelliJ%20plugin&labelColor=12343B&color=9BD33F&logo=intellijidea&logoColor=F4FBE4" alt="IntelliJ plugin"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-9BD33F?style=flat-square&labelColor=12343B" alt="License Apache-2.0"></a>
 </p>
 
@@ -16,6 +17,7 @@
   <a href="#철학">철학</a> &nbsp;·&nbsp;
   <a href="#빠른-시작">빠른 시작</a> &nbsp;·&nbsp;
   <a href="#비교">비교</a> &nbsp;·&nbsp;
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework">IntelliJ 플러그인</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">변경 기록</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
@@ -263,7 +265,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **데이터** | 마이그레이션이 있는 `kiwi-data`, 또는 HikariCP와 Exposed |
 | **음성** | 재생, 대기열, 녹음, Lavalink, 여러 채널용 워커 봇 |
 | **실행** | 한 개 또는 여러 프로세스 샤딩, `/health`·`/metrics`, 파일·DB 저장소, 실행 가능한 jar 하나 |
-| **개발** | 자체 테스트 라이브러리, 고치면 다시 시작(`kiwi-devtools`), [IntelliJ 플러그인](kiwi-intellij) |
+| **개발** | 자체 테스트 라이브러리, 고치면 다시 시작(`kiwi-devtools`), [IntelliJ 플러그인](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
 
 ## 비교
 
@@ -306,8 +308,17 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 ## IDE 플러그인
 
-[Kiwi for IntelliJ](kiwi-intellij)는 테스트를 하나씩 실행하고, 명령어·버튼·컴포넌트의 연결을 보여 주며, 봇이 켜지기 전에
-실수를 찾습니다. [설치 방법](https://kiwiwhale.github.io/kiwi/ko/docs/intellij)
+JetBrains Marketplace의 [**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework)입니다. IntelliJ IDEA 2026.3 이상에서 씁니다.
+IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 검색해 설치합니다.
+
+| | |
+|---|---|
+| **테스트 실행** | 테스트마다 ▶, 그것만 실행하거나 디버그 |
+| **연결 보기** | 명령어·버튼·이벤트·컴포넌트가 쓰이는 곳으로 이동, Kiwi 도구 창 |
+| **실수 찾기** | 거절되는 명령어 이름, 답 없는 버튼, 빠진 번역, 잘못된 일정을 빠른 수정과 함께 |
+| **덜 쓰기** | 설정·번역 키 자동완성, 파일·라이브 템플릿, 메뉴에서 새 봇 |
+
+[안내](https://kiwiwhale.github.io/kiwi/ko/docs/intellij) · [소스](kiwi-intellij)
 
 ## 문서
 

@@ -14,7 +14,7 @@ Bot code written for 2.x compiles unchanged. See [Upgrading](https://kiwiwhale.g
 
 ### Developing
 
-- Kiwi for IntelliJ (`kiwi-intellij`): run single tests, navigation, a tool window, checks with quick fixes,
+- [Kiwi Bot Framework](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework), the IntelliJ plugin (`kiwi-intellij`): run single tests, navigation, a tool window, checks with quick fixes,
   completion and file templates
 - `kiwi-devtools` restarts the bot when the build changes
 - `kiwi.debug=true` prints events, requests and interactions
