@@ -1,8 +1,9 @@
 package io.github.kiwiwhale.kiwi
 
+import io.github.kiwiwhale.kiwi.check.*
+import io.github.kiwiwhale.kiwi.check.annotation.*
 import io.github.kiwiwhale.kiwi.scheduling.CronExpression
 import java.time.ZonedDateTime
-import kotlin.test.*
 
 class CronTest {
     private fun next(cron: String, after: String) =

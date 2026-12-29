@@ -2,12 +2,13 @@ package io.github.kiwiwhale.kiwi
 
 import io.github.kiwiwhale.kiwi.annotation.Bean
 import io.github.kiwiwhale.kiwi.annotation.Profile
+import io.github.kiwiwhale.kiwi.check.*
+import io.github.kiwiwhale.kiwi.check.annotation.*
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.di.Container
 import io.github.kiwiwhale.kiwi.i18n.Translations
 import java.io.File
 import java.nio.file.Files
-import kotlin.test.*
 
 class BeanTest {
     class Clock(val zone: String)

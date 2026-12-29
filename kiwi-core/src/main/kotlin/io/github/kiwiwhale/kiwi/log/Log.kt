@@ -15,6 +15,11 @@ class Log(name: String) {
         }
     }
 
+    /** Printed with `kiwi.debug=true`. The text is only built then. */
+    fun debug(message: () -> String) {
+        if (logger.isLoggable(System.Logger.Level.DEBUG)) logger.log(System.Logger.Level.DEBUG, message())
+    }
+
     fun info(message: String) = logger.log(System.Logger.Level.INFO, message)
 
     fun warn(message: String) = logger.log(System.Logger.Level.WARNING, message)

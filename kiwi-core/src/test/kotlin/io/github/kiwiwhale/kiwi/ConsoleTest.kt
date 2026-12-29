@@ -1,12 +1,12 @@
 package io.github.kiwiwhale.kiwi
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertContains
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.log.LogFormatter
 import io.github.kiwiwhale.kiwi.log.banner
 import java.util.logging.Level
 import java.util.logging.LogRecord
-import kotlin.test.Test
-import kotlin.test.assertContains
-import kotlin.test.assertTrue
 
 class ConsoleTest {
     @Test

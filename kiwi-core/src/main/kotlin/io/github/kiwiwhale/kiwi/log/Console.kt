@@ -91,3 +91,11 @@ internal fun printBanner() {
     val version = Application::class.java.`package`?.implementationVersion
     println(banner(colorsSupported(), charset, version))
 }
+
+// Held here, because the JDK forgets the level of a logger nobody keeps.
+private val kiwiLogger = Logger.getLogger("kiwi")
+
+/** Turns on kiwi's own debug lines, under every logger named `kiwi`. */
+internal fun useDebugLog(enabled: Boolean) {
+    kiwiLogger.level = if (enabled) Level.FINE else null
+}

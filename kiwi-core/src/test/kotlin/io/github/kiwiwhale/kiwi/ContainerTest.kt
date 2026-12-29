@@ -2,12 +2,12 @@ package io.github.kiwiwhale.kiwi
 
 import io.github.kiwiwhale.kiwi.annotation.Config
 import io.github.kiwiwhale.kiwi.annotation.Primary
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertContains
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertFailsWith
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.di.Container
-import kotlin.test.Test
-import kotlin.test.assertContains
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class A(val b: B)
 class B(val a: A)

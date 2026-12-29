@@ -2,15 +2,15 @@ package appfeatures
 
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.annotation.*
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.event.EventPublisher
 import io.github.kiwiwhale.kiwi.scheduling.Scheduling
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
 @KiwiApplication

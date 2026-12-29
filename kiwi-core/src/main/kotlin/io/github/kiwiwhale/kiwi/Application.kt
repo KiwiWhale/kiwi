@@ -9,6 +9,7 @@ import io.github.kiwiwhale.kiwi.di.scan
 import io.github.kiwiwhale.kiwi.di.scanComponents
 import io.github.kiwiwhale.kiwi.event.EventPublisher
 import io.github.kiwiwhale.kiwi.i18n.Translations
+import io.github.kiwiwhale.kiwi.log.useDebugLog
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.metrics.Metrics
 import io.github.kiwiwhale.kiwi.metrics.MetricsServer
@@ -108,6 +109,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
         val components = container.createAll()
         val handlers = findHandlers(components)
 
+        useDebugLog(configuration["kiwi.debug"] == "true")
         val supported = buildSet {
             addAll(this@Application.plugins.keys.flatMap { it.handles }.toSet())
             add(OnStart::class)
