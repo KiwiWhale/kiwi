@@ -5,7 +5,9 @@ A starting point for a bot made with [kiwi](https://github.com/KiwiWhale/kiwi). 
 ```bash
 cp .env.example .env      # then put your token in it
 ./gradlew run
+./gradlew -t classes      # in a second terminal: the bot restarts after each change
 ./gradlew test            # needs no token
+./gradlew test -Pfilter=ping   # some of them
 ```
 
 To run it elsewhere, build one jar with everything in it and start it next to your `.env`:
