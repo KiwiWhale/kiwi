@@ -47,7 +47,7 @@ class KiwiConfigurable : Configurable {
 
     override fun apply() {
         boxes.forEach { (box, setting) -> setting.set(box.isSelected) }
-        ProjectManager.getInstance().openProjects.forEach { DaemonCodeAnalyzer.getInstance(it).restart() }
+        ProjectManager.getInstance().openProjects.forEach { DaemonCodeAnalyzer.getInstance(it).restart("kiwi settings changed") }
     }
 
     override fun reset() {

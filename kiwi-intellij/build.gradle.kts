@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+
 plugins {
     kotlin("jvm") version "2.5.0"
     id("org.jetbrains.intellij.platform") version "2.20.1"
@@ -21,7 +23,11 @@ dependencies {
     }
 }
 
-kotlin { jvmToolchain(25) }
+kotlin {
+    jvmToolchain(25)
+    // Without this the compiler repeats the platform's default methods in every implementation.
+    compilerOptions { jvmDefault = JvmDefaultMode.NO_COMPATIBILITY }
+}
 
 intellijPlatform {
     // There is no settings page to index, and indexing starts a whole IDE.
