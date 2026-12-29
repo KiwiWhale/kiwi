@@ -1,5 +1,8 @@
 package io.github.kiwiwhale.kiwi.voice
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.voice.audio.OggOpusReader
 import io.github.kiwiwhale.kiwi.voice.audio.OggOpusWriter
 import io.github.kiwiwhale.kiwi.voice.audio.SILENCE
@@ -10,9 +13,6 @@ import io.github.kiwiwhale.kiwi.voice.transport.XCHACHA_MODE
 import io.github.kiwiwhale.kiwi.voice.transport.hchacha20
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class VoiceTest {
     private fun hex(value: String) = value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()

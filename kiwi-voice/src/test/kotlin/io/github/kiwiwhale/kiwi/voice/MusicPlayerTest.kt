@@ -1,5 +1,7 @@
 package io.github.kiwiwhale.kiwi.voice
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.discord.music.PlayerEvent
 import io.github.kiwiwhale.kiwi.voice.audio.AudioSource
@@ -10,8 +12,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
 import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
