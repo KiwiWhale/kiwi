@@ -1,6 +1,6 @@
 <idea-plugin>
     <id>io.github.kiwiwhale.kiwi</id>
-    <name>Kiwi</name>
+    <name>Kiwi Bot Framework</name>
     <vendor url="https://github.com/KiwiWhale/kiwi">KiwiWhale</vendor>
     <description><![CDATA[
         <p><img src="https://raw.githubusercontent.com/KiwiWhale/kiwi/main/website/static/img/social-preview.png"
