@@ -1,5 +1,8 @@
 package lavalinktest
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
 import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
 import io.github.kiwiwhale.kiwi.lavalink.model.parseLoadResult
@@ -7,9 +10,6 @@ import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class LavalinkTest {
