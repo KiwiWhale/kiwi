@@ -22,7 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x gradlew && ./gradlew buildPlugin
         working-directory: kiwi-intellij
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: kiwi-intellij
           path: target/kiwi-intellij-*.zip
