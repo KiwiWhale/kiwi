@@ -2,6 +2,10 @@ package entities
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertNull
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.discord.action.*
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.channel.*
@@ -16,10 +20,6 @@ import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @KiwiApplication
 class EntitiesBot

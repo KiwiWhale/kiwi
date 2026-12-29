@@ -2,14 +2,14 @@ package panels
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.discord.annotation.Panel
 import io.github.kiwiwhale.kiwi.discord.panel.PanelContext
 import io.github.kiwiwhale.kiwi.discord.panel.Panels
 import io.github.kiwiwhale.kiwi.test.KiwiTestBot
 import io.github.kiwiwhale.kiwi.test.kiwiTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @KiwiApplication
 class PanelBot

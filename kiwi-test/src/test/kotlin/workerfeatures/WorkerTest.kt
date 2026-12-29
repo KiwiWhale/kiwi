@@ -2,15 +2,15 @@ package workerfeatures
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertFailsWith
+import io.github.kiwiwhale.kiwi.check.assertNull
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.bot.Workers
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 
 @KiwiApplication
 class MusicBot

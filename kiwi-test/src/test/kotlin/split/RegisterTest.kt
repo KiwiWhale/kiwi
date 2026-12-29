@@ -1,14 +1,14 @@
 package split
 
 import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBackend
 import io.github.kiwiwhale.kiwi.setupKiwi
 import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwi.test.FakeDiscord
 import kotlinx.coroutines.runBlocking
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class RegisterTest {
     @Test

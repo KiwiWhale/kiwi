@@ -3,6 +3,8 @@ package features
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.check.*
+import io.github.kiwiwhale.kiwi.check.annotation.*
 import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordConfig
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
@@ -24,7 +26,6 @@ import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.nio.file.Files
-import kotlin.test.*
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 

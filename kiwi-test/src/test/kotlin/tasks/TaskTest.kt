@@ -5,6 +5,10 @@ import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
 import io.github.kiwiwhale.kiwi.annotation.Task
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertFailsWith
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.scheduling.Scheduling
 import io.github.kiwiwhale.kiwi.scheduling.Tasks
@@ -12,10 +16,6 @@ import io.github.kiwiwhale.kiwi.test.kiwiTest
 import kotlinx.coroutines.*
 import java.nio.file.Files
 import java.time.Instant
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 

@@ -2,6 +2,9 @@ package typed
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
@@ -16,9 +19,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -129,7 +129,9 @@ class TypedTest {
         assertEquals("code abc", slash("redeem", "code" to "abc").content)
         assertEquals("code null", slash("redeem").content)
         // The class's own check fails, so the bot answers with its usual error.
-        assertTrue("gave" !in slash("pay", "amount" to -1).content.orEmpty())
+        val refused = slash("pay", "amount" to -1)
+        assertTrue("amount" in refused.content.orEmpty(), refused.content)
+        assertTrue(refused.ephemeral)
         assertEquals("gave 3", say("!give 3"))
     }
 
