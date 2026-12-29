@@ -1,0 +1,7 @@
+#if (${PACKAGE_NAME} && ${PACKAGE_NAME} != "")package ${PACKAGE_NAME}
+
+#end
+import io.github.kiwiwhale.kiwi.annotation.Component
+
+@Component
+class ${NAME}

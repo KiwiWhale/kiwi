@@ -1,0 +1,61 @@
+package io.github.kiwiwhale.kiwi.intellij
+
+import com.intellij.codeInsight.completion.CompletionContributor
+import com.intellij.codeInsight.completion.CompletionParameters
+import com.intellij.codeInsight.completion.CompletionResultSet
+import com.intellij.codeInsight.lookup.LookupElementBuilder
+import com.intellij.openapi.project.Project
+import org.jetbrains.kotlin.psi.*
+
+/** Keys in `kiwi*.properties`, `.env` and `configuration["..."]`, with those of your `@Config` classes. */
+class ConfigCompletion : CompletionContributor() {
+    override fun fillCompletionVariants(parameters: CompletionParameters, result: CompletionResultSet) {
+        val file = parameters.originalFile
+        val project = file.project
+        val before = parameters.editor.document.charsSequence
+            .subSequence(0, parameters.offset).toString().substringAfterLast('\n').trimStart()
+        val name = file.name
+        when {
+            name == ".env" || name.startsWith(".env.") -> if ('=' !in before) {
+                add(result.withPrefixMatcher(before), keys(project).map(::environmentName), "=")
+            }
+            name.startsWith("kiwi") && name.endsWith(".properties") -> if ('=' !in before) {
+                add(result.withPrefixMatcher(before), keys(project), "=")
+            }
+            file is KtFile && file.usesKiwi() -> {
+                val key = Regex("\\bt\\(\"([^\"]*)$").find(before)
+                if (key != null) {
+                    val found = result.withPrefixMatcher(key.groupValues[1])
+                    translations(project).forEach { (name, text) ->
+                        found.addElement(LookupElementBuilder.create(name).withIcon(Icons.slice).withTypeText(text.take(40)))
+                    }
+                    return
+                }
+                val typed = Regex("(?:configuration|settings)(?:\\.require\\(|\\[)\"([^\"]*)$").find(before) ?: return
+                add(result.withPrefixMatcher(typed.groupValues[1]), keys(project), "")
+            }
+        }
+    }
+
+    private fun add(result: CompletionResultSet, keys: List<String>, suffix: String) {
+        keys.forEach { key ->
+            result.addElement(
+                LookupElementBuilder.create(key).withIcon(Icons.slice).withTypeText("kiwi")
+                    .withInsertHandler { context, _ ->
+                        if (suffix.isNotEmpty()) {
+                            context.document.insertString(context.tailOffset, suffix)
+                            context.editor.caretModel.moveToOffset(context.tailOffset)
+                        }
+                    },
+            )
+        }
+    }
+
+    private fun keys(project: Project): List<String> {
+        val own = allOf<KtClass>(project).flatMap { type ->
+            val prefix = type.kiwiAnnotation(setOf("Config"))?.argument("prefix", 0).literal() ?: return@flatMap emptyList()
+            type.primaryConstructorParameters.mapNotNull { parameter -> parameter.name?.let { "$prefix.$it" } }
+        }
+        return (KIWI_KEYS + own).distinct()
+    }
+}

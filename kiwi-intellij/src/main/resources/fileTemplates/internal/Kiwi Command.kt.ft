@@ -1,0 +1,14 @@
+#if (${PACKAGE_NAME} && ${PACKAGE_NAME} != "")package ${PACKAGE_NAME}
+
+#end
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.discord.context.CommandContext
+
+@Component
+class ${NAME} {
+    @Command("${NAME.toLowerCase()}", "Says hello")
+    suspend fun run(context: CommandContext) {
+        context.reply("Hello!")
+    }
+}

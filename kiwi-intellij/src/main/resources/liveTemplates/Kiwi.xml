@@ -1,0 +1,30 @@
+<templateSet group="Kiwi">
+  <template name="kbot" value="@io.github.kiwiwhale.kiwi.annotation.KiwiApplication&#10;class $NAME$&#10;&#10;fun main() = io.github.kiwiwhale.kiwi.kiwi&lt;$NAME$&gt;()" description="A kiwi bot" toReformat="true" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>
+    <context><option name="KIWI_KOTLIN" value="true"/></context>
+  </template>
+  <template name="kcomponent" value="@io.github.kiwiwhale.kiwi.annotation.Component&#10;class $NAME$ {&#10;    $END$&#10;}" description="A component" toReformat="true" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>
+    <context><option name="KIWI_KOTLIN" value="true"/></context>
+  </template>
+  <template name="kcmd" value='@io.github.kiwiwhale.kiwi.discord.annotation.Command("$NAME$", "$DESCRIPTION$")&#10;fun $NAME$() = "$END$"' description="A slash command" toReformat="true" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>
+    <variable name="DESCRIPTION" expression="" defaultValue="" alwaysStopAt="true"/>
+    <context><option name="KIWI_KOTLIN" value="true"/></context>
+  </template>
+  <template name="kbtn" value='@io.github.kiwiwhale.kiwi.discord.annotation.Button("$ID$")&#10;fun $NAME$(context: io.github.kiwiwhale.kiwi.discord.context.ComponentContext) = "$END$"' description="A button" toReformat="true" toShortenFQNames="true">
+    <variable name="ID" expression="" defaultValue="" alwaysStopAt="true"/>
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>
+    <context><option name="KIWI_KOTLIN" value="true"/></context>
+  </template>
+  <template name="kevent" value="@io.github.kiwiwhale.kiwi.discord.annotation.Subscribe&#10;fun $NAME$(event: $EVENT$) {&#10;    $END$&#10;}" description="An event subscriber" toReformat="true" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>
+    <variable name="EVENT" expression="" defaultValue="" alwaysStopAt="true"/>
+    <context><option name="KIWI_KOTLIN" value="true"/></context>
+  </template>
+  <template name="ktest" value="@io.github.kiwiwhale.kiwi.check.annotation.Test&#10;fun `$NAME$`() = io.github.kiwiwhale.kiwi.test.kiwiTest&lt;$BOT$&gt; {&#10;    $END$&#10;}" description="A test" toReformat="true" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>
+    <variable name="BOT" expression="" defaultValue="" alwaysStopAt="true"/>
+    <context><option name="KIWI_KOTLIN" value="true"/></context>
+  </template>
+</templateSet>

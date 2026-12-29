@@ -1,0 +1,26 @@
+# Kiwi for IntelliJ
+
+Support for [kiwi](https://github.com/KiwiWhale/kiwi) in IntelliJ IDEA 2026.3 and newer.
+
+- ▶ beside `@Test` functions, test classes and test blocks: run or debug only that
+- Gutter icons from components to where they are injected, and between commands, autocomplete, buttons, modals and events
+- Inspections for command names, missing translation keys, buttons without a handler and handlers kiwi cannot call
+- Completion of configuration keys in `kiwi*.properties`, `.env` and `configuration["..."]`
+- Live templates `kbot`, `kcomponent`, `kcmd`, `kbtn`, `kevent`, `ktest`
+- File | New Kiwi Bot…, and New | Kiwi File for a component, command or test
+- The Kiwi tool window: every command, button, event, schedule and component
+- Quick fixes, checks for `@Every` and `@Cron`, completion and folding of translation keys
+- Functions that only kiwi calls are not greyed out as unused
+
+## Install
+
+```bash
+./gradlew buildPlugin   # ../target/kiwi-intellij-*.zip
+```
+
+In IntelliJ: Settings | Plugins | ⚙ | Install Plugin from Disk…, choose the zip and restart.
+
+## Publish
+
+Run `./gradlew verifyPlugin`. The first version is uploaded by hand at https://plugins.jetbrains.com. Later ones:
+`PUBLISH_TOKEN=... ./gradlew publishPlugin`. Keep the token and the signing key out of the repository.
