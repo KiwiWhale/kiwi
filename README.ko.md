@@ -3,41 +3,46 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml"><img src="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml/badge.svg" alt="build"></a>
-  <a href="https://central.sonatype.com/artifact/io.github.kiwiwhale.kiwi/kiwi-core"><img src="https://img.shields.io/maven-central/v/io.github.kiwiwhale.kiwi/kiwi-core?style=flat-square&label=Maven%20Central&labelColor=12343B&color=9BD33F" alt="Maven Central"></a>
-  <img src="https://img.shields.io/badge/Kotlin-2.5-9BD33F?style=flat-square&labelColor=12343B&logo=kotlin&logoColor=F4FBE4" alt="Kotlin 2.5">
-  <img src="https://img.shields.io/badge/Java-21%2B-9BD33F?style=flat-square&labelColor=12343B&logo=openjdk&logoColor=F4FBE4" alt="Java 21+">
-  <img src="https://img.shields.io/badge/Discord_API-v10-9BD33F?style=flat-square&labelColor=12343B&logo=discord&logoColor=F4FBE4" alt="Discord API v10">
-  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><img src="https://img.shields.io/jetbrains/plugin/v/37965?style=flat-square&label=IntelliJ%20plugin&labelColor=12343B&color=9BD33F&logo=intellijidea&logoColor=F4FBE4" alt="IntelliJ plugin"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-9BD33F?style=flat-square&labelColor=12343B" alt="License Apache-2.0"></a>
+  <a href="https://central.sonatype.com/artifact/io.github.kiwiwhale.kiwi/kiwi-core"><img src="https://img.shields.io/maven-central/v/io.github.kiwiwhale.kiwi/kiwi-core?style=flat-square&labelColor=12343B&label=Maven%20Central&color=9BD33F" alt="Maven Central"></a>
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><img src="https://img.shields.io/jetbrains/plugin/v/37965?style=flat-square&labelColor=12343B&label=IntelliJ%20plugin&color=9BD33F" alt="IntelliJ plugin"></a>
+  <a href="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/KiwiWhale/kiwi/ci.yml?branch=main&style=flat-square&labelColor=12343B&label=build" alt="build"></a>
 </p>
-
-<p align="center">
-  <a href="https://kiwiwhale.github.io/kiwi/ko/">문서</a> &nbsp;·&nbsp;
-  <a href="#빠른-시작">빠른 시작</a> &nbsp;·&nbsp;
-  <a href="#둘러보기">둘러보기</a> &nbsp;·&nbsp;
-  <a href="#ide-플러그인">IDE 플러그인</a> &nbsp;·&nbsp;
-  <a href="#비교">비교</a> &nbsp;·&nbsp;
-  <a href="CHANGELOG.md">변경 기록</a> &nbsp;·&nbsp;
-  <a href="README.md">English</a>
-</p>
-
-<br>
 
 <p align="center">자체 게이트웨이와 REST 클라이언트 위에 만든, 코루틴 기반 Kotlin 디스코드 봇 프레임워크.<br><b>타입과 함수만 쓰면, 나머지는 kiwi가 연결합니다.</b></p>
+
+<p align="center">
+  <a href="https://kiwiwhale.github.io/kiwi/ko/"><b>문서</b></a> &nbsp;&nbsp;
+  <a href="#빠른-시작"><b>빠른 시작</b></a> &nbsp;&nbsp;
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><b>IDE 플러그인</b></a> &nbsp;&nbsp;
+  <a href="#비교"><b>비교</b></a> &nbsp;&nbsp;
+  <a href="README.md"><b>English</b></a>
+</p>
+
+<p align="center"><sub>Kotlin 2.5 · Java 21+ · Discord API v10 · Apache-2.0</sub></p>
 
 <p align="center">
   <img src="assets/flow.svg" alt="@Command를 붙인 Kotlin 함수가 디스코드의 /work 명령어에 답하는 그림" width="100%">
 </p>
 
-<table>
-  <tr>
-    <td width="25%" valign="top"><b>함수 하나가 기능 하나</b><br><br>어노테이션을 붙이면 명령어, 버튼, 패널, 예약 작업이 됩니다. 등록할 것이 없습니다.</td>
-    <td width="25%" valign="top"><b>타입이 곧 화면</b><br><br>매개변수는 옵션이 되고 data class는 모달이 됩니다.</td>
-    <td width="25%" valign="top"><b>껐다 켜도 이어짐</b><br><br>예약 작업, 패널, 설정, 기억한 입력이 저장됩니다.</td>
-    <td width="25%" valign="top"><b>디스코드 없이 테스트</b><br><br>가짜 디스코드와 테스트 라이브러리가 함께 있습니다.</td>
-  </tr>
-</table>
+- **함수 하나가 기능 하나.** 어노테이션을 붙이면 명령어, 버튼, 패널, 예약 작업이 됩니다. 등록할 것이 없습니다.
+- **타입이 곧 화면.** 매개변수는 옵션이 되고 data class는 모달이 됩니다.
+- **껐다 켜도 이어짐.** 예약 작업, 패널, 설정, 기억한 입력이 저장됩니다.
+- **디스코드 없이 테스트.** 가짜 디스코드와 테스트 라이브러리가 함께 있습니다.
+
+## 기능
+
+| 영역 | 들어 있는 것 |
+|---|---|
+| **명령어** | 슬래시, 유저·메시지 메뉴, 텍스트 명령어, DSL, 자동 완성, `/help` |
+| **상호작용** | 버튼, 메뉴, 모달, 투표, `confirm` `paginate` `choose` `awaitModal` |
+| **폼** | data class가 곧 모달, `@Placeholder` `@Default` `@Options` `@Remember`, 직접 만드는 `@Variable` |
+| **보호 장치** | `@RequirePermission` `@RequireRole` `@OwnerOnly` `@Cooldown`, `@Guard`로 직접 만들기 |
+| **디스코드** | 이벤트 63종, 포럼, 스레드, 제재, 웹훅, 자동 관리, 메시지 검색 |
+| **애플리케이션** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, 번역, `Store` |
+| **데이터** | 마이그레이션이 있는 `kiwi-data`, 또는 HikariCP와 Exposed |
+| **음성** | 재생, 대기열, 녹음, Lavalink, 여러 채널용 워커 봇 |
+| **실행** | 한 개 또는 여러 프로세스 샤딩, `/health`·`/metrics`, 파일·DB 저장소, 실행 가능한 jar 하나 |
+| **개발** | 자체 테스트 라이브러리, 고치면 다시 시작(`kiwi-devtools`), [IntelliJ 플러그인](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
 
 ## 빠른 시작
 
@@ -166,18 +171,18 @@ class Votes {
 class Board(private val bot: DiscordBot) {
     @Panel("status", every = "1m")
     fun status() = embed {
-        title = "Status"
-        field("Servers", "${bot.guildCount}", inline = true)
+        title = "상태"
+        field("서버", "${bot.guildCount}", inline = true)
     }
 }
 
 @Component
 class BoardCommands(private val panels: Panels) {
     @Ephemeral
-    @Command("board", "Put the status panel here")
+    @Command("board", "여기에 상태 패널 두기")
     suspend fun board(context: CommandContext): String {
         panels.show("status", context.channelId!!)
-        return "Done"
+        return "두었습니다"
     }
 }
 ```
@@ -187,10 +192,10 @@ class BoardCommands(private val panels: Panels) {
 ```kotlin
 @Component
 class Reminders(private val client: DiscordClient, private val tasks: Tasks) {
-    @Command("remind", "Remind me later")
+    @Command("remind", "나중에 알려 주기")
     fun remind(context: CommandContext, hours: Int, text: String): String {
         tasks.after(hours.hours, ::deliver, context.user.id, text)
-        return "I'll remind you in $hours hour(s)."
+        return "$hours시간 뒤에 알려 드릴게요."
     }
 
     @Task
@@ -216,9 +221,7 @@ val pingTests = botTests<MyBot>("ping") {
 }
 ```
 
-<details>
-<summary><b>나만의 변수</b></summary>
-<br>
+### 나만의 변수
 
 ```kotlin
 @Component
@@ -231,11 +234,7 @@ class Wallet(private val store: Store) {
 }
 ```
 
-</details>
-
-<details>
-<summary><b>Components V2 레이아웃</b></summary>
-<br>
+### Components V2 레이아웃
 
 <p align="center">
   <img src="assets/components.svg" alt="컨테이너 안에 텍스트, 구분선, 섹션, 갤러리, 선택 메뉴, 버튼이 배치된 그림" width="100%">
@@ -243,11 +242,7 @@ class Wallet(private val store: Store) {
 
 `container` `section` `text` `gallery` `separator` `fileCard`. 이것을 쓰는 메시지에는 `content`와 임베드를 함께 넣을 수 없습니다.
 
-</details>
-
-<details>
-<summary><b>음악</b></summary>
-<br>
+### 음악
 
 ```kotlin
 @Command("radio", "링크나 검색어로 재생")
@@ -260,8 +255,6 @@ suspend fun radio(context: CommandContext, query: String): String {
 ```
 
 `kiwi-lavalink`는 [Lavalink](https://lavalink.dev) 서버를 사용합니다. `kiwi-voice`는 봇이 직접 재생합니다 (Java 22+, ffmpeg, libdave). 한 서버에서는 둘 중 하나만 쓰세요.
-
-</details>
 
 ## IDE 플러그인
 
@@ -276,37 +269,6 @@ IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 �
 | **덜 쓰기** | 설정·번역 키 자동완성, 파일·라이브 템플릿, 메뉴에서 새 봇 |
 
 [안내](https://kiwiwhale.github.io/kiwi/ko/docs/intellij) · [소스](kiwi-intellij)
-
-## 기능
-
-| 영역 | 들어 있는 것 |
-|---|---|
-| **명령어** | 슬래시, 유저·메시지 메뉴, 텍스트 명령어, DSL, 자동 완성, `/help` |
-| **상호작용** | 버튼, 메뉴, 모달, 투표, `confirm` `paginate` `choose` `awaitModal` |
-| **폼** | data class가 곧 모달, `@Placeholder` `@Default` `@Options` `@Remember`, 직접 만드는 `@Variable` |
-| **보호 장치** | `@RequirePermission` `@RequireRole` `@OwnerOnly` `@Cooldown`, `@Guard`로 직접 만들기 |
-| **디스코드** | 이벤트 63종, 포럼, 스레드, 제재, 웹훅, 자동 관리, 메시지 검색 |
-| **애플리케이션** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, 번역, `Store` |
-| **데이터** | 마이그레이션이 있는 `kiwi-data`, 또는 HikariCP와 Exposed |
-| **음성** | 재생, 대기열, 녹음, Lavalink, 여러 채널용 워커 봇 |
-| **실행** | 한 개 또는 여러 프로세스 샤딩, `/health`·`/metrics`, 파일·DB 저장소, 실행 가능한 jar 하나 |
-| **개발** | 자체 테스트 라이브러리, 고치면 다시 시작(`kiwi-devtools`), [IntelliJ 플러그인](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
-
-## 모듈
-
-| 모듈 | 역할 |
-|---|---|
-| [`kiwi-core`](kiwi-core) | 애플리케이션, 의존성 주입, 설정, 스케줄, 저장소 |
-| [`kiwi-discord`](kiwi-discord) | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
-| [`kiwi-data`](kiwi-data) | 데이터베이스와 마이그레이션 |
-| [`kiwi-exposed`](kiwi-exposed) | HikariCP와 Exposed DSL·DAO |
-| [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
-| [`kiwi-lavalink`](kiwi-lavalink) | Lavalink 서버를 통한 음악 |
-| [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
-| [`kiwi-check`](kiwi-check) | kiwi 자체 테스트 라이브러리: `@Test`, 테스트 블록, 실행기 |
-| [`kiwi-devtools`](kiwi-devtools) | 개발 중 빌드하면 봇을 다시 시작 |
-
-[`example`](example) 봇에서 전부 확인할 수 있습니다: `./gradlew :example:run`
 
 ## 비교
 
@@ -330,6 +292,22 @@ IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 �
 <sub>"—": 해당 프로젝트가 자체 기능으로 안내하지 않는다는 뜻입니다. 별도 라이브러리가 있을 수 있습니다.</sub>
 
 **다른 것이 나은 경우:** Java 8~20이 필요하거나 오랜 실사용 검증이 중요하면 JDA, JavaScript에서 도는 Kotlin이 필요하면 Kord입니다. kiwi는 신생 프로젝트라 커뮤니티가 작고, 대형 봇에서 검증되지 않았습니다.
+
+## 모듈
+
+| 모듈 | 역할 |
+|---|---|
+| [`kiwi-core`](kiwi-core) | 애플리케이션, 의존성 주입, 설정, 스케줄, 저장소 |
+| [`kiwi-discord`](kiwi-discord) | 게이트웨이, REST, 명령어, 컴포넌트, 이벤트 |
+| [`kiwi-data`](kiwi-data) | 데이터베이스와 마이그레이션 |
+| [`kiwi-exposed`](kiwi-exposed) | HikariCP와 Exposed DSL·DAO |
+| [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
+| [`kiwi-lavalink`](kiwi-lavalink) | Lavalink 서버를 통한 음악 |
+| [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
+| [`kiwi-check`](kiwi-check) | kiwi 자체 테스트 라이브러리: `@Test`, 테스트 블록, 실행기 |
+| [`kiwi-devtools`](kiwi-devtools) | 개발 중 빌드하면 봇을 다시 시작 |
+
+[`example`](example) 봇에서 전부 확인할 수 있습니다: `./gradlew :example:run`
 
 ## 문서
 

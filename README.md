@@ -3,41 +3,46 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml"><img src="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml/badge.svg" alt="build"></a>
-  <a href="https://central.sonatype.com/artifact/io.github.kiwiwhale.kiwi/kiwi-core"><img src="https://img.shields.io/maven-central/v/io.github.kiwiwhale.kiwi/kiwi-core?style=flat-square&label=Maven%20Central&labelColor=12343B&color=9BD33F" alt="Maven Central"></a>
-  <img src="https://img.shields.io/badge/Kotlin-2.5-9BD33F?style=flat-square&labelColor=12343B&logo=kotlin&logoColor=F4FBE4" alt="Kotlin 2.5">
-  <img src="https://img.shields.io/badge/Java-21%2B-9BD33F?style=flat-square&labelColor=12343B&logo=openjdk&logoColor=F4FBE4" alt="Java 21+">
-  <img src="https://img.shields.io/badge/Discord_API-v10-9BD33F?style=flat-square&labelColor=12343B&logo=discord&logoColor=F4FBE4" alt="Discord API v10">
-  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><img src="https://img.shields.io/jetbrains/plugin/v/37965?style=flat-square&label=IntelliJ%20plugin&labelColor=12343B&color=9BD33F&logo=intellijidea&logoColor=F4FBE4" alt="IntelliJ plugin"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-9BD33F?style=flat-square&labelColor=12343B" alt="License Apache-2.0"></a>
+  <a href="https://central.sonatype.com/artifact/io.github.kiwiwhale.kiwi/kiwi-core"><img src="https://img.shields.io/maven-central/v/io.github.kiwiwhale.kiwi/kiwi-core?style=flat-square&labelColor=12343B&label=Maven%20Central&color=9BD33F" alt="Maven Central"></a>
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><img src="https://img.shields.io/jetbrains/plugin/v/37965?style=flat-square&labelColor=12343B&label=IntelliJ%20plugin&color=9BD33F" alt="IntelliJ plugin"></a>
+  <a href="https://github.com/KiwiWhale/kiwi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/KiwiWhale/kiwi/ci.yml?branch=main&style=flat-square&labelColor=12343B&label=build" alt="build"></a>
 </p>
-
-<p align="center">
-  <a href="https://kiwiwhale.github.io/kiwi/">Documentation</a> &nbsp;·&nbsp;
-  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-  <a href="#tour">Tour</a> &nbsp;·&nbsp;
-  <a href="#ide-plugin">IDE plugin</a> &nbsp;·&nbsp;
-  <a href="#compare">Compare</a> &nbsp;·&nbsp;
-  <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
-  <a href="README.ko.md">한국어</a>
-</p>
-
-<br>
 
 <p align="center">A coroutine-native Kotlin framework for Discord bots, on its own gateway and REST client.<br><b>You write types and functions. kiwi does the wiring.</b></p>
+
+<p align="center">
+  <a href="https://kiwiwhale.github.io/kiwi/"><b>Documentation</b></a> &nbsp;&nbsp;
+  <a href="#quick-start"><b>Quick start</b></a> &nbsp;&nbsp;
+  <a href="https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework"><b>IDE plugin</b></a> &nbsp;&nbsp;
+  <a href="#compare"><b>Compare</b></a> &nbsp;&nbsp;
+  <a href="README.ko.md"><b>한국어</b></a>
+</p>
+
+<p align="center"><sub>Kotlin 2.5 · Java 21+ · Discord API v10 · Apache-2.0</sub></p>
 
 <p align="center">
   <img src="assets/flow.svg" alt="A Kotlin function annotated with @Command answers the /work slash command in Discord" width="100%">
 </p>
 
-<table>
-  <tr>
-    <td width="25%" valign="top"><b>One function, one feature</b><br><br>Annotate it and it is a command, a button, a panel or a task. Nothing to register.</td>
-    <td width="25%" valign="top"><b>The type is the screen</b><br><br>Parameters become options and a data class becomes a modal.</td>
-    <td width="25%" valign="top"><b>Carries on after a restart</b><br><br>Tasks, panels, settings and remembered answers are saved.</td>
-    <td width="25%" valign="top"><b>Tested without Discord</b><br><br>A fake Discord and a test library come with it.</td>
-  </tr>
-</table>
+- **One function, one feature.** Annotate it and it is a command, a button, a panel or a task. Nothing to register.
+- **The type is the screen.** Parameters become options and a data class becomes a modal.
+- **Carries on after a restart.** Tasks, panels, settings and remembered answers are saved.
+- **Tested without Discord.** A fake Discord and a test library come with it.
+
+## Features
+
+| Area | What you get |
+|---|---|
+| **Commands** | slash, user and message menus, text commands, DSL, autocomplete, `/help` |
+| **Interactions** | buttons, menus, modals, polls, `confirm` `paginate` `choose` `awaitModal` |
+| **Forms** | a data class as a modal, `@Placeholder` `@Default` `@Options` `@Remember`, your own `@Variable` |
+| **Guards** | `@RequirePermission` `@RequireRole` `@OwnerOnly` `@Cooldown`, your own with `@Guard` |
+| **Discord** | 63 events, forums, threads, moderation, webhooks, AutoMod, message search |
+| **Application** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, translations, `Store` |
+| **Data** | `kiwi-data` with migrations, or Exposed with HikariCP |
+| **Voice** | play, queue, record, Lavalink, worker bots for several channels |
+| **Running** | sharding over one or several processes, `/health` and `/metrics`, a file or database store, one runnable jar |
+| **Developing** | own test library, restart on change (`kiwi-devtools`), [IntelliJ plugin](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
 
 ## Quick start
 
@@ -216,9 +221,7 @@ val pingTests = botTests<MyBot>("ping") {
 }
 ```
 
-<details>
-<summary><b>Your own variables</b></summary>
-<br>
+### Your own variables
 
 ```kotlin
 @Component
@@ -231,11 +234,7 @@ class Wallet(private val store: Store) {
 }
 ```
 
-</details>
-
-<details>
-<summary><b>Components V2 layouts</b></summary>
-<br>
+### Components V2 layouts
 
 <p align="center">
   <img src="assets/components.svg" alt="Diagram of a container holding text, separators, a section, a gallery, a select menu and buttons" width="100%">
@@ -243,11 +242,7 @@ class Wallet(private val store: Store) {
 
 `container` `section` `text` `gallery` `separator` `fileCard`. A message using them cannot also have `content` or embeds.
 
-</details>
-
-<details>
-<summary><b>Music</b></summary>
-<br>
+### Music
 
 ```kotlin
 @Command("radio", "Play a link or a search")
@@ -260,8 +255,6 @@ suspend fun radio(context: CommandContext, query: String): String {
 ```
 
 `kiwi-lavalink` uses a [Lavalink](https://lavalink.dev) server. `kiwi-voice` plays through the bot itself (Java 22+, ffmpeg, libdave). Use one of the two in a server.
-
-</details>
 
 ## IDE plugin
 
@@ -276,37 +269,6 @@ In the IDE: **Settings → Plugins → Marketplace**, search for `Kiwi Bot Frame
 | **Write less** | completion for settings and translation keys, file and live templates, a new bot from the menu |
 
 [Guide](https://kiwiwhale.github.io/kiwi/docs/intellij) · [Source](kiwi-intellij)
-
-## Features
-
-| Area | What you get |
-|---|---|
-| **Commands** | slash, user and message menus, text commands, DSL, autocomplete, `/help` |
-| **Interactions** | buttons, menus, modals, polls, `confirm` `paginate` `choose` `awaitModal` |
-| **Forms** | a data class as a modal, `@Placeholder` `@Default` `@Options` `@Remember`, your own `@Variable` |
-| **Guards** | `@RequirePermission` `@RequireRole` `@OwnerOnly` `@Cooldown`, your own with `@Guard` |
-| **Discord** | 63 events, forums, threads, moderation, webhooks, AutoMod, message search |
-| **Application** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, translations, `Store` |
-| **Data** | `kiwi-data` with migrations, or Exposed with HikariCP |
-| **Voice** | play, queue, record, Lavalink, worker bots for several channels |
-| **Running** | sharding over one or several processes, `/health` and `/metrics`, a file or database store, one runnable jar |
-| **Developing** | own test library, restart on change (`kiwi-devtools`), [IntelliJ plugin](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
-
-## Modules
-
-| Module | For |
-|---|---|
-| [`kiwi-core`](kiwi-core) | application, dependency injection, config, scheduling, store |
-| [`kiwi-discord`](kiwi-discord) | gateway, REST, commands, components, events |
-| [`kiwi-data`](kiwi-data) | database and migrations |
-| [`kiwi-exposed`](kiwi-exposed) | Exposed DSL and DAO with HikariCP |
-| [`kiwi-voice`](kiwi-voice) | voice playback and recording, Java 22+ |
-| [`kiwi-lavalink`](kiwi-lavalink) | music through a Lavalink server |
-| [`kiwi-test`](kiwi-test) | tests against a fake Discord |
-| [`kiwi-check`](kiwi-check) | kiwi's own test library: `@Test`, test blocks and a runner |
-| [`kiwi-devtools`](kiwi-devtools) | restarts the bot after a build while developing |
-
-The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Compare
 
@@ -330,6 +292,22 @@ Checked on 27 December 2026: kiwi 3.0.0, [Kord](https://github.com/kordlib/kord)
 <sub>"—": the project does not list it as its own feature; a separate library may cover it.</sub>
 
 **Pick something else** if you need Java 8 to 20 or years of production use (JDA), or Kotlin on JavaScript (Kord). kiwi is young, has a small community and is unproven on very large bots.
+
+## Modules
+
+| Module | For |
+|---|---|
+| [`kiwi-core`](kiwi-core) | application, dependency injection, config, scheduling, store |
+| [`kiwi-discord`](kiwi-discord) | gateway, REST, commands, components, events |
+| [`kiwi-data`](kiwi-data) | database and migrations |
+| [`kiwi-exposed`](kiwi-exposed) | Exposed DSL and DAO with HikariCP |
+| [`kiwi-voice`](kiwi-voice) | voice playback and recording, Java 22+ |
+| [`kiwi-lavalink`](kiwi-lavalink) | music through a Lavalink server |
+| [`kiwi-test`](kiwi-test) | tests against a fake Discord |
+| [`kiwi-check`](kiwi-check) | kiwi's own test library: `@Test`, test blocks and a runner |
+| [`kiwi-devtools`](kiwi-devtools) | restarts the bot after a build while developing |
+
+The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Documentation
 
