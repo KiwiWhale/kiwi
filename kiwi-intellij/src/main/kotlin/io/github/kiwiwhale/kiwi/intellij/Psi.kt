@@ -45,6 +45,21 @@ fun KtDeclaration.kiwiAnnotation(names: Set<String>): KtAnnotationEntry? {
     return entry.takeIf { fromKiwi }
 }
 
+/** Whether any annotation on this comes from kiwi, whatever it is for. */
+fun KtDeclaration.hasKiwiAnnotation(): Boolean {
+    if (annotationEntries.isEmpty()) return false
+    val imports = containingKtFile.importDirectives.mapNotNull { it.importPath?.pathStr }
+    val names = annotationEntries.mapNotNull { it.shortName?.asString() }
+    return names.any { name ->
+        val explicit = imports.firstOrNull { it.substringAfterLast('.') == name }
+        explicit?.startsWith(PACKAGE)
+            ?: (name !in STANDARD && imports.any { it.startsWith(PACKAGE) && it.endsWith(".annotation.*") })
+    }
+}
+
+/** Kotlin's own annotations, which a kiwi star import does not provide. */
+private val STANDARD = setOf("Suppress", "OptIn", "Deprecated", "Throws", "JvmName", "JvmStatic", "JvmField", "JvmInline")
+
 // Not `name`: PsiElement has a getName() of its own, which is null here and would win.
 val KtAnnotationEntry.kiwiName: String get() = shortName!!.asString()
 

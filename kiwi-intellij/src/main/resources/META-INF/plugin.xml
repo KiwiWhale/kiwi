@@ -78,6 +78,8 @@
                          groupName="Kiwi" enabledByDefault="true" level="ERROR"
                          implementationClass="io.github.kiwiwhale.kiwi.intellij.DuplicateInspection"/>
         <codeInsight.lineMarkerProvider language="kotlin" implementationClass="io.github.kiwiwhale.kiwi.intellij.KiwiMarkers"/>
+        <lang.inspectionSuppressor language="kotlin"
+                                   implementationClass="io.github.kiwiwhale.kiwi.intellij.KiwiSuppressor"/>
         <implicitUsageProvider implementation="io.github.kiwiwhale.kiwi.intellij.KiwiUsage"/>
         <completion.contributor language="any" implementationClass="io.github.kiwiwhale.kiwi.intellij.ConfigCompletion"/>
 

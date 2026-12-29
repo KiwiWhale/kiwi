@@ -3,6 +3,7 @@ package io.github.kiwiwhale.kiwi.intellij
 import com.intellij.codeInspection.LocalInspectionTool
 import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
@@ -36,7 +37,7 @@ class HandlerInspection : LocalInspectionTool() {
             val found = function.kiwiAnnotation(HANDLERS) ?: return
             val owner = function.containingClassOrObject as? KtClass ?: return
             val anchor = function.nameIdentifier ?: return
-            if (owner.kiwiAnnotation(setOf("Component", "KiwiApplication")) == null && !owner.isInterface()) {
+            if (owner.kiwiAnnotation(COMPONENTS) == null && !owner.isInterface() && !inTests(function)) {
                 holder.registerProblem(anchor, "@${found.kiwiName} is only found in a class marked @Component")
             }
             if (function.hasModifier(KtTokens.PRIVATE_KEYWORD)) {
@@ -44,6 +45,12 @@ class HandlerInspection : LocalInspectionTool() {
             }
         }
     }
+}
+
+/** Tests register classes by hand, so nothing there has to be scanned. */
+private fun inTests(element: KtElement): Boolean {
+    val file = element.containingKtFile.virtualFile ?: return false
+    return ProjectFileIndex.getInstance(element.project).isInTestSourceContent(file)
 }
 
 class TranslationKeyInspection : LocalInspectionTool() {

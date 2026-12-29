@@ -6,6 +6,7 @@ import io.github.kiwiwhale.kiwi.check.annotation.Setup
 import io.github.kiwiwhale.kiwi.check.annotation.Skip
 import io.github.kiwiwhale.kiwi.check.annotation.Test
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 class CheckTest {
     private val steps = ArrayList<String>()
@@ -27,7 +28,7 @@ class CheckTest {
 
     @Test
     suspend fun `runs suspending tests`() {
-        delay(1)
+        delay(1.milliseconds)
         steps shouldContain "setup"
     }
 
