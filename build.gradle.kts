@@ -11,7 +11,7 @@ plugins {
 
 allprojects {
     group = "io.github.kiwiwhale.kiwi"
-    version = "2.1.0"
+    version = "3.0.0"
 }
 
 // target/ holds the built jars and nothing else.
@@ -42,17 +42,31 @@ subprojects {
         options.release.set(21)
     }
 
+    // Tests run on kiwi-check, kiwi's own library.
+    val example = name == "example"
     dependencies {
-        "testImplementation"(kotlin("test"))
-        "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+        if (project.name != "kiwi-check") "testImplementation"(project(":kiwi-check"))
+    }
+
+    val testSources = extensions.getByType<SourceSetContainer>().named("test")
+    val kiwiTest = tasks.register<JavaExec>("kiwiTest") {
+        group = "verification"
+        description = "Runs the tests written with kiwi-check."
+        val tests = testSources.get()
+        classpath = tests.runtimeClasspath
+        mainClass.set("io.github.kiwiwhale.kiwi.check.Runner")
+        args(tests.output.classesDirs.asPath)
+        if (!example) args("--quiet")
+        providers.gradleProperty("filter").orNull?.let { args("--filter", it) }
+        // The SQLite driver loads a native library.
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
+        onlyIf { !tests.output.classesDirs.asFileTree.isEmpty }
     }
 
     tasks.withType<Test>().configureEach {
-        useJUnitPlatform()
-        // The SQLite driver loads a native library.
-        jvmArgs("--enable-native-access=ALL-UNNAMED")
-        // The whole stack trace, so that a failure can be told from the console.
-        testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        dependsOn(kiwiTest)
+        // Nothing here is for JUnit to find.
+        enabled = false
     }
 
     if (name != "example") {
