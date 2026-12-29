@@ -3,8 +3,7 @@ package io.github.kiwiwhale.kiwi.devtools
 import java.io.File
 import java.net.URL
 import java.net.URLClassLoader
-import java.util.Collections
-import java.util.Enumeration
+import java.util.*
 
 /** Loads what is in [directories] itself, so that a new loader sees new code. The rest stays with [parent]. */
 internal class RestartLoader(directories: List<File>, parent: ClassLoader) :

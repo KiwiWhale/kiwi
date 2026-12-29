@@ -6,7 +6,7 @@ import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.log.printBanner
 import io.github.kiwiwhale.kiwi.log.useKiwiLogFormat
 import kotlinx.coroutines.runBlocking
-import java.util.ServiceLoader
+import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.hasAnnotation
 import kotlin.system.exitProcess

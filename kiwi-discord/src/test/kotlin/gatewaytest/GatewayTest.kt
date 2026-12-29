@@ -1,8 +1,11 @@
 package gatewaytest
 
 import io.github.kiwiwhale.kiwi.KiwiException
-import io.github.kiwiwhale.kiwi.check.*
-import io.github.kiwiwhale.kiwi.check.annotation.*
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertFailsWith
+import io.github.kiwiwhale.kiwi.check.assertNull
+import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.discord.gateway.Gateway
 import io.github.kiwiwhale.kiwi.discord.gateway.GatewayTiming
 import io.github.kiwiwhale.kiwi.discord.gateway.IdentifyGate

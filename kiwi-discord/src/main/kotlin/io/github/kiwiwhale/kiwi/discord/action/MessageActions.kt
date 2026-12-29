@@ -1,14 +1,14 @@
 package io.github.kiwiwhale.kiwi.discord.action
 
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.Flow
-import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Message
+import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.message
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 
 suspend fun Message.reply(text: String): Message = currentClient().reply(this, text)
 

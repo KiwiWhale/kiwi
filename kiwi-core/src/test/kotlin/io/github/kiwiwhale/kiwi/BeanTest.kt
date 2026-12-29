@@ -3,7 +3,7 @@ package io.github.kiwiwhale.kiwi
 import io.github.kiwiwhale.kiwi.annotation.Bean
 import io.github.kiwiwhale.kiwi.annotation.Profile
 import io.github.kiwiwhale.kiwi.check.*
-import io.github.kiwiwhale.kiwi.check.annotation.*
+import io.github.kiwiwhale.kiwi.check.annotation.Test
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.di.Container
 import io.github.kiwiwhale.kiwi.i18n.Translations

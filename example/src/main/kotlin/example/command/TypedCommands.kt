@@ -1,11 +1,7 @@
 package example.command
 
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Button
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.Field
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
-import io.github.kiwiwhale.kiwi.discord.annotation.RequirePermission
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
 import io.github.kiwiwhale.kiwi.discord.context.settings

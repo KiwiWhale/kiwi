@@ -1,12 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.channel
 
-import io.github.kiwiwhale.kiwi.discord.action.history
-import io.github.kiwiwhale.kiwi.discord.action.bulkDelete
-import io.github.kiwiwhale.kiwi.discord.action.pins
-import io.github.kiwiwhale.kiwi.discord.action.typing
-import io.github.kiwiwhale.kiwi.discord.action.message
-import io.github.kiwiwhale.kiwi.discord.action.purge
-import io.github.kiwiwhale.kiwi.discord.action.send
+import io.github.kiwiwhale.kiwi.discord.action.*
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder

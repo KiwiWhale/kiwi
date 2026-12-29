@@ -1,16 +1,10 @@
 package checks
 
+import io.github.kiwiwhale.kiwi.check.*
 import io.github.kiwiwhale.kiwi.check.annotation.Cleanup
 import io.github.kiwiwhale.kiwi.check.annotation.Setup
 import io.github.kiwiwhale.kiwi.check.annotation.Skip
 import io.github.kiwiwhale.kiwi.check.annotation.Test
-import io.github.kiwiwhale.kiwi.check.assertEquals
-import io.github.kiwiwhale.kiwi.check.assertFailsWith
-import io.github.kiwiwhale.kiwi.check.assertNotNull
-import io.github.kiwiwhale.kiwi.check.fail
-import io.github.kiwiwhale.kiwi.check.shouldBe
-import io.github.kiwiwhale.kiwi.check.shouldContain
-import io.github.kiwiwhale.kiwi.check.tests
 import kotlinx.coroutines.delay
 
 class CheckTest {

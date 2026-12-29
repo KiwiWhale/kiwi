@@ -2,8 +2,8 @@ package io.github.kiwiwhale.kiwi.discord.command
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.config.boxValue
-import io.github.kiwiwhale.kiwi.config.valueType
 import io.github.kiwiwhale.kiwi.config.convertValue
+import io.github.kiwiwhale.kiwi.config.valueType
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.channel.*

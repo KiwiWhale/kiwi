@@ -9,8 +9,8 @@ import io.github.kiwiwhale.kiwi.di.scan
 import io.github.kiwiwhale.kiwi.di.scanComponents
 import io.github.kiwiwhale.kiwi.event.EventPublisher
 import io.github.kiwiwhale.kiwi.i18n.Translations
-import io.github.kiwiwhale.kiwi.log.useDebugLog
 import io.github.kiwiwhale.kiwi.log.Log
+import io.github.kiwiwhale.kiwi.log.useDebugLog
 import io.github.kiwiwhale.kiwi.metrics.Metrics
 import io.github.kiwiwhale.kiwi.metrics.MetricsServer
 import io.github.kiwiwhale.kiwi.plugin.AutoConfiguration

@@ -1,7 +1,10 @@
 package io.github.kiwiwhale.kiwi
 
-import io.github.kiwiwhale.kiwi.check.*
-import io.github.kiwiwhale.kiwi.check.annotation.*
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertContains
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertFailsWith
+import io.github.kiwiwhale.kiwi.check.assertNull
 import io.github.kiwiwhale.kiwi.scheduling.CronExpression
 import java.time.ZonedDateTime
 

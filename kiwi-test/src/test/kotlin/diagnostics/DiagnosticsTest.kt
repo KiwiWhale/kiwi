@@ -1,11 +1,11 @@
 package diagnostics
 
+import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
 import io.github.kiwiwhale.kiwi.check.annotation.Test
 import io.github.kiwiwhale.kiwi.check.assertContains
 import io.github.kiwiwhale.kiwi.check.assertFailsWith
-import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.config.Configuration
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBackend
 import io.github.kiwiwhale.kiwi.setupKiwi
