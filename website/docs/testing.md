@@ -2,7 +2,14 @@
 
 `kiwiTest` starts your application with a fake Discord. No token or network is needed.
 
+Tests run on `kiwi-check`, kiwi's own test library, which comes with `kiwi-test`. It needs no other test framework.
+
+## Annotations
+
 ```kotlin
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+
 class BotTest {
     @Test
     fun ping() = kiwiTest<MyBot> {
@@ -17,6 +24,42 @@ class BotTest {
     }
 }
 ```
+
+`@Setup` and `@Cleanup` run around each test, `@Skip` leaves one out, and a test may be `suspend`.
+
+## Blocks
+
+```kotlin
+val pingTests = botTests<MyBot>("ping") {
+    test("answers pong") { slash("ping") shouldReply "pong" }
+}
+```
+
+Each test gets a bot of its own. For code without a bot, use `tests("name") { test("adds") { 1 + 1 shouldBe 2 } }`.
+
+## Checks
+
+`assertEquals`, `assertNotEquals`, `assertSame`, `assertTrue`, `assertFalse`, `assertNull`, `assertNotNull`,
+`assertContains`, `assertFailsWith`, `fail`, and `shouldBe`, `shouldNotBe`, `shouldContain`, `shouldReply`.
+
+## Running
+
+With the `kiwiTest` task from [Getting started](getting-started):
+
+```bash
+./gradlew test                    # everything
+./gradlew test -Pfilter=ping      # names that contain "ping"
+```
+
+In IntelliJ, the [plugin](intellij) puts ▶ beside each test. Without it, press ▶ beside a `main` of your own: `fun main() = runTests(BotTest::class)`, or `runTests()` for all.
+
+## kotlin.test
+
+`kiwiTest { }` is a plain function, so it also works inside a `kotlin.test` `@Test`. Add
+`testImplementation(kotlin("test"))` and use `useJUnitPlatform()` in `tasks.test`. That gives each test its own ▶.
+To run both kinds, leave the `kiwiTest` task in place and do not disable `tasks.test`.
+
+## Acting as a user
 
 The second test assumes the `kick:{target}` button from the example module.
 
@@ -58,3 +101,8 @@ fun `checks roles`() = kiwiTest<MyBot> {
 
 When a handler waits for a direct message, run it with `async`, wait with `awaitDirectMessage(userId)`, then answer
 with `say(text, TestUser(id = userId, guildId = null))`.
+
+## Logs
+
+A passing test prints nothing. When one fails, what was logged during it is printed. `kiwiTest<MyBot>(showLogs = true)`
+always prints.

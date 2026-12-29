@@ -19,7 +19,7 @@ const sidebars: SidebarsConfig = {
     category('Discord', ['objects', 'messages', 'events', 'forum', 'actions', 'cache', 'search']),
     category('Application', ['application', 'configuration', 'plugins', 'scaling']),
     category('Modules', ['database', 'exposed', 'voice', 'music', 'workers']),
-    category('Tools', ['testing']),
+    category('Tools', ['testing', 'devtools', 'intellij']),
     category('Reference', ['annotations', 'upgrading', 'troubleshooting', 'limitations']),
   ],
 };

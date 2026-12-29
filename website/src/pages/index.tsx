@@ -87,6 +87,7 @@ function modules(): Module[] {
     { name: 'kiwi-exposed', needs: 'Java 21', to: '/docs/exposed', text: translate({ id: 'mod.exposed', message: 'Exposed DSL and DAO with a HikariCP pool.' }) },
     { name: 'kiwi-voice', needs: 'Java 22, libdave', to: '/docs/voice', text: translate({ id: 'mod.voice', message: 'Play and record with end-to-end encryption.' }) },
     { name: 'kiwi-lavalink', needs: 'Lavalink 4', to: '/docs/music', text: translate({ id: 'mod.lavalink', message: 'Music through a Lavalink server.' }) },
+    { name: 'kiwi-devtools', needs: 'Java 21', to: '/docs/getting-started', text: translate({ id: 'mod.devtools', message: 'Restarts the bot after a build while developing.' }) },
     { name: 'kiwi-test', needs: 'Java 21', to: '/docs/testing', test: true, text: translate({ id: 'mod.test', message: 'Run your handlers without connecting to Discord.' }) },
   ];
 }
@@ -98,7 +99,7 @@ function Setup() {
   const guide = translate({ id: 'mod.guide', message: 'Guide' });
   const dependencies = all
     .filter((module) => chosen.includes(module.name))
-    .map((module) => `    ${module.test ? 'testImplementation' : 'implementation'}("io.github.kiwiwhale.kiwi:${module.name}:${version}")`);
+    .map((module) => `    ${module.test ? 'testImplementation' : module.name === 'kiwi-devtools' ? 'runtimeOnly' : 'implementation'}("io.github.kiwiwhale.kiwi:${module.name}:${version}")`);
 
   return (
     <div className={styles.setup}>

@@ -69,7 +69,7 @@ const config: Config = {
           label: `v${version}`,
           items: [
             { label: 'Changelog', href: `${repository}/blob/main/CHANGELOG.md` },
-            { label: 'Upgrading to 2.0', to: '/docs/upgrading' },
+            { label: 'Upgrading', to: '/docs/upgrading' },
             { label: 'Maven Central', href: maven },
           ],
         },

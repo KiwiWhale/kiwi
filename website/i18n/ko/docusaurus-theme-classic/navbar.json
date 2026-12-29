@@ -11,8 +11,8 @@
   "item.label.Changelog": {
     "message": "변경 기록"
   },
-  "item.label.Upgrading to 2.0": {
-    "message": "2.0으로 올리기"
+  "item.label.Upgrading": {
+    "message": "업그레이드"
   },
   "item.label.Community": {
     "message": "커뮤니티"

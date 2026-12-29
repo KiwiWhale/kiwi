@@ -92,3 +92,7 @@ The bot itself is always kept.
 Discord sends channels the bot may not view with their real name and settings removed. `channel()` and `channels()`
 leave them out, `hiddenChannels()` lists them (only the id, type, position and category mean anything), and
 `Channel.isHidden` tells them apart.
+
+## Finding by name
+
+`cache.channelsNamed(guildId, "general")`, `rolesNamed` and `membersNamed` ignore case and return every match.

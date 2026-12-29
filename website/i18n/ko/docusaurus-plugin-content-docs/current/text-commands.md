@@ -38,6 +38,11 @@ Discord 개발자 포털에서 봇의 **Message Content Intent**를 켜야 합�
 
 `TextContext` 매개변수를 넣으면 `message`, `user`, `member`를 읽고 `reply`를 호출할 수 있습니다.
 
+## 되묻기
+
+`context.choose`, `confirm`, `paginate`, `awaitComponent`, `@Confirm`은 슬래시 명령어처럼 텍스트 명령어에서도 됩니다.
+채팅 메시지로는 모달을 열 수 없으므로 폼은 슬래시 명령어나 버튼에서 씁니다.
+
 ## 접두사
 
 ```properties

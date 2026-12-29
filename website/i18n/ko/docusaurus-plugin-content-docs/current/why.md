@@ -42,7 +42,7 @@ fun ping() = kiwiTest<MyBot> {
 
 ## kiwi, Kord, JDA 비교
 
-2026년 12월 27일에 kiwi 2.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0 기준으로 확인했습니다.
+2026년 12월 27일에 kiwi 3.0.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0 기준으로 확인했습니다.
 
 | | kiwi | Kord | JDA |
 |---|---|---|---|

@@ -1,10 +1,21 @@
-# 2.0으로 올리기
+# 업그레이드
+
+## 3.0으로
+
+2.x용으로 쓴 봇 코드는 그대로 컴파일됩니다. 버전을 `3.0.0`으로 바꾸고 다시 빌드하세요.
+
+- 테스트는 import의 `kotlin.test.`를 `io.github.kiwiwhale.kiwi.check.`로 바꾸면 [kiwi-check](testing)로 옮겨집니다
+  (`Test`는 `check.annotation`에 있습니다). 의존성을 남기면 kotlin.test도 계속 됩니다.
+- `choose`, `confirm`, `paginate`, `awaitComponent`, `@Confirm`을 `!` 명령어에서도 쓸 수 있습니다
+- `form`, `showModal`, `editSettings`는 슬래시 명령어와 컴포넌트가 함께 쓰는 `FormContext`로 옮겼습니다
+
+## 2.0으로
 
 2.0은 모든 클래스를 역할별 패키지로 나눴습니다. 동작과 메서드 이름은 그대로라서 import만 바꾸면 됩니다.
 
 기존 `io.github.kiwiwhale.kiwi` import를 지우고 IDE에서 다시 추가하세요(Alt+Enter, 맥은 Option+Return).
 
-## 패키지 위치
+### 패키지 위치
 
 | 패키지 (`io.github.kiwiwhale.` 뒤) | 들어 있는 것 |
 |---|---|
@@ -36,7 +47,7 @@
 
 `start`, `kiwi`, `Application`, `KiwiException`, `kiwiTest`, `TestUser`, `Database`(kiwi-data), `ExposedDatabase`는 위치가 같습니다.
 
-## 그 밖에 바뀐 것
+### 그 밖에 바뀐 것
 
 - `discord.*` 같은 와일드카드 import는 하위 패키지까지 가져오지 않습니다.
 - `DiscordClient`의 REST 메서드는 `MessageApi`, `ChannelApi`, `MemberApi` 같은 인터페이스로 묶였고, `ServerApi`와 `ManageApi`는 없어졌습니다. `client.send(...)` 같은 호출은 그대로입니다.

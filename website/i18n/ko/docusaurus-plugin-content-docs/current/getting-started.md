@@ -10,8 +10,20 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
+}
+
+// kiwi 테스트 실행기: ./gradlew test  또는 ./gradlew test -Pfilter=ping
+val kiwiTest = tasks.register<JavaExec>("kiwiTest") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("io.github.kiwiwhale.kiwi.check.Runner")
+    args(sourceSets.test.get().output.classesDirs.asPath)
+    providers.gradleProperty("filter").orNull?.let { args("--filter", it) }
+}
+tasks.test {
+    dependsOn(kiwiTest)
+    enabled = false // kotlin.test를 쓰려면 지우기
 }
 ```
 
@@ -59,3 +71,13 @@ docker run -d --env-file .env -v my-bot-data:/app/data my-bot
 
 토큰은 컨테이너를 켤 때 `.env`에서 읽고 이미지에는 들어가지 않습니다. `kiwi.properties`도 이미지에서 빠지니, 그 설정은
 `.env`로 옮기거나 파일을 `/app/kiwi.properties`로 연결하세요.
+
+## 고치면 다시 시작
+
+```kotlin title="build.gradle.kts"
+runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.0.0")
+```
+
+넣으면 컴파일된 클래스가 바뀔 때마다 봇이 다시 시작합니다. IDE에서 빌드(⌘F9 또는 Ctrl+F9)하거나, `./gradlew run` 옆에
+`./gradlew -t classes`를 켜 두세요. 고친 코드 때문에 시작하지 못하면 알려 주고 다음 수정을 기다립니다. jar로 실행하거나
+`kiwi.devtools=false`면 동작하지 않습니다.

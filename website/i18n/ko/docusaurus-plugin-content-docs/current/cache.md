@@ -92,3 +92,7 @@ kiwi<MyBot> {
 디스코드는 봇이 볼 수 없는 채널을 이름과 설정을 지운 채 보냅니다. `channel()`과 `channels()`는 이런 채널을
 제외하고, `hiddenChannels()`로 따로 볼 수 있습니다(id, 종류, 위치, 카테고리만 의미가 있습니다).
 `Channel.isHidden`으로 구분합니다.
+
+## 이름으로 찾기
+
+`cache.channelsNamed(guildId, "general")`, `rolesNamed`, `membersNamed`는 대소문자를 무시하고 맞는 것을 모두 돌려줍니다.

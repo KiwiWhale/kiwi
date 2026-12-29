@@ -90,3 +90,9 @@ suspend fun feedback(context: CommandContext) {
 ## Permissions
 
 `member.can(Permission.SEND_MESSAGES, channel)` and `member.canModerate(other)` answer from the [cache](cache.md).
+
+## Servers and more
+
+A `Guild` acts on its server: `createChannel`, `createRole`, `members()`, `ban`, `invites()`, `createEmoji`,
+`createEvent` and so on. Channels have `edit`, `setPermissions`, `createInvite` and `createWebhook`; messages have
+`forward`, `publish` and `clearReactions`; members have `mute`, `deafen` and `setRoles`.

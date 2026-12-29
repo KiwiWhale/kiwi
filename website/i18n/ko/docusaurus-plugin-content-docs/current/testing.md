@@ -2,7 +2,14 @@
 
 `kiwiTest`는 가짜 디스코드로 애플리케이션을 시작합니다. 토큰과 네트워크가 필요 없습니다.
 
+테스트는 kiwi가 만든 테스트 라이브러리 `kiwi-check`로 돌립니다. `kiwi-test`에 들어 있고 다른 테스트 프레임워크가 필요 없습니다.
+
+## 어노테이션
+
 ```kotlin
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+
 class BotTest {
     @Test
     fun ping() = kiwiTest<MyBot> {
@@ -17,6 +24,42 @@ class BotTest {
     }
 }
 ```
+
+`@Setup`과 `@Cleanup`은 테스트 앞뒤에 실행되고, `@Skip`은 건너뜁니다. 테스트는 `suspend`여도 됩니다.
+
+## 블록
+
+```kotlin
+val pingTests = botTests<MyBot>("ping") {
+    test("pong으로 답한다") { slash("ping") shouldReply "pong" }
+}
+```
+
+테스트마다 봇이 새로 뜹니다. 봇이 필요 없으면 `tests("이름") { test("더하기") { 1 + 1 shouldBe 2 } }`를 씁니다.
+
+## 검증
+
+`assertEquals`, `assertNotEquals`, `assertSame`, `assertTrue`, `assertFalse`, `assertNull`, `assertNotNull`,
+`assertContains`, `assertFailsWith`, `fail`, 그리고 `shouldBe`, `shouldNotBe`, `shouldContain`, `shouldReply`.
+
+## 실행
+
+[시작하기](getting-started)의 `kiwiTest` 태스크를 넣으면 됩니다.
+
+```bash
+./gradlew test                    # 전부
+./gradlew test -Pfilter=ping      # 이름에 "ping"이 들어간 것
+```
+
+IntelliJ에 [플러그인](intellij)을 설치하면 테스트마다 ▶가 생깁니다. 없으면 직접 만든 `main` 옆의 ▶를 누릅니다: `fun main() = runTests(BotTest::class)`, 전부는 `runTests()`.
+
+## kotlin.test
+
+`kiwiTest { }`는 그냥 함수라서 `kotlin.test`의 `@Test` 안에서도 됩니다. `testImplementation(kotlin("test"))`를 넣고
+`tasks.test`에 `useJUnitPlatform()`을 쓰면 테스트마다 ▶가 생깁니다. 두 방식을 함께 돌리려면 `kiwiTest` 태스크를 두고
+`tasks.test`를 끄지 않으면 됩니다.
+
+## 사용자처럼 행동하기
 
 두 번째 테스트는 예제 모듈의 `kick:{target}` 버튼을 가정합니다.
 
@@ -57,3 +100,8 @@ fun `역할을 검사한다`() = kiwiTest<MyBot> {
 
 DM 답을 기다리는 핸들러는 `async`로 실행하고, `awaitDirectMessage(userId)`로 기다린 뒤
 `say(text, TestUser(id = userId, guildId = null))`로 답합니다.
+
+## 로그
+
+통과한 테스트는 아무것도 출력하지 않습니다. 실패하면 그동안의 로그를 보여 줍니다. 항상 보려면
+`kiwiTest<MyBot>(showLogs = true)`로 켭니다.

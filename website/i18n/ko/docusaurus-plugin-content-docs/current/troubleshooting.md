@@ -33,3 +33,8 @@ ffmpeg가 읽을 수 있는 음성 파일이 아니거나 다운로드가 덜 �
 ## `Switch these on before the bot can connect`
 
 봇이 쓰는 특권 인텐트가 개발자 포털에서 꺼져 있습니다. 메시지에 나온 주소를 열고 안내된 스위치를 켜세요.
+
+## 디버그 모드
+
+`kiwi.debug=true`(또는 `KIWI_DEBUG=true`)면 게이트웨이 이벤트, Discord 요청, 상호작용을 걸린 시간과 결과와 함께
+출력합니다. 토큰과 사용자가 입력한 내용은 출력하지 않습니다.

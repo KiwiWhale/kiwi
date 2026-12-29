@@ -10,8 +10,20 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
+}
+
+// kiwi's own test runner: ./gradlew test, or ./gradlew test -Pfilter=ping
+val kiwiTest = tasks.register<JavaExec>("kiwiTest") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("io.github.kiwiwhale.kiwi.check.Runner")
+    args(sourceSets.test.get().output.classesDirs.asPath)
+    providers.gradleProperty("filter").orNull?.let { args("--filter", it) }
+}
+tasks.test {
+    dependsOn(kiwiTest)
+    enabled = false // remove for kotlin.test
 }
 ```
 
@@ -60,3 +72,13 @@ docker run -d --env-file .env -v my-bot-data:/app/data my-bot
 
 The token comes from `.env` when the container starts and is not part of the image. Settings you keep in
 `kiwi.properties` are left out too: add them to `.env` as `DISCORD_DEVGUILD=...`, or mount the file at `/app/kiwi.properties`.
+
+## Restart on change
+
+```kotlin title="build.gradle.kts"
+runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.0.0")
+```
+
+With it, the bot restarts whenever its compiled classes change: build in the IDE (⌘F9 or Ctrl+F9), or leave
+`./gradlew -t classes` running next to `./gradlew run`. A change that stops the bot from starting is reported, and the
+next one is waited for. It does nothing when run from a jar, or with `kiwi.devtools=false`.

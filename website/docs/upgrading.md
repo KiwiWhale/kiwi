@@ -1,10 +1,21 @@
-# Upgrading to 2.0
+# Upgrading
+
+## To 3.0
+
+Bot code written for 2.x compiles unchanged: set the version to `3.0.0` and rebuild.
+
+- Tests can move to [kiwi-check](testing) by changing the imports from `kotlin.test.` to `io.github.kiwiwhale.kiwi.check.`
+  (`Test` is in `check.annotation`). kotlin.test keeps working if you keep its dependency.
+- `choose`, `confirm`, `paginate`, `awaitComponent` and `@Confirm` work in `!` commands too
+- `form`, `showModal` and `editSettings` now live in `FormContext`, shared by slash commands and components
+
+## To 2.0
 
 2.0 sorts every class into a package by what it does. Behaviour and method names are the same, so only imports change.
 
 Delete the old `io.github.kiwiwhale.kiwi` imports and let your IDE add them again (Alt+Enter, or Option+Return on a Mac).
 
-## Where things are
+### Where things are
 
 | Package (after `io.github.kiwiwhale.`) | What is in it |
 |---|---|
@@ -36,7 +47,7 @@ Delete the old `io.github.kiwiwhale.kiwi` imports and let your IDE add them agai
 
 `start`, `kiwi`, `Application`, `KiwiException`, `kiwiTest`, `TestUser`, `Database` (kiwi-data) and `ExposedDatabase` stay where they were.
 
-## Also changed
+### Also changed
 
 - Wildcard imports such as `discord.*` no longer reach the subpackages.
 - The REST methods of `DiscordClient` are grouped into interfaces (`MessageApi`, `ChannelApi`, `MemberApi` and others), which replace `ServerApi` and `ManageApi`. Calls such as `client.send(...)` are unchanged.

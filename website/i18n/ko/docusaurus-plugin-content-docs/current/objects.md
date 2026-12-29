@@ -90,3 +90,9 @@ suspend fun feedback(context: CommandContext) {
 ## 권한
 
 `member.can(Permission.SEND_MESSAGES, channel)`과 `member.canModerate(other)`는 [캐시](cache.md)를 보고 답합니다.
+
+## 서버와 그 밖의 객체
+
+`Guild`에서 `createChannel`, `createRole`, `members()`, `ban`, `invites()`, `createEmoji`, `createEvent` 등을 바로
+부릅니다. 채널에는 `edit`, `setPermissions`, `createInvite`, `createWebhook`, 메시지에는 `forward`, `publish`,
+`clearReactions`, 멤버에는 `mute`, `deafen`, `setRoles`가 있습니다.

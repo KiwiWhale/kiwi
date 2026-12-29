@@ -5,7 +5,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:2.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.0.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```
@@ -149,5 +149,5 @@ class Coins(private val database: ExposedDatabase) {
 - Exposed는 `SQLException`이 나면 트랜잭션을 다시 실행합니다. 메시지는 트랜잭션이 끝난 뒤에 보내세요.
 - `create`는 없는 테이블만 만듭니다. 기존 테이블은 바꾸지 않습니다.
 - SQLite는 한 번에 하나만 쓸 수 있어서 커넥션을 하나만 씁니다.
-- Exposed와 HikariCP는 SLF4J로 로그를 남깁니다. 보려면 `runtimeOnly("org.slf4j:slf4j-simple:2.1.07")`를 추가하세요.
+- Exposed와 HikariCP는 SLF4J로 로그를 남깁니다. 보려면 `runtimeOnly("org.slf4j:slf4j-simple:2.0.17")`를 추가하세요.
 - `kiwi-data`와 함께 쓸 때는 같은 `database.url`을 쓰세요.

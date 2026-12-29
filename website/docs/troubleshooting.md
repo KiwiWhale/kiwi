@@ -34,3 +34,8 @@ The file is not audio that ffmpeg understands, or the download is incomplete. Ch
 
 The bot asks for a privileged intent that is off in the Developer Portal. Open the address in the message and turn on
 the switches it names.
+
+## Debug mode
+
+`kiwi.debug=true` (or `KIWI_DEBUG=true`) prints each gateway event, request to Discord and interaction, with how long it
+took and how it ended. Tokens and what users typed are not printed.

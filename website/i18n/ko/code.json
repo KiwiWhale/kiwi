@@ -74,6 +74,9 @@
   "home.music.text": {
     "message": "내장 대기열 플레이어나 Lavalink 서버를 씁니다."
   },
+  "mod.devtools": {
+    "message": "개발 중 빌드하면 봇을 다시 시작합니다."
+  },
   "mod.lavalink": {
     "message": "Lavalink 서버로 음악을 재생합니다."
   },

@@ -38,6 +38,11 @@ Words after the name fill the parameters in order.
 
 Add a `TextContext` parameter to read `message`, `user`, `member` or to call `reply`.
 
+## Asking back
+
+`context.choose`, `confirm`, `paginate`, `awaitComponent` and `@Confirm` work in text commands as in slash commands.
+A chat message cannot open a modal, so forms need a slash command or a button.
+
 ## Prefix
 
 ```properties

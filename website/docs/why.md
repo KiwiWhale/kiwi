@@ -42,7 +42,7 @@ No token, no network: slash commands, buttons, modals and events against a fake 
 
 ## kiwi, Kord and JDA
 
-Checked on 27 December 2026 against kiwi 2.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1 and [JDA](https://github.com/discord-jda/JDA) 6.8.0.
+Checked on 27 December 2026 against kiwi 3.0.0, [Kord](https://github.com/kordlib/kord) 0.18.1 and [JDA](https://github.com/discord-jda/JDA) 6.8.0.
 
 | | kiwi | Kord | JDA |
 |---|---|---|---|
