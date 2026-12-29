@@ -1,11 +1,11 @@
 package storedb
 
+import io.github.kiwiwhale.kiwi.check.annotation.Test
+import io.github.kiwiwhale.kiwi.check.assertEquals
+import io.github.kiwiwhale.kiwi.check.assertNull
 import io.github.kiwiwhale.kiwi.data.DatabaseStore
 import io.github.kiwiwhale.kiwi.store.Store
 import java.io.File
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class DatabaseStoreTest {
     @Test
