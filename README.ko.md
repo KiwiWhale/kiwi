@@ -66,9 +66,20 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.1.0")
-    testImplementation(kotlin("test"))
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
+}
+
+// kiwi 테스트 실행기: ./gradlew test  또는 ./gradlew test -Pfilter=ping
+val kiwiTest = tasks.register<JavaExec>("kiwiTest") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("io.github.kiwiwhale.kiwi.check.Runner")
+    args(sourceSets.test.get().output.classesDirs.asPath)
+    providers.gradleProperty("filter").orNull?.let { args("--filter", it) }
+}
+tasks.test {
+    dependsOn(kiwiTest)
+    enabled = false // kotlin.test를 쓰려면 지우기
 }
 
 application { mainClass.set("mybot.MyBotKt") }
@@ -252,10 +263,11 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **데이터** | 마이그레이션이 있는 `kiwi-data`, 또는 HikariCP와 Exposed |
 | **음성** | 재생, 대기열, 녹음, Lavalink, 여러 채널용 워커 봇 |
 | **실행** | 한 개 또는 여러 프로세스 샤딩, `/health`·`/metrics`, 파일·DB 저장소, 실행 가능한 jar 하나 |
+| **개발** | 자체 테스트 라이브러리, 고치면 다시 시작(`kiwi-devtools`), [IntelliJ 플러그인](kiwi-intellij) |
 
 ## 비교
 
-2026년 12월 27일 확인: kiwi 2.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0
+2026년 12월 27일 확인: kiwi 3.0.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0
 
 | | kiwi | Kord | JDA |
 |---|:-:|:-:|:-:|
@@ -287,8 +299,15 @@ suspend fun radio(context: CommandContext, query: String): String {
 | [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
 | [`kiwi-lavalink`](kiwi-lavalink) | Lavalink 서버를 통한 음악 |
 | [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
+| [`kiwi-check`](kiwi-check) | kiwi 자체 테스트 라이브러리: `@Test`, 테스트 블록, 실행기 |
+| [`kiwi-devtools`](kiwi-devtools) | 개발 중 빌드하면 봇을 다시 시작 |
 
 [`example`](example) 봇에서 전부 확인할 수 있습니다: `./gradlew :example:run`
+
+## IDE 플러그인
+
+[Kiwi for IntelliJ](kiwi-intellij)는 테스트를 하나씩 실행하고, 명령어·버튼·컴포넌트의 연결을 보여 주며, 봇이 켜지기 전에
+실수를 찾습니다. [설치 방법](https://kiwiwhale.github.io/kiwi/ko/docs/intellij)
 
 ## 문서
 

@@ -66,9 +66,20 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:2.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:2.1.0")
-    testImplementation(kotlin("test"))
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.0.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
+}
+
+// kiwi's own test runner: ./gradlew test, or ./gradlew test -Pfilter=ping
+val kiwiTest = tasks.register<JavaExec>("kiwiTest") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("io.github.kiwiwhale.kiwi.check.Runner")
+    args(sourceSets.test.get().output.classesDirs.asPath)
+    providers.gradleProperty("filter").orNull?.let { args("--filter", it) }
+}
+tasks.test {
+    dependsOn(kiwiTest)
+    enabled = false // remove for kotlin.test
 }
 
 application { mainClass.set("mybot.MyBotKt") }
@@ -238,10 +249,11 @@ suspend fun radio(context: CommandContext, query: String): String {
 | **Data** | `kiwi-data` with migrations, or Exposed with HikariCP |
 | **Voice** | play, queue, record, Lavalink, worker bots for several channels |
 | **Running** | sharding over one or several processes, `/health` and `/metrics`, a file or database store, one runnable jar |
+| **Developing** | own test library, restart on change (`kiwi-devtools`), [IntelliJ plugin](kiwi-intellij) |
 
 ## Compare
 
-Checked on 27 December 2026: kiwi 2.1.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0.
+Checked on 27 December 2026: kiwi 3.0.0, [Kord](https://github.com/kordlib/kord) 0.18.1, [JDA](https://github.com/discord-jda/JDA) 6.8.0.
 
 | | kiwi | Kord | JDA |
 |---|:-:|:-:|:-:|
@@ -273,8 +285,15 @@ Checked on 27 December 2026: kiwi 2.1.0, [Kord](https://github.com/kordlib/kord)
 | [`kiwi-voice`](kiwi-voice) | voice playback and recording, Java 22+ |
 | [`kiwi-lavalink`](kiwi-lavalink) | music through a Lavalink server |
 | [`kiwi-test`](kiwi-test) | tests against a fake Discord |
+| [`kiwi-check`](kiwi-check) | kiwi's own test library: `@Test`, test blocks and a runner |
+| [`kiwi-devtools`](kiwi-devtools) | restarts the bot after a build while developing |
 
 The [`example`](example) bot uses all of it: `./gradlew :example:run`.
+
+## IDE plugin
+
+[Kiwi for IntelliJ](kiwi-intellij) runs a single test from the gutter, shows how commands, buttons and components are
+connected, and finds mistakes before the bot starts. [How to install](https://kiwiwhale.github.io/kiwi/docs/intellij)
 
 ## Documentation
 

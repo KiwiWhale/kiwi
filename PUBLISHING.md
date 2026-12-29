@@ -1,6 +1,6 @@
 # Publishing to Maven Central
 
-`kiwi-core`, `kiwi-discord`, `kiwi-data`, `kiwi-exposed`, `kiwi-test` and `kiwi-voice` are published under
+Every module (`kiwi-core`, `kiwi-discord`, `kiwi-test`, `kiwi-check`, `kiwi-devtools` and so on) is published under
 `io.github.kiwiwhale.kiwi`. The example is not.
 
 ## Once
@@ -34,7 +34,7 @@ Never commit the key or the token.
 
 1. Set `version` in `build.gradle.kts`, the version in the READMEs and guides, and update `CHANGELOG.md`.
 2. Run `./gradlew build`, commit and push.
-3. Push a tag that matches the version: `git tag v2.1.0 && git push origin v2.1.0`
+3. Push a tag that matches the version: `git tag v3.0.0 && git push origin v3.0.0`
 4. When the `Release` workflow has finished, open the deployment on the Central Portal and press **Publish**.
 
 A published version cannot be changed or deleted.
@@ -46,3 +46,13 @@ A published version cannot be changed or deleted.
 Releasing from your own machine works with the same four values in `~/.gradle/gradle.properties`
 (`mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey`, `signingInMemoryKeyPassword`) and
 `./gradlew publishToMavenCentral` on JDK 22 or newer.
+
+## IntelliJ plugin
+
+It has its own version in `kiwi-intellij/build.gradle.kts`.
+
+1. `cd kiwi-intellij && ./gradlew buildPlugin verifyPlugin`
+2. The first time, upload `target/kiwi-intellij-*.zip` at https://plugins.jetbrains.com.
+3. Later: `PUBLISH_TOKEN=... ./gradlew publishPlugin`. Keep the token and the signing key out of the repository.
+
+Release kiwi first: the bot that New Kiwi Bot writes needs that version on Maven Central.

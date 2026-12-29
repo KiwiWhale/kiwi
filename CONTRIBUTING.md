@@ -9,4 +9,6 @@
 5. Update `docs` in both English and Korean.
 6. Packages are by role. Annotations go in the module's `annotation` package, and a new file goes next to what it works with.
 
+IntelliJ plugin: `cd kiwi-intellij && ./gradlew buildPlugin` (JDK 25). The zip goes to `target/`.
+
 Documentation: `cd website && npm install && npm start` (`npm start -- --locale ko` for Korean).

@@ -1,17 +1,45 @@
 # Changelog
 
-## 2.2.0
+## 3.0.0 (2026-12-30)
 
-Kotlin types in more places.
+Discord bots, made simple: now with a test library of its own and restarts while you work.
 
+Bot code written for 2.x compiles unchanged. See [Upgrading](https://kiwiwhale.github.io/kiwi/docs/upgrading).
+
+### Testing
+
+- `kiwi-check`: `@Test`, `@Setup`, `@Cleanup`, `@Skip`, test blocks, checks and a runner, with no other test framework
+- `botTests<MyBot>` and `shouldReply` for tests of a bot; `kiwiTest` still works under kotlin.test
+- Tests print nothing unless they fail
+
+### Developing
+
+- Kiwi for IntelliJ (`kiwi-intellij`): run single tests, navigation, a tool window, checks with quick fixes,
+  completion and file templates
+- `kiwi-devtools` restarts the bot when the build changes
+- `kiwi.debug=true` prints events, requests and interactions
+- A refused token or a `discord.devGuild` the bot isn't in is explained in words, without a stack trace
+- A token pasted with quotes or `Bot ` in front is accepted
+
+### Writing bots
+
+- `choose`, `confirm`, `paginate`, `awaitComponent` and `@Confirm` work in `!` commands
+- `FormContext` holds what slash commands and components share
 - `context.editSettings<T>()` edits server settings in a form
-- `button(data, label)` and a `@Button` that takes the data class; `customId(data)` for menus and tests
+- `button(data, label)` and a `@Button` that takes the data class
+- `customId(data)` for menus and tests
 - `context.choose<MyEnum>(question)`
-- `Duration` options in slash commands, and `duration(name)` in the DSL
-- `value class` parameters in commands and text commands
-- Forms take `Duration`, `List` and `Set`
+- `Duration` options, `value class` parameters, and forms that take `Duration`, `List` and `Set`
+- `duration(name)` in the DSL, and a value a `value class` refuses is answered like any other wrong input
+- `Colors.hex`, `Colors.rgb` and more named colors
 - The template has a `Dockerfile`
-- `Colors.hex("#9BD33F")`, `Colors.rgb` and more named colors
+
+### Discord
+
+- A `Guild` has methods of its own, and channels, messages, members, events and invites have more
+- Events for integrations, subscriptions, thread sync, command permissions, soundboards and voice channel status
+- `client.addMember` for users who signed in with OAuth2
+- `cache.channelsNamed`, `rolesNamed` and `membersNamed`
 
 ## 2.1.0 (2026-12-27)
 
