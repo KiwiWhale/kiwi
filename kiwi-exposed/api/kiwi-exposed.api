@@ -1,0 +1,118 @@
+public final class io/github/kiwiwhale/kiwi/exposed/DatabaseType : java/lang/Enum {
+	public static final field Companion Lio/github/kiwiwhale/kiwi/exposed/DatabaseType$Companion;
+	public static final field H2 Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public static final field MARIADB Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public static final field MYSQL Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public static final field POSTGRESQL Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public static final field SQLITE Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public final fun getDefaultName ()Ljava/lang/String;
+	public final fun getDefaultPort ()Ljava/lang/Integer;
+	public final fun getDependency ()Ljava/lang/String;
+	public final fun getDriver ()Ljava/lang/String;
+	public final fun getEmbedded ()Z
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun url (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/String;
+	public static synthetic fun url$default (Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public static fun values ()[Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+}
+
+public final class io/github/kiwiwhale/kiwi/exposed/DatabaseType$Companion {
+	public final fun fromUrl (Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public final fun of (Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+}
+
+public final class io/github/kiwiwhale/kiwi/exposed/ExposedAutoConfiguration : io/github/kiwiwhale/kiwi/plugin/AutoConfiguration {
+	public fun <init> ()V
+	public fun configure (Lio/github/kiwiwhale/kiwi/Application;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/exposed/ExposedDatabase : java/lang/AutoCloseable {
+	public static final field Companion Lio/github/kiwiwhale/kiwi/exposed/ExposedDatabase$Companion;
+	public fun close ()V
+	public final fun create ([Lorg/jetbrains/exposed/v1/core/Table;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getDatabase ()Lorg/jetbrains/exposed/v1/jdbc/Database;
+	public final fun getType ()Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;
+	public final fun transaction (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/exposed/ExposedDatabase$Companion {
+	public final fun connect (Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;)Lio/github/kiwiwhale/kiwi/exposed/ExposedDatabase;
+	public final fun connect (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;)Lio/github/kiwiwhale/kiwi/exposed/ExposedDatabase;
+	public static synthetic fun connect$default (Lio/github/kiwiwhale/kiwi/exposed/ExposedDatabase$Companion;Lio/github/kiwiwhale/kiwi/exposed/DatabaseType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/exposed/ExposedDatabase;
+	public static synthetic fun connect$default (Lio/github/kiwiwhale/kiwi/exposed/ExposedDatabase$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/exposed/ExposedDatabase;
+}
+
+public abstract interface annotation class io/github/kiwiwhale/kiwi/exposed/annotation/Table : java/lang/annotation/Annotation {
+}
+
+public abstract class io/github/kiwiwhale/kiwi/exposed/entity/MemberEntity : io/github/kiwiwhale/kiwi/exposed/entity/TimestampedEntity {
+	public fun <init> (Lorg/jetbrains/exposed/v1/core/dao/id/EntityID;Lio/github/kiwiwhale/kiwi/exposed/table/MemberTable;)V
+	public final fun getGuildId ()Ljava/lang/String;
+	public final fun getUserId ()Ljava/lang/String;
+	public final fun setGuildId (Ljava/lang/String;)V
+	public final fun setUserId (Ljava/lang/String;)V
+}
+
+public abstract class io/github/kiwiwhale/kiwi/exposed/entity/MemberEntityClass : org/jetbrains/exposed/v1/dao/LongEntityClass {
+	public fun <init> (Lio/github/kiwiwhale/kiwi/exposed/table/MemberTable;)V
+	public final fun findMember (Ljava/lang/String;Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/exposed/entity/MemberEntity;
+	public final fun getOrCreate (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/github/kiwiwhale/kiwi/exposed/entity/MemberEntity;
+	public static synthetic fun getOrCreate$default (Lio/github/kiwiwhale/kiwi/exposed/entity/MemberEntityClass;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/exposed/entity/MemberEntity;
+	public final fun inGuild (Ljava/lang/String;)Ljava/util/List;
+}
+
+public abstract class io/github/kiwiwhale/kiwi/exposed/entity/SnowflakeEntity : io/github/kiwiwhale/kiwi/exposed/entity/TimestampedEntity {
+	public fun <init> (Lorg/jetbrains/exposed/v1/core/dao/id/EntityID;Lio/github/kiwiwhale/kiwi/exposed/table/SnowflakeTable;)V
+	public final fun getSnowflake ()Ljava/lang/String;
+}
+
+public abstract class io/github/kiwiwhale/kiwi/exposed/entity/SnowflakeEntityClass : org/jetbrains/exposed/v1/dao/LongEntityClass {
+	public fun <init> (Lio/github/kiwiwhale/kiwi/exposed/table/SnowflakeTable;)V
+	public final fun findById (Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/exposed/entity/SnowflakeEntity;
+	public final fun getOrCreate (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/github/kiwiwhale/kiwi/exposed/entity/SnowflakeEntity;
+	public static synthetic fun getOrCreate$default (Lio/github/kiwiwhale/kiwi/exposed/entity/SnowflakeEntityClass;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/exposed/entity/SnowflakeEntity;
+}
+
+public abstract class io/github/kiwiwhale/kiwi/exposed/entity/TimestampedEntity : org/jetbrains/exposed/v1/dao/LongEntity {
+	public fun <init> (Lorg/jetbrains/exposed/v1/core/dao/id/EntityID;Lio/github/kiwiwhale/kiwi/exposed/table/Timestamps;)V
+	public fun flush (Lorg/jetbrains/exposed/v1/dao/EntityBatchUpdate;)Z
+	public final fun getCreatedAt ()Ljava/time/Instant;
+	public final fun getUpdatedAt ()Ljava/time/Instant;
+}
+
+public class io/github/kiwiwhale/kiwi/exposed/table/MemberTable : io/github/kiwiwhale/kiwi/exposed/table/TimestampedTable {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getGuildId ()Lorg/jetbrains/exposed/v1/core/Column;
+	public final fun getUserId ()Lorg/jetbrains/exposed/v1/core/Column;
+}
+
+public class io/github/kiwiwhale/kiwi/exposed/table/SnowflakeTable : org/jetbrains/exposed/v1/core/dao/id/IdTable, io/github/kiwiwhale/kiwi/exposed/table/Timestamps {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCreatedAt ()Lorg/jetbrains/exposed/v1/core/Column;
+	public final fun getId ()Lorg/jetbrains/exposed/v1/core/Column;
+	public final fun getPrimaryKey ()Lorg/jetbrains/exposed/v1/core/Table$PrimaryKey;
+	public final fun getUpdatedAt ()Lorg/jetbrains/exposed/v1/core/Column;
+}
+
+public final class io/github/kiwiwhale/kiwi/exposed/table/TablesKt {
+	public static final fun snowflake (Lorg/jetbrains/exposed/v1/core/Table;Ljava/lang/String;)Lorg/jetbrains/exposed/v1/core/Column;
+}
+
+public class io/github/kiwiwhale/kiwi/exposed/table/TimestampedTable : org/jetbrains/exposed/v1/core/dao/id/LongIdTable, io/github/kiwiwhale/kiwi/exposed/table/Timestamps {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCreatedAt ()Lorg/jetbrains/exposed/v1/core/Column;
+	public final fun getUpdatedAt ()Lorg/jetbrains/exposed/v1/core/Column;
+}
+
+public abstract interface class io/github/kiwiwhale/kiwi/exposed/table/Timestamps {
+	public abstract fun getCreatedAt ()Lorg/jetbrains/exposed/v1/core/Column;
+	public abstract fun getUpdatedAt ()Lorg/jetbrains/exposed/v1/core/Column;
+}
+

@@ -1,0 +1,8 @@
+public final class io/github/kiwiwhale/kiwi/devtools/Devtools : io/github/kiwiwhale/kiwi/Restarter {
+	public fun <init> ()V
+	public fun attach (Lio/github/kiwiwhale/kiwi/Application;)V
+	public fun getRestarted ()Z
+	public fun getSupervised ()Z
+	public fun supervise ()Z
+}
+

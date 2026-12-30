@@ -1,0 +1,56 @@
+public final class io/github/kiwiwhale/kiwi/data/DataAutoConfiguration : io/github/kiwiwhale/kiwi/plugin/AutoConfiguration {
+	public fun <init> ()V
+	public fun configure (Lio/github/kiwiwhale/kiwi/Application;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/data/Database : java/lang/AutoCloseable {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun execute (Ljava/lang/String;[Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun query (Ljava/lang/String;[Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun queryOne (Ljava/lang/String;[Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun transaction (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/data/DatabaseStore : io/github/kiwiwhale/kiwi/store/StoreBackend {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public fun get (Ljava/lang/String;)Ljava/lang/String;
+	public fun keys (Ljava/lang/String;)Ljava/util/List;
+	public fun remove (Ljava/lang/String;)V
+	public fun set (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class io/github/kiwiwhale/kiwi/data/DatabaseStoreProvider : io/github/kiwiwhale/kiwi/store/StoreProvider {
+	public fun <init> ()V
+	public fun create (Lio/github/kiwiwhale/kiwi/config/Configuration;)Lio/github/kiwiwhale/kiwi/store/StoreBackend;
+	public fun getName ()Ljava/lang/String;
+}
+
+public final class io/github/kiwiwhale/kiwi/data/Row {
+	public final fun boolean (Ljava/lang/String;)Z
+	public final fun bytes (Ljava/lang/String;)[B
+	public final fun double (Ljava/lang/String;)D
+	public final fun instant (Ljava/lang/String;)Ljava/time/Instant;
+	public final fun instantOrNull (Ljava/lang/String;)Ljava/time/Instant;
+	public final fun int (Ljava/lang/String;)I
+	public final fun intOrNull (Ljava/lang/String;)Ljava/lang/Integer;
+	public final fun long (Ljava/lang/String;)J
+	public final fun longOrNull (Ljava/lang/String;)Ljava/lang/Long;
+	public final fun string (Ljava/lang/String;)Ljava/lang/String;
+	public final fun stringOrNull (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/github/kiwiwhale/kiwi/data/Transaction {
+	public final fun execute (Ljava/lang/String;[Ljava/lang/Object;)I
+	public final fun query (Ljava/lang/String;[Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public final fun queryOne (Ljava/lang/String;[Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/data/migration/MigrationsKt {
+	public static final fun migrate (Lio/github/kiwiwhale/kiwi/data/Database;Ljava/lang/String;Ljava/lang/ClassLoader;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun migrate$default (Lio/github/kiwiwhale/kiwi/data/Database;Ljava/lang/String;Ljava/lang/ClassLoader;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+

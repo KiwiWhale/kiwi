@@ -1,0 +1,64 @@
+public final class io/github/kiwiwhale/kiwi/check/AssertionsKt {
+	public static final fun assertContains (Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/String;)V
+	public static final fun assertContains (Ljava/lang/Iterable;Ljava/lang/Object;Ljava/lang/String;)V
+	public static synthetic fun assertContains$default (Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun assertContains$default (Ljava/lang/Iterable;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)V
+	public static final fun assertEquals (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V
+	public static synthetic fun assertEquals$default (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)V
+	public static final fun assertFalse (ZLjava/lang/String;)V
+	public static synthetic fun assertFalse$default (ZLjava/lang/String;ILjava/lang/Object;)V
+	public static final fun assertNotEquals (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V
+	public static synthetic fun assertNotEquals$default (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)V
+	public static final fun assertNotNull (Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
+	public static synthetic fun assertNotNull$default (Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun assertNull (Ljava/lang/Object;Ljava/lang/String;)V
+	public static synthetic fun assertNull$default (Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)V
+	public static final fun assertSame (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V
+	public static synthetic fun assertSame$default (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)V
+	public static final fun assertTrue (ZLjava/lang/String;)V
+	public static synthetic fun assertTrue$default (ZLjava/lang/String;ILjava/lang/Object;)V
+	public static final fun fail (Ljava/lang/String;Ljava/lang/Throwable;)Ljava/lang/Void;
+	public static synthetic fun fail$default (Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Ljava/lang/Void;
+	public static final fun shouldBe (Ljava/lang/Object;Ljava/lang/Object;)V
+	public static final fun shouldContain (Ljava/lang/CharSequence;Ljava/lang/CharSequence;)V
+	public static final fun shouldContain (Ljava/lang/Iterable;Ljava/lang/Object;)V
+	public static final fun shouldNotBe (Ljava/lang/Object;Ljava/lang/Object;)V
+}
+
+public final class io/github/kiwiwhale/kiwi/check/Quiet {
+	public static final field INSTANCE Lio/github/kiwiwhale/kiwi/check/Quiet;
+	public final fun during (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public static synthetic fun during$default (Lio/github/kiwiwhale/kiwi/check/Quiet;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/check/Runner {
+	public static final fun main ([Ljava/lang/String;)V
+	public static final fun run (Lio/github/kiwiwhale/kiwi/check/Suite;)V
+	public static final fun runTests ([Lkotlin/reflect/KClass;)V
+}
+
+public final class io/github/kiwiwhale/kiwi/check/Suite {
+	public final fun cleanup (Lkotlin/jvm/functions/Function1;)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun setup (Lkotlin/jvm/functions/Function1;)V
+	public final fun skip (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun test (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class io/github/kiwiwhale/kiwi/check/SuiteKt {
+	public static final fun tests (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/github/kiwiwhale/kiwi/check/Suite;
+}
+
+public abstract interface annotation class io/github/kiwiwhale/kiwi/check/annotation/Cleanup : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class io/github/kiwiwhale/kiwi/check/annotation/Setup : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class io/github/kiwiwhale/kiwi/check/annotation/Skip : java/lang/annotation/Annotation {
+	public abstract fun reason ()Ljava/lang/String;
+}
+
+public abstract interface annotation class io/github/kiwiwhale/kiwi/check/annotation/Test : java/lang/annotation/Annotation {
+}
+

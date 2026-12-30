@@ -1,6 +1,7 @@
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     base
@@ -11,7 +12,7 @@ plugins {
 
 allprojects {
     group = "io.github.kiwiwhale.kiwi"
-    version = "3.0.0"
+    version = "3.1.0"
 }
 
 // target/ holds the built jars and nothing else.
@@ -70,6 +71,12 @@ subprojects {
     }
 
     if (name != "example") {
+        // `check` compares the public API with api/*.api. After adding to it: ./gradlew updateKotlinAbi
+        extensions.configure<KotlinJvmProjectExtension> {
+            @OptIn(ExperimentalAbiValidation::class)
+            abiValidation()
+        }
+
         apply(plugin = "com.vanniktech.maven.publish")
 
         extensions.configure<MavenPublishBaseExtension> {
