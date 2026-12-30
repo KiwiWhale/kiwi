@@ -27,6 +27,7 @@ suspend fun report(context: CommandContext) {
 | enum | 10개까지는 라디오, 25개까지는 메뉴 |
 | `User`, `Role`, `Channel` | 선택 메뉴 |
 | `Attachment` | 파일 올리기 |
+| `Color` | Discord 색상 선택기. 임베드에는 `color.rgb`를 쓰고, `@Default("#9BD33F")`로 미리 고를 수 있습니다 |
 
 - nullable이거나 기본값이 있는 프로퍼티는 비워 둘 수 있습니다.
 - `@Range`와 `@Length`로 입력값을 검사합니다. 맞지 않으면 사용자에게 알리고 `form`은 null을 돌려줍니다. 문구는 lang 파일의 `kiwi.invalidField`로 바꿉니다.

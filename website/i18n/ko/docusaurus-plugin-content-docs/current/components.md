@@ -111,6 +111,39 @@ val card = message {
 넣을 수 없고, 첨부 파일은 `gallery`, `section`, `fileCard`로 보여 줘야 합니다. 메시지 하나에 컴포넌트 40개, 글자 4000자까지입니다.
 레이아웃 메시지를 수정할 때는 `content` 대신 `text()`를 쓰세요.
 
+## 접는 블록과 오버플로 메뉴
+
+```kotlin
+message {
+    collapsible {
+        item("규칙", expanded = true) { text("서로 존중해요") }
+        item("관리", description = "운영진용") {
+            section("Kiwi") {
+                overflow {
+                    item("warn", "경고")
+                    item("kick", "추방", danger = true)
+                    link("https://discord.com/safety", "안전 센터")
+                }
+            }
+        }
+    }
+    section("작은 그림", thumbnail = "https://example.com/a.png", thumbnailSize = ThumbnailSize.SMALL)
+}
+```
+
+- `collapsible`에는 항목을 1~10개 넣습니다. 여닫는 건 Discord가 하고 봇에는 요청이 오지 않습니다. 항목에는 버튼 줄,
+  섹션, 텍스트, 갤러리, 파일, 구분선을 넣을 수 있고, 접는 블록 안에 접는 블록은 넣을 수 없습니다.
+- `overflow` 메뉴는 `row` 안이나 `section`의 액세서리로 씁니다. 항목은 1~8개이고 `group("이름")`으로 묶을 수 있습니다.
+  항목을 누르면 같은 id의 버튼과 똑같이 `@Button` 함수가 실행되고, data class를 받는 함수도 됩니다.
+  테스트에서는 `pick("kick")`을 씁니다.
+- 둘 중 하나라도 있으면 Components V2 메시지라서 `content`와 임베드를 넣을 수 없습니다.
+- `section` 썸네일 크기는 `LARGE_RESPONSIVE`(Discord 기본값), `LARGE`, `MEDIUM_RESPONSIVE`, `MEDIUM`, `SMALL`입니다.
+
+## 이미지 형식
+
+`avatarUrl`, `iconUrl`, `bannerUrl`은 PNG를, 움직이는 이미지는 GIF를 줍니다. 다른 형식은
+`user.avatarUrl(ImageFormat.AVIF)`처럼 요청합니다. WebP와 AVIF도 움직임이 유지됩니다.
+
 ## 이모지
 
 `button`, `link`, 선택 메뉴의 `option`에 `emoji`를 넣을 수 있습니다. 유니코드 이모지나 `<:이름:아이디>`를 씁니다.
@@ -119,7 +152,7 @@ val card = message {
 ## 모달 입력
 
 `short`, `paragraph` 말고도 `select`, `userSelect`, `roleSelect`, `channelSelect`, `mentionableSelect`,
-`files`, `radio`, `checkboxes`, `checkbox`, `text`를 쓸 수 있습니다. 매개변수는 입력 id로 채워집니다.
+`files`, `radio`, `checkboxes`, `checkbox`, `color`, `text`를 쓸 수 있습니다. 매개변수는 입력 id로 채워집니다.
 
 ```kotlin
 @Component

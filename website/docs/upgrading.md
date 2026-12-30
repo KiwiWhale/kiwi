@@ -1,5 +1,7 @@
 # Upgrading
 
+Within 3.x the public API only grows, and the build checks it: a newer 3.x version does not break bot code.
+
 ## To 3.0
 
 Bot code written for 2.x compiles unchanged: set the version to `3.0.0` and rebuild.

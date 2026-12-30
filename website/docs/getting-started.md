@@ -10,8 +10,8 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.1.0")
 }
 
 // kiwi's own test runner: ./gradlew test, or ./gradlew test -Pfilter=ping
@@ -78,7 +78,7 @@ The token comes from `.env` when the container starts and is not part of the ima
 ## Restart on change
 
 ```kotlin title="build.gradle.kts"
-runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.0.0")
+runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.1.0")
 ```
 
 With it, the bot restarts whenever its compiled classes change: build in the IDE (⌘F9 or Ctrl+F9), or leave

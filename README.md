@@ -58,8 +58,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.1.0")
 }
 
 // kiwi's own test runner: ./gradlew test, or ./gradlew test -Pfilter=ping
@@ -240,7 +240,7 @@ class Wallet(private val store: Store) {
   <img src="assets/components.svg" alt="Diagram of a container holding text, separators, a section, a gallery, a select menu and buttons" width="100%">
 </p>
 
-`container` `section` `text` `gallery` `separator` `fileCard`. A message using them cannot also have `content` or embeds.
+`container` `section` `text` `gallery` `separator` `fileCard` `collapsible` `overflow`. A message using them cannot also have `content` or embeds.
 
 ### Music
 
@@ -315,7 +315,11 @@ The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Contributing
 
-Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in [PUBLISHING.md](PUBLISHING.md). Video and screen sharing are not supported yet.
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in [PUBLISHING.md](PUBLISHING.md). Questions and ideas go to [Discussions](https://github.com/KiwiWhale/kiwi/discussions). Video and screen sharing are not supported yet.
+
+## Star history
+
+[See how the stars have grown](https://www.star-history.com/?repos=kiwiwhale%2Fkiwi&type=date&legend=top-left)
 
 <p align="center">
   <a href="LICENSE">Apache License 2.0</a><br>

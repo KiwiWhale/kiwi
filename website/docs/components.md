@@ -113,6 +113,39 @@ A `section` takes one to three texts and either a `thumbnail` or one button. A m
 `content` or embeds, and attached files only show through `gallery`, `section` or `fileCard`. The limits are 40
 components and 4000 characters per message. When editing a layout message, use `text()` rather than `content`.
 
+## Collapsibles and overflow menus
+
+```kotlin
+message {
+    collapsible {
+        item("Rules", expanded = true) { text("Be kind") }
+        item("Moderation", description = "For staff") {
+            section("Kiwi") {
+                overflow {
+                    item("warn", "Warn")
+                    item("kick", "Kick", danger = true)
+                    link("https://discord.com/safety", "Safety center")
+                }
+            }
+        }
+    }
+    section("A small picture", thumbnail = "https://example.com/a.png", thumbnailSize = ThumbnailSize.SMALL)
+}
+```
+
+- A `collapsible` has 1 to 10 items. Discord opens and closes them without asking the bot. An item holds rows,
+  sections, texts, galleries, files and separators, and a collapsible can't be inside another.
+- An `overflow` menu goes in a `row` or is the accessory of a `section`. It has 1 to 8 items, which `group("label")`
+  can gather. A click on an item reaches the same `@Button` function a button with that id would, including ones
+  that take a data class. In a test, use `pick("kick")`.
+- A message with either is a Components V2 message, so it can't have `content` or embeds.
+- A `section` thumbnail can be `LARGE_RESPONSIVE` (Discord's default), `LARGE`, `MEDIUM_RESPONSIVE`, `MEDIUM` or `SMALL`.
+
+## Image formats
+
+`avatarUrl`, `iconUrl` and `bannerUrl` give PNG, or GIF for a moving image. Ask for another one with
+`user.avatarUrl(ImageFormat.AVIF)`. WebP and AVIF keep the animation.
+
 ## Emojis
 
 `button`, `link` and select `option` take `emoji`, either a Unicode emoji or `<:name:id>`.
@@ -121,7 +154,7 @@ A button with an emoji may have an empty label.
 ## Modal fields
 
 Besides `short` and `paragraph`: `select`, `userSelect`, `roleSelect`, `channelSelect`, `mentionableSelect`,
-`files`, `radio`, `checkboxes`, `checkbox` and `text`. Parameters are filled by field id.
+`files`, `radio`, `checkboxes`, `checkbox`, `color` and `text`. Parameters are filled by field id.
 
 ```kotlin
 @Component

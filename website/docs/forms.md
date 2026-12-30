@@ -27,6 +27,7 @@ suspend fun report(context: CommandContext) {
 | enum | Radio group up to 10 values, a menu up to 25 |
 | `User`, `Role`, `Channel` | A picker |
 | `Attachment` | A file upload |
+| `Color` | Discord's color picker. `color.rgb` is the number an embed takes, `@Default("#9BD33F")` fills it |
 
 - A nullable property, or one with a default, may be left empty.
 - `@Range` and `@Length` check what was typed. When a value doesn't fit, the user is told and `form` returns null. Change the text with `kiwi.invalidField` in a lang file.

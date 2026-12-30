@@ -58,8 +58,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.0.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.1.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.1.0")
 }
 
 // kiwi 자체 테스트 실행기: ./gradlew test, 골라서는 ./gradlew test -Pfilter=ping
@@ -240,7 +240,7 @@ class Wallet(private val store: Store) {
   <img src="assets/components.svg" alt="컨테이너 안에 텍스트, 구분선, 섹션, 갤러리, 선택 메뉴, 버튼이 배치된 그림" width="100%">
 </p>
 
-`container` `section` `text` `gallery` `separator` `fileCard`. 이것을 쓰는 메시지에는 `content`와 임베드를 함께 넣을 수 없습니다.
+`container` `section` `text` `gallery` `separator` `fileCard` `collapsible` `overflow`. 이것을 쓰는 메시지에는 `content`와 임베드를 함께 넣을 수 없습니다.
 
 ### 음악
 
@@ -315,7 +315,11 @@ IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 �
 
 ## 기여
 
-이슈와 PR을 환영합니다. [CONTRIBUTING.ko.md](CONTRIBUTING.ko.md)를 참고하세요. 배포 방법은 [PUBLISHING.md](PUBLISHING.md)에 있습니다. 영상·화면 공유는 아직 지원하지 않습니다.
+이슈와 PR을 환영합니다. [CONTRIBUTING.ko.md](CONTRIBUTING.ko.md)를 참고하세요. 배포 방법은 [PUBLISHING.md](PUBLISHING.md)에 있습니다. 영상·화면 공유는 아직 지원하지 않습니다. 질문과 아이디어는 [Discussions](https://github.com/KiwiWhale/kiwi/discussions)에 남겨 주세요.
+
+## Star History
+
+[별이 늘어난 기록 보기](https://www.star-history.com/?repos=kiwiwhale%2Fkiwi&type=date&legend=top-left)
 
 <p align="center">
   <a href="LICENSE">Apache License 2.0</a><br>

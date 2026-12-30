@@ -5,7 +5,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.1.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

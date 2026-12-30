@@ -11,7 +11,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.0.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.1.0")
 }
 
 application {

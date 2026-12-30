@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.1.0 (2026-12-30)
+
+Discord's December components. Code that worked with 3.0 works unchanged.
+
+### Added
+
+- `collapsible` blocks and `overflow` menus; a menu item reaches `@Button` functions, and tests click it with `pick`
+- A color picker: `color()` in modals, `context.color(id)`, and a `Color` property in a form
+- `thumbnailSize` on `section`
+- `ImageFormat`, with AVIF, for avatar, icon and banner URLs
+- `Message.actor`: who added a bot
+
+### Reliability
+
+- From now on the build fails when the public API of 3.x loses or changes something
+- A test that loses the gateway connection over and over and checks that nothing piles up
+
 ## 3.0.0 (2026-12-30)
 
 Discord bots, made simple: now with a test library of its own and restarts while you work.
