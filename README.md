@@ -319,7 +319,13 @@ Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Re
 
 ## Star history
 
-[See how the stars have grown](https://www.star-history.com/?repos=kiwiwhale%2Fkiwi&type=date&legend=top-left)
+<a href="https://www.star-history.com/?repos=kiwiwhale%2Fkiwi&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=kiwiwhale/kiwi&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=kiwiwhale/kiwi&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=kiwiwhale/kiwi&type=date&legend=top-left" />
+ </picture>
+</a>
 
 <p align="center">
   <a href="LICENSE">Apache License 2.0</a><br>
