@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.test
 
 import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.discord.message.Color
 import io.github.kiwiwhale.kiwi.discord.bot.Discord
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 import io.github.kiwiwhale.kiwi.discord.channel.TypedChannel
@@ -71,6 +72,13 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
             put("component_type", 2)
         }
 
+    /** Clicks an item of an overflow menu. */
+    suspend fun pick(customId: String, user: TestUser = TestUser(), invoker: TestUser = user): Response =
+        interact(3, user, invoker) {
+            put("custom_id", customId)
+            put("component_type", 26)
+        }
+
     suspend fun select(
         customId: String, vararg values: String, user: TestUser = TestUser(), invoker: TestUser = user,
     ): Response = interact(3, user, invoker) {
@@ -81,7 +89,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
 
     /**
      * Submits a modal. A String answers a text field or radio group, a Boolean a checkbox,
-     * and a List a select menu, checkbox group, file upload (file names) or picker (TestUser, Role, Channel).
+     * a Color a color picker, and a List a select menu, checkbox group, file upload (file names) or picker (TestUser, Role, Channel).
      */
     suspend fun submit(customId: String, vararg fields: Pair<String, Any>, user: TestUser = TestUser()): Response =
         interact(5, user) {
@@ -95,6 +103,7 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
                             when (value) {
                                 is List<*> -> putJsonArray("values") { value.forEach { add(JsonPrimitive(idOf(it!!))) } }
                                 is Boolean -> put("value", value)
+                                is Color -> put("value", value.rgb)
                                 else -> put("value", value.toString())
                             }
                         }
