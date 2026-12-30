@@ -19,6 +19,10 @@ data class User(
     val createdAt: Instant get() = snowflakeTime(id)
 
     fun avatarUrl(size: Int = 1024): String = avatar?.let { image("avatars/$id", it, size) } ?: defaultAvatar(id)
+
+    /** The same picture as [format]. Someone without one has a PNG only. */
+    fun avatarUrl(format: ImageFormat, size: Int = 1024): String =
+        avatar?.let { image("avatars/$id", it, size, format) } ?: defaultAvatar(id)
 }
 
 internal fun parseUser(json: JsonObject) =

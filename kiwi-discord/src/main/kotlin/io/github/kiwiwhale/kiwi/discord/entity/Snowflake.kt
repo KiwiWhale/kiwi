@@ -12,9 +12,16 @@ fun snowflakeAt(time: Instant): String = ((time.toEpochMilli() - DISCORD_EPOCH).
 
 private const val CDN = "https://cdn.discordapp.com"
 
-internal fun image(path: String, hash: String, size: Int): String {
+/** What Discord can serve an image as. Without one, kiwi asks for GIF when it moves and PNG when it doesn't. */
+enum class ImageFormat { PNG, JPG, WEBP, GIF, AVIF }
+
+internal fun image(path: String, hash: String, size: Int, format: ImageFormat? = null): String {
     require(size in 16..4096 && size and (size - 1) == 0) { "size must be a power of two from 16 to 4096" }
-    return "$CDN/$path/$hash.${if (hash.startsWith("a_")) "gif" else "png"}?size=$size"
+    val moving = hash.startsWith("a_")
+    val chosen = format ?: if (moving) ImageFormat.GIF else ImageFormat.PNG
+    // WebP and AVIF keep the animation only when asked to.
+    val animated = moving && (chosen == ImageFormat.WEBP || chosen == ImageFormat.AVIF)
+    return "$CDN/$path/$hash.${chosen.name.lowercase()}?size=$size" + if (animated) "&animated=true" else ""
 }
 
 internal fun defaultAvatar(userId: String): String =

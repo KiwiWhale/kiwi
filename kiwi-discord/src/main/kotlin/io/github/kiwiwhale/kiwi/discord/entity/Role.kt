@@ -24,6 +24,8 @@ data class Role(
     val mention: String get() = "<@&$id>"
 
     fun iconUrl(size: Int = 64): String? = icon?.let { image("role-icons/$id", it, size) }
+
+    fun iconUrl(format: ImageFormat, size: Int = 64): String? = icon?.let { image("role-icons/$id", it, size, format) }
 }
 
 internal fun parseRole(json: JsonObject) = Role(

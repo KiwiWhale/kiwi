@@ -15,6 +15,9 @@ import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
 import kotlin.time.TimeSource
 
+/** A button, and an item of an overflow menu. */
+private val BUTTONS = setOf(2, 26)
+
 /** Routes an interaction to its command, component, modal or autocomplete handler. */
 internal class InteractionDispatcher(
     private val application: Application,
@@ -88,7 +91,7 @@ internal class InteractionDispatcher(
             }
             return
         }
-        val routes = if (interaction.data.int("component_type") == 2) registry.buttons else registry.selects
+        val routes = if (interaction.data.int("component_type") in BUTTONS) registry.buttons else registry.selects
         val found = routes.find(id)
         val responder = responder(interaction, found?.first?.guards?.ephemeral == true)
         if (found == null) {

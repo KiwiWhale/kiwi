@@ -30,7 +30,11 @@ data class Guild(
 ) {
     fun bannerUrl(size: Int = 1024): String? = banner?.let { image("banners/$id", it, size) }
 
+    fun bannerUrl(format: ImageFormat, size: Int = 1024): String? = banner?.let { image("banners/$id", it, size, format) }
+
     fun iconUrl(size: Int = 1024): String? = icon?.let { image("icons/$id", it, size) }
+
+    fun iconUrl(format: ImageFormat, size: Int = 1024): String? = icon?.let { image("icons/$id", it, size, format) }
 }
 
 internal fun parseGuild(json: JsonObject) = Guild(

@@ -5,6 +5,24 @@ import io.github.kiwiwhale.kiwi.KiwiException
 @DslMarker
 annotation class KiwiDsl
 
+/**
+ * A color someone picked: a form field of this type is asked with Discord's color picker.
+ * Give [rgb] wherever a number is wanted, such as an embed's color.
+ */
+data class Color(val rgb: Int) {
+    init {
+        if (rgb !in 0..Colors.WHITE) throw KiwiException("Not a color: $rgb. It goes from 0x000000 to 0xFFFFFF")
+    }
+
+    /** As `#9BD33F`. */
+    override fun toString(): String = "#%06X".format(rgb)
+
+    companion object {
+        /** `"#9BD33F"`, `"#FC0"` or the number itself, `"10212159"`. */
+        fun of(text: String): Color = Color(text.trim().toIntOrNull()?.takeUnless { text.trim().startsWith("#") } ?: Colors.hex(text))
+    }
+}
+
 /** Embed and role colors. Any `0xRRGGBB` number works too. */
 object Colors {
     const val KIWI = 0x9BD33F

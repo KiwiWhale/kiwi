@@ -39,6 +39,10 @@ data class Message(
     /** The thread started from this message. */
     val thread: Channel? = null,
 ) {
+    /** On the message saying a bot joined: who added it. */
+    var actor: User? = null
+        internal set
+
     val type: MessageType get() = MessageType.of(typeCode)
     val isEphemeral: Boolean get() = flags and 64 != 0
     val isForward: Boolean get() = forwarded.isNotEmpty()
@@ -81,4 +85,4 @@ internal fun parseMessage(json: JsonObject): Message = Message(
     webhookId = json.stringOrNull("webhook_id"),
     applicationId = json.stringOrNull("application_id"),
     thread = json.obj("thread")?.let { parseChannel(it) },
-)
+).also { message -> message.actor = json.obj("actor")?.let(::parseUser) }

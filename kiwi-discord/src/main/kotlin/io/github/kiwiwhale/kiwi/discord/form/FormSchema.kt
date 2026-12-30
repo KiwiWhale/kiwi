@@ -8,6 +8,7 @@ import io.github.kiwiwhale.kiwi.discord.entity.Attachment
 import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Role
 import io.github.kiwiwhale.kiwi.discord.entity.User
+import io.github.kiwiwhale.kiwi.discord.message.Color
 import io.github.kiwiwhale.kiwi.discord.message.ModalBuilder
 import io.github.kiwiwhale.kiwi.discord.variable.Variables
 import kotlin.reflect.KClass
@@ -38,14 +39,14 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
             if (parameter.hasAnnotation<Options>() && kind != String::class) {
                 throw KiwiException("$where: @Options picks a String")
             }
-            if (parameter.hasAnnotation<Placeholder>() && (kind == Boolean::class || kind == Attachment::class)) {
-                throw KiwiException("$where: a checkbox or a file upload has no placeholder")
+            if (parameter.hasAnnotation<Placeholder>() && kind in setOf(Boolean::class, Attachment::class, Color::class)) {
+                throw KiwiException("$where: a checkbox, a file upload or a color picker has no placeholder")
             }
-            val supported = kind in TYPED || kind in PICKED || kind == Boolean::class || kind.isSubclassOf(Enum::class) ||
+            val supported = kind in TYPED || kind in PICKED || kind == Boolean::class || kind == Color::class || kind.isSubclassOf(Enum::class) ||
                 (kind in LISTS && listable(parameter))
             if (!supported) throw KiwiException("${type.simpleName}.${parameter.name}: a form field can't be ${kind.simpleName}")
-            if (parameter.hasAnnotation<Default>() && kind !in TYPED) {
-                throw KiwiException("$where: @Default fills text and number inputs only")
+            if (parameter.hasAnnotation<Default>() && kind !in TYPED && kind != Color::class) {
+                throw KiwiException("$where: @Default fills text, number and color inputs only")
             }
             if (kind.isSubclassOf(Enum::class) && constants(kind).size !in 2..25) {
                 throw KiwiException("${type.simpleName}.${parameter.name}: a choice needs 2 to 25 values")
@@ -140,6 +141,9 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
                     }
                 }
                 kind == Boolean::class -> modal.checkbox(id, label, current == "true", description)
+                kind == Color::class -> modal.color(
+                    id, label, current?.let { runCatching { Color.of(it) }.getOrNull() }, required, description,
+                )
                 // Pickers always start empty.
                 kind == User::class -> modal.userSelect(
                     id, label, required = required, description = description, placeholder = placeholder,
@@ -232,6 +236,7 @@ internal class FormSchema<T : Any>(private val type: KClass<T>) {
         }
         if (kind.isSubclassOf(Enum::class)) return constants(kind).firstOrNull { it.name == text }
         if (kind == Duration::class) return Duration.parseOrNull(text.trim())
+        if (kind == Color::class) return text.toIntOrNull()?.takeIf { it in 0..0xFFFFFF }?.let(::Color)
         if (kind in LISTS) return try {
             convertValue(text.replace('\n', ','), parameter.type)
         } catch (_: KiwiException) {

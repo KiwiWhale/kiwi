@@ -33,6 +33,9 @@ data class Member(
     fun avatarUrl(guildId: String, size: Int = 1024): String =
         avatar?.let { image("guilds/$guildId/users/${user.id}/avatars", it, size) } ?: user.avatarUrl(size)
 
+    fun avatarUrl(guildId: String, format: ImageFormat, size: Int = 1024): String =
+        avatar?.let { image("guilds/$guildId/users/${user.id}/avatars", it, size, format) } ?: user.avatarUrl(format, size)
+
     fun has(permission: Permission): Boolean =
         permissions and Permission.ADMINISTRATOR.bit != 0L || permissions and permission.bit != 0L
 }

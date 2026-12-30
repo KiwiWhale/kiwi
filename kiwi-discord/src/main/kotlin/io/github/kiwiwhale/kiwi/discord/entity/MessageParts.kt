@@ -22,7 +22,8 @@ enum class MessageType(internal val code: Int) {
 
 /**
  * One part of a received message. [type] is Discord's number: 1 row, 2 button, 3 and 5 to 8 menus,
- * 9 section, 10 text, 12 gallery, 17 container.
+ * 9 section, 10 text, 12 gallery, 17 container, 24 collapsible, 25 overflow menu, 26 menu item. Inside a
+ * collapsible each item is a part of type 0 with its label.
  */
 data class MessageComponent(
     val type: Int,
@@ -36,7 +37,8 @@ data class MessageComponent(
     val disabled: Boolean = false,
     val children: List<MessageComponent> = emptyList(),
 ) {
-    val isButton: Boolean get() = type == 2
+    /** A button, or an item of an overflow menu. */
+    val isButton: Boolean get() = type == 2 || type == 26
     val isMenu: Boolean get() = type == 3 || type in 5..8
 
     /** This and everything inside it. */
@@ -63,7 +65,10 @@ internal fun parseComponent(json: JsonObject): MessageComponent = MessageCompone
     content = json.stringOrNull("content"),
     disabled = json.flag("disabled"),
     children = json.objects("components").map(::parseComponent) +
-        listOfNotNull(json.obj("accessory")?.let(::parseComponent)),
+        listOfNotNull(json.obj("accessory")?.let(::parseComponent)) +
+        json.objects("groups").flatMap { it.objects("components") }.map(::parseComponent) +
+        // Gallery images are "items" too, but only a collapsible's have components.
+        json.objects("items").filter { "components" in it }.map(::parseComponent),
 )
 
 internal fun parseMessageSticker(json: JsonObject) =

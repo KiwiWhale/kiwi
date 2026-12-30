@@ -86,6 +86,15 @@ class ModalBuilder internal constructor(private val id: String, private val titl
         })
     }
 
+    /** Discord's color picker. Read it with `context.color(id)`. */
+    fun color(id: String, label: String, default: Color? = null, required: Boolean = true, description: String? = null) =
+        field(label, description, buildJsonObject {
+            put("type", 28)
+            put("custom_id", limit(id, 100, "custom_id"))
+            put("required", required)
+            default?.let { put("default", it.rgb) }
+        })
+
     /** Pick one of 2 to 10. */
     fun radio(
         id: String, label: String, required: Boolean = true, description: String? = null,

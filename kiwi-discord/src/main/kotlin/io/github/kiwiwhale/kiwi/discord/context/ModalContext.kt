@@ -3,6 +3,7 @@ package io.github.kiwiwhale.kiwi.discord.context
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.entity.*
+import io.github.kiwiwhale.kiwi.discord.message.Color
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
 import io.github.kiwiwhale.kiwi.discord.message.message
@@ -21,6 +22,9 @@ class ModalContext internal constructor(
 
     /** The picks of a select menu or checkbox group. */
     fun values(id: String): List<String> = answers[id].orEmpty()
+
+    /** The color picked, or null when the field was left empty. */
+    fun color(id: String): Color? = answers[id]?.singleOrNull()?.toIntOrNull()?.let(::Color)
 
     /** Whether a checkbox was ticked. */
     fun checked(id: String): Boolean = answers[id]?.singleOrNull() == "true"
