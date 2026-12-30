@@ -11,6 +11,7 @@ import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.message.Colors
 import io.github.kiwiwhale.kiwi.discord.message.embed
+import io.github.kiwiwhale.kiwi.discord.message.message
 
 @Component
 class GeneralCommands(private val greeter: Greeter, private val game: GameConfig) {
@@ -35,6 +36,18 @@ class GeneralCommands(private val greeter: Greeter, private val game: GameConfig
         title = "Your fruit"
         description = name
         color = Colors.KIWI
+    }
+
+    @Command("guide", "How to use this bot")
+    fun guide() = message {
+        collapsible {
+            item("Games", expanded = true) { text("`/dice` rolls a dice, `/fruit` picks a fruit.") }
+            item("Greetings") {
+                section("`/hello` greets someone.") {
+                    overflow { link("https://kiwiwhale.github.io/kiwi/", "kiwi docs") }
+                }
+            }
+        }
     }
 
     @Autocomplete("fruit", "name")
