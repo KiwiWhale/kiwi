@@ -18,6 +18,7 @@ import io.github.kiwiwhale.kiwi.plugin.Plugin
 import io.github.kiwiwhale.kiwi.plugin.PluginInstance
 import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwi.store.StoreProvider
+import io.github.kiwiwhale.kiwi.time.KiwiTime
 import kotlinx.coroutines.*
 import java.nio.file.Path
 import java.util.*
@@ -48,6 +49,9 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     internal val ready = CompletableDeferred<Unit>()
     val container = Container(configuration)
     val events = EventPublisher()
+
+    /** The clock for schedules, cooldowns and timeouts. Replace it before starting. */
+    var time: KiwiTime = KiwiTime.System
     val metrics = Metrics()
 
     /** Where `/health` and `/metrics` are served, or null while `kiwi.metrics.port` is not set. */

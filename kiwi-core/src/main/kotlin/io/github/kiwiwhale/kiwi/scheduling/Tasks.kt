@@ -37,11 +37,11 @@ class Tasks internal constructor(private val application: Application) {
 
     /** Runs the task once [delay] has passed, and returns an id that [cancel] takes. */
     fun after(delay: Duration, name: String, vararg arguments: Any): String =
-        add(Instant.now().plus(delay.toJavaDuration()), name, arguments.toList())
+        add(application.time.now().plus(delay.toJavaDuration()), name, arguments.toList())
 
     /** `tasks.after(3.days, ::unmute, userId)` */
     fun after(delay: Duration, task: KFunction<*>, vararg arguments: Any): String =
-        add(Instant.now().plus(delay.toJavaDuration()), nameOf(task), arguments.toList())
+        add(application.time.now().plus(delay.toJavaDuration()), nameOf(task), arguments.toList())
 
     fun at(time: Instant, name: String, vararg arguments: Any): String = add(time, name, arguments.toList())
 
@@ -120,8 +120,8 @@ class Tasks internal constructor(private val application: Application) {
             return
         }
         val job = application.scope.launch(start = CoroutineStart.LAZY) {
-            val wait = java.time.Duration.between(Instant.now(), task.at).toKotlinDuration()
-            if (wait.isPositive()) delay(wait)
+            val wait = java.time.Duration.between(application.time.now(), task.at).toKotlinDuration()
+            if (wait.isPositive()) application.time.sleep(wait)
             // Not before every plugin is up, so that an overdue task can already use them.
             application.ready.await()
             run(task, handler)

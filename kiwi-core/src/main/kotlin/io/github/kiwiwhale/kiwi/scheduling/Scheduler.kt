@@ -37,10 +37,10 @@ class Scheduler internal constructor(private val application: Application, priva
         if (!interval.isPositive()) throw KiwiException("${handler.name}: interval must be positive")
         val initialDelay = Duration.parse(every.initialDelay)
         return {
-            delay(initialDelay)
+            application.time.sleep(initialDelay)
             while (true) {
                 run(handler)
-                delay(interval)
+                application.time.sleep(interval)
             }
         }
     }
@@ -49,14 +49,14 @@ class Scheduler internal constructor(private val application: Application, priva
         val expression = CronExpression(cron.value)
         val zone = if (cron.zone.isEmpty()) ZoneId.systemDefault() else runCatching { ZoneId.of(cron.zone) }
             .getOrElse { throw KiwiException("${handler.name}: unknown time zone '${cron.zone}'") }
-        val first = expression.next(ZonedDateTime.now(zone))
+        val first = expression.next(ZonedDateTime.ofInstant(application.time.now(), zone))
             ?: throw KiwiException("${handler.name}: '${cron.value}' never happens")
         return {
             var next: ZonedDateTime? = first
             while (next != null) {
                 waitUntil(next)
                 run(handler)
-                val now = ZonedDateTime.now(zone)
+                val now = ZonedDateTime.ofInstant(application.time.now(), zone)
                 next = expression.next(if (now.isAfter(next)) now else next)
             }
         }
@@ -65,9 +65,9 @@ class Scheduler internal constructor(private val application: Application, priva
     // Short steps against the wall clock, so a computer that slept still fires close to on time.
     private suspend fun waitUntil(time: ZonedDateTime) {
         while (true) {
-            val left = java.time.Duration.between(ZonedDateTime.now(time.zone), time).toKotlinDuration()
+            val left = java.time.Duration.between(application.time.now(), time.toInstant()).toKotlinDuration()
             if (!left.isPositive()) return
-            delay(minOf(left, 1.minutes))
+            application.time.sleep(minOf(left, 1.minutes))
         }
     }
 
