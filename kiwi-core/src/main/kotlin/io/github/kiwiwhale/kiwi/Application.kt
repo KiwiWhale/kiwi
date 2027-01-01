@@ -38,6 +38,12 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    // What components get when they ask for a CoroutineScope.
+    private val componentScope = CoroutineScope(
+        scope.coroutineContext + SupervisorJob(scope.coroutineContext.job) +
+            CoroutineExceptionHandler { _, failure -> log.error("A background task failed", failure) },
+    )
+
     /** Completes once every plugin and `@OnStart` function has run. */
     internal val ready = CompletableDeferred<Unit>()
     val container = Container(configuration)
@@ -52,6 +58,7 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     init {
         container.provide(configuration)
         container.provide(this)
+        container.provide(componentScope)
         val store = openStore()
         container.provide(store)
         resources.add(store)
@@ -152,6 +159,8 @@ class Application(val root: KClass<*>, val configuration: Configuration = Config
     suspend fun stopSuspending() {
         if (!stopped.compareAndSet(false, true)) return
         stopHandlers.forEach { safely(it.name) { it.call() } }
+        // Before the plugins, so nothing of the application's own still uses them.
+        componentScope.coroutineContext.job.cancelAndJoin()
         started.asReversed().forEach { safely("plugin") { it.stop() } }
         resources.asReversed().forEach { safely("resource") { it.close() } }
         scope.cancel()

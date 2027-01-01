@@ -34,6 +34,12 @@ public final class io/github/kiwiwhale/kiwi/KiwiKt {
 	public static final fun launchApplication (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Lio/github/kiwiwhale/kiwi/Application;
 }
 
+public final class io/github/kiwiwhale/kiwi/QuietlyKt {
+	public static final fun quietly (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public static synthetic fun quietly$default (Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun reportQuietly (Ljava/lang/String;Ljava/lang/Exception;)V
+}
+
 public abstract interface class io/github/kiwiwhale/kiwi/Restarter {
 	public abstract fun attach (Lio/github/kiwiwhale/kiwi/Application;)V
 	public abstract fun getRestarted ()Z
@@ -241,6 +247,11 @@ public final class io/github/kiwiwhale/kiwi/scheduling/Tasks {
 	public final fun cancel (Ljava/lang/String;)Z
 	public final fun scheduled (Ljava/lang/String;)Ljava/util/List;
 	public static synthetic fun scheduled$default (Lio/github/kiwiwhale/kiwi/scheduling/Tasks;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class io/github/kiwiwhale/kiwi/store/DataKt {
+	public static final fun decodeData (Lkotlin/reflect/KClass;Ljava/lang/String;)Ljava/lang/Object;
+	public static final fun encodeData (Lkotlin/reflect/KClass;Ljava/lang/Object;)Ljava/lang/String;
 }
 
 public final class io/github/kiwiwhale/kiwi/store/FileStore : io/github/kiwiwhale/kiwi/store/StoreBackend {
