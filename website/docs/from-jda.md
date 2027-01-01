@@ -137,10 +137,10 @@ client.send(channelId, "Saved").deleteAfter(5.seconds)
 
 | JDA | kiwi |
 |---|---|
-| `replyModal` | [`awaitModal`, forms](forms) |
+| `replyModal` | [`awaitModal`, forms](components.md#forms) |
 | `EventWaiter` (JDA-Utilities) | `awaitComponent`, `awaitMessage`, `ask` |
 | `DefaultMemberPermissions` | `@RequirePermission` |
-| `AudioSendHandler`, LavaPlayer | [voice](voice), [Lavalink](music) |
+| `AudioSendHandler`, LavaPlayer | [voice](voice), [Lavalink](voice.md#music) |
 | `AudioReceiveHandler` | `connection.audio`, `record`, `recordAll` |
 | `ShardManager` | [scaling](scaling) |
 

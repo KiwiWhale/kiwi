@@ -53,7 +53,7 @@ val pingTests = botTests<MyBot>("ping") {
 ./gradlew test -Pfilter=ping      # 이름에 "ping"이 들어간 것
 ```
 
-IntelliJ에 [플러그인](intellij)을 설치하면 테스트마다 ▶가 생깁니다. 없으면 직접 만든 `main` 옆의 ▶를 누릅니다: `fun main() = runTests(BotTest::class)`, 전부는 `runTests()`.
+IntelliJ에 [플러그인](devtools.md#intellij)을 설치하면 테스트마다 ▶가 생깁니다. 없으면 직접 만든 `main` 옆의 ▶를 누릅니다: `fun main() = runTests(BotTest::class)`, 전부는 `runTests()`.
 
 ## kotlin.test
 

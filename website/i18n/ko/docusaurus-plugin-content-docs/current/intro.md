@@ -16,7 +16,7 @@ fun main() = kiwi<MyBot>()
 
 시작 코드는 이게 전부입니다. 나머지는 패키지 스캔으로 찾는 컴포넌트입니다.
 
-kiwi가 지키는 여섯 가지 원칙은 [철학](philosophy)에 있습니다.
+kiwi가 지키는 여섯 가지 원칙은 [철학](why.md#philosophy)에 있습니다.
 
 빨리 만들고, 빨리 켜져요. 예제 봇은 명령어 35개를 등록하고 로그인하기까지 1.6~1.8초가 걸렸습니다(MacBook Pro,
 Java 25, Gradle 빌드 시간 제외).
@@ -54,8 +54,8 @@ kiwi는 Spring에서 영감을 받았지만 Spring이 아니며, Spring의 모�
 |---|---|
 | 첫 봇 실행하기 | [시작하기](getting-started) |
 | 보이는 코드 이해하기 | [kiwi가 동작하는 방식](concepts) |
-| 명령어, 버튼, 폼 만들기 | [명령어](commands), [버튼](components), [폼](forms) |
+| 명령어, 버튼, 폼 만들기 | [명령어](commands), [버튼](components), [폼](components.md#forms) |
 | 무슨 일이 생길 때 반응하기 | [이벤트](events) |
 | 데이터 남기기 | [데이터 저장](store), [Exposed](exposed) |
-| 소리 틀기 | [음성](voice), [음악](music) |
+| 소리 틀기 | [음성](voice), [음악](voice.md#music) |
 | 디스코드 없이 테스트하기 | [테스트](testing) |

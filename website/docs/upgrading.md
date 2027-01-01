@@ -4,10 +4,10 @@ Within 3.x the public API only grows, and the build checks it: a newer 3.x versi
 
 ## New in 3.2
 
-No code changes are needed. New: [emojis from resources](emojis), `Flow` replies, `@Timeout`, `@Lock` and
+No code changes are needed. New: [emojis from resources](messages.md#emojis), `Flow` replies, `@Timeout`, `@Lock` and
 `quietly` ([coroutines](coroutines)), `@SameVoice` and `VoiceEmpty` ([voice](voice)),
 [live messages](panels#live-messages), `deleteAfter`, `updateOrReply`, `store.save` / `load`, an injected
-`CoroutineScope`, `editBanner` and [resuming music](music) after a restart.
+`CoroutineScope`, `editBanner` and [resuming music](voice.md#music) after a restart.
 
 ## To 3.0
 

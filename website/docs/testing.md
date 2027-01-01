@@ -52,7 +52,7 @@ With the `kiwiTest` task from [Getting started](getting-started):
 ./gradlew test -Pfilter=ping      # names that contain "ping"
 ```
 
-In IntelliJ, the [plugin](intellij) puts ▶ beside each test. Without it, press ▶ beside a `main` of your own: `fun main() = runTests(BotTest::class)`, or `runTests()` for all.
+In IntelliJ, the [plugin](devtools.md#intellij) puts ▶ beside each test. Without it, press ▶ beside a `main` of your own: `fun main() = runTests(BotTest::class)`, or `runTests()` for all.
 
 ## kotlin.test
 

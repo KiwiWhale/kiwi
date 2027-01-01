@@ -16,7 +16,7 @@ fun main() = kiwi<MyBot>()
 
 That is the whole entry point. Everything else is a component found by package scanning.
 
-kiwi follows six rules, written down in [Philosophy](philosophy).
+kiwi follows six rules, written down in [Philosophy](why.md#philosophy).
 
 Fast to write, fast to start: the example bot logged in with 35 commands registered in 1.6 to 1.8 seconds
 (MacBook Pro, Java 25; Gradle's build time not included).
@@ -54,8 +54,8 @@ kiwi is inspired by Spring but is not Spring, and does not support every Spring 
 |---|---|
 | Run my first bot | [Getting started](getting-started) |
 | Understand the code I see | [How kiwi works](concepts) |
-| Make commands, buttons, forms | [Commands](commands), [Buttons](components), [Forms](forms) |
+| Make commands, buttons, forms | [Commands](commands), [Buttons](components), [Forms](components.md#forms) |
 | React when something happens | [Events](events) |
 | Keep data | [Saving data](store), [Exposed](exposed) |
-| Play audio | [Voice](voice), [Music](music) |
+| Play audio | [Voice](voice), [Music](voice.md#music) |
 | Test without Discord | [Testing](testing) |

@@ -37,6 +37,35 @@ The file is not audio that ffmpeg understands, or the download is incomplete. Ch
 The bot asks for a privileged intent that is off in the Developer Portal. Open the address in the message and turn on
 the switches it names.
 
+## `Discord refused DISCORD_TOKEN`
+
+The token is wrong or was reset. In the Developer Portal open your application, **Bot**, **Reset Token**, and copy the
+new one into `.env`.
+
+## `The bot is not in server ... (discord.devGuild)`
+
+The server id in `DISCORD_DEV_GUILD` is a server the bot was never invited to. Open the link in the message, or fix
+the id.
+
+## The bot reads empty messages
+
+`event.message.content` is empty without the message content intent. Add `intents += Intent.MESSAGE_CONTENT` and turn
+on **Message Content Intent** in the Developer Portal.
+
+## `MemberJoin` never arrives
+
+Turn on **Server Members Intent** in the Developer Portal.
+
+## A button does nothing
+
+- The id in `button("...")` must match a `@Button` pattern, and the class must be a `@Component` inside the
+  application's package.
+- With `kiwi.debug=true` you see the id that arrived.
+
+## Giving a role or banning fails
+
+The bot needs the permission, and its highest role must be above the role or member it acts on.
+
 ## Debug mode
 
 `kiwi.debug=true` (or `KIWI_DEBUG=true`) prints each gateway event, request to Discord and interaction, with how long it

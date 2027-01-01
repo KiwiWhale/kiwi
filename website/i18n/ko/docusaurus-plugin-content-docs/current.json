@@ -8,17 +8,11 @@
   "sidebar.docs.category.Replies and messages": {
     "message": "답장과 메시지"
   },
-  "sidebar.docs.category.Rules and errors": {
-    "message": "권한과 에러"
-  },
   "sidebar.docs.category.Events and server": {
     "message": "이벤트와 서버"
   },
   "sidebar.docs.category.Saving data": {
     "message": "데이터 저장"
-  },
-  "sidebar.docs.category.Voice and music": {
-    "message": "음성과 음악"
   },
   "sidebar.docs.category.Code and background work": {
     "message": "코드 구성과 백그라운드"

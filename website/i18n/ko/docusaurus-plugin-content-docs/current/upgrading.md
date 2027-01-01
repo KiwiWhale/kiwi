@@ -4,10 +4,10 @@
 
 ## 3.2에서 새로워진 것
 
-코드를 고칠 필요는 없습니다. 추가된 것: [resources 이모지](emojis), `Flow` 답변, `@Timeout`, `@Lock`,
+코드를 고칠 필요는 없습니다. 추가된 것: [resources 이모지](messages.md#emojis), `Flow` 답변, `@Timeout`, `@Lock`,
 `quietly`([코루틴](coroutines)), `@SameVoice`와 `VoiceEmpty`([음성](voice)), [라이브 메시지](panels),
 `deleteAfter`, `updateOrReply`, `store.save` / `load`, `CoroutineScope` 주입, `editBanner`, 재시작 뒤
-[음악 이어 재생](music).
+[음악 이어 재생](voice.md#music).
 
 ## 3.0으로
 

@@ -28,7 +28,7 @@ class Dice(private val config: GameConfig)
 | `discord.token` | 봇 토큰 |
 | `discord.devGuild` | 이 서버에만 명령어 등록 |
 | `discord.owners` | 쉼표로 구분한 소유자 id |
-| `discord.workers` | [워커 봇](workers) 토큰, 쉼표로 구분 |
+| `discord.workers` | [워커 봇](voice.md#workers) 토큰, 쉼표로 구분 |
 | `discord.leaveWhenAlone`, `discord.aloneAfter` | 음성 채널에 봇만 남으면 나가기, 그때까지의 시간 |
 | `discord.prefix` | 텍스트 명령어의 접두사, 기본값 `!` |
 | `discord.shards`, `discord.shardIds` | 샤드를 여러 프로세스에 [나누기](scaling) |
