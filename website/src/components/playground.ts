@@ -267,3 +267,54 @@ export function readCounter(code: string): Counter {
     content: (count) => template(content, {count: String(count)}),
   };
 }
+
+export type Choices = {command: string; option: string; choices: string[]; min: number; max: number; number: string; reply: (scope: Scope) => string};
+
+export function readChoices(code: string): Choices {
+  const at = code.match(/@Choices\(/);
+  if (!at) throw new Problem('choices');
+  const open = code.indexOf('(', at.index);
+  const choices = commas(inside(code, open)).map((part) => first(part, STRING) ?? part);
+  const option = code.slice(open).match(/\)\s*(\w+)\s*:\s*String/)?.[1] ?? 'option';
+  const range = code.match(/@Range\(\s*min\s*=\s*(\d+)\s*,\s*max\s*=\s*(\d+)\s*\)\s*(\w+)/);
+  const reply = first(code, `=\\s*${STRING}\\s*$`) ?? '';
+  return {
+    command: first(code, `@Command\\(\\s*${STRING}`) ?? 'command',
+    option,
+    choices,
+    min: Number(range?.[1] ?? 1),
+    max: Number(range?.[2] ?? 10),
+    number: range?.[3] ?? '',
+    reply: (scope) => template(reply, scope),
+  };
+}
+
+export type Cooldown = {command: string; seconds: number; reply: string};
+
+export function readCooldown(code: string): Cooldown {
+  const at = code.match(/@Cooldown\(\s*(\d+)\s*\)/);
+  if (!at || Number(at[1]) < 1) throw new Problem('cooldown');
+  return {
+    command: first(code, `@Command\\(\\s*${STRING}`) ?? 'command',
+    seconds: Number(at[1]),
+    reply: first(code, `=\\s*${STRING}\\s*$`) ?? '',
+  };
+}
+
+export type EmbedCard = {command: string; title: string; color: string; fields: [string, string][]};
+
+export function readEmbed(code: string): EmbedCard {
+  const at = code.search(/embed\s*\{/);
+  if (at < 0) throw new Problem('embed');
+  const body = inside(code, code.indexOf('{', at));
+  const color = body.match(/\bcolor\s*=\s*0x([0-9a-fA-F]{6})/)?.[1];
+  return {
+    command: first(code, `@Command\\(\\s*${STRING}`) ?? 'command',
+    title: first(body, `\\btitle\\s*=\\s*${STRING}`) ?? '',
+    color: color ? `#${color}` : 'transparent',
+    fields: [...body.matchAll(/\bfield\s*\((.*)\)\s*$/gm)].map((line) => {
+      const [name, value] = commas(line[1]);
+      return [expression(name, {}), expression(value, {})];
+    }),
+  };
+}

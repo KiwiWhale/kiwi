@@ -8,7 +8,10 @@ import Editor from '../components/Editor';
 import {
   type Input,
   Problem,
+  readChoices,
   readConfirm,
+  readCooldown,
+  readEmbed,
   readCounter,
   readForm,
   readPanel,
@@ -40,6 +43,8 @@ function words(korean: boolean) {
         restart: '봇 재시작',
         restarted: '봇을 다시 켰습니다. 예약은 그대로입니다.',
         restartedCounter: '봇을 다시 켰습니다. 숫자는 그대로입니다.',
+        wait: '잠깐만요. ',
+        secondsLeft: '초 뒤에 다시 해 주세요.',
         skip: '시간 건너뛰기',
         water: '물 마시기',
         task: '보낼 내용',
@@ -51,6 +56,9 @@ function words(korean: boolean) {
           tasks: ['예약 작업: 재시작해도 유지', '나중에 할 일을 예약합니다. 봇을 다시 켜도 남아 있습니다.'],
           confirm: ['확인: 어노테이션 하나', '@Confirm을 붙이면 누른 사람이 동의해야 실행됩니다.'],
           counter: ['기억하는 버튼', 'Store에 저장한 값은 봇을 다시 켜도 남습니다.'],
+          choices: ['선택지와 범위', '매개변수에 붙인 어노테이션이 디스코드의 옵션 규칙이 됩니다.'],
+          cooldown: ['쿨다운', '한 번 더 보내면 남은 시간을 알려 줍니다.'],
+          embed: ['임베드', 'embed를 반환하면 카드로 답합니다.'],
         },
         problems: {
           bracket: '괄호가 닫히지 않았어요',
@@ -69,6 +77,9 @@ function words(korean: boolean) {
           task: '@Task 함수가 필요해요',
           message: 'client.directMessage(userId, …)가 필요해요',
           confirm: '@Confirm("질문")이 필요해요',
+          choices: '@Choices(…)가 필요해요',
+          cooldown: '@Cooldown은 1초 이상이어야 해요',
+          embed: 'embed { … }가 필요해요',
         },
       }
     : {
@@ -90,6 +101,8 @@ function words(korean: boolean) {
         restart: 'Restart the bot',
         restarted: 'The bot is back. The reminder is still waiting.',
         restartedCounter: 'The bot is back. The number is still there.',
+        wait: 'Try again in ',
+        secondsLeft: ' s.',
         skip: 'Skip ahead',
         water: 'Drink water',
         task: 'What to send',
@@ -101,6 +114,9 @@ function words(korean: boolean) {
           tasks: ['Tasks: later, even after a restart', 'Schedule work for later. It is still there when the bot comes back.'],
           confirm: ['Confirm: one annotation', 'With @Confirm, the function runs only after the caller agrees.'],
           counter: ['A button that remembers', 'What goes into Store is still there after a restart.'],
+          choices: ['Choices and ranges', 'Annotations on parameters become the option rules in Discord.'],
+          cooldown: ['Cooldowns', 'Send it again and you are told how long to wait.'],
+          embed: ['Embeds', 'Return an embed and the answer is a card.'],
         },
         problems: {
           bracket: 'A bracket is not closed',
@@ -119,6 +135,9 @@ function words(korean: boolean) {
           task: 'A @Task function is missing',
           message: 'client.directMessage(userId, …) is missing',
           confirm: '@Confirm("question") is missing',
+          choices: '@Choices(…) is missing',
+          cooldown: '@Cooldown needs 1 second at least',
+          embed: 'embed { … } is missing',
         },
       };
 }
@@ -398,7 +417,101 @@ function CounterScene({code, w}: SceneProps) {
   );
 }
 
+function ChoicesScene({code, w}: SceneProps) {
+  const command = readChoices(code);
+  const [kind, setKind] = useState(command.choices[0] ?? '');
+  const [count, setCount] = useState(command.min);
+  const [answer, setAnswer] = useState('');
+  return (
+    <>
+      <ol className={chat.log} aria-live="polite">
+        {answer && <Message used={`/${command.command}`}><div>{answer}</div></Message>}
+      </ol>
+      <form
+        className={chat.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setAnswer(command.reply({[command.option]: kind, [command.number]: String(count)}));
+        }}>
+        <span className={chat.typed}>/{command.command}</span>
+        <select className={chat.select} aria-label={command.option} value={kind} onChange={(e) => setKind(e.target.value)}>
+          {command.choices.map((choice) => <option key={choice}>{choice}</option>)}
+        </select>
+        {command.number && (
+          <input
+            className={chat.number}
+            type="number"
+            aria-label={command.number}
+            min={command.min}
+            max={command.max}
+            value={count}
+            onChange={(e) => setCount(Math.min(command.max, Math.max(command.min, Number(e.target.value) || command.min)))}
+          />
+        )}
+        <button type="submit" className={chat.send}>{w.send}</button>
+      </form>
+    </>
+  );
+}
+
+function CooldownScene({code, w}: SceneProps) {
+  const command = readCooldown(code);
+  const [until, setUntil] = useState(0);
+  const [answers, setAnswers] = useState<string[]>([]);
+  const send = () => {
+    const now = Date.now();
+    const left = Math.ceil((until - now) / 1000);
+    if (left <= 0) setUntil(now + command.seconds * 1000);
+    setAnswers((old) => [...old, left > 0 ? `${w.wait}${left}${w.secondsLeft}` : command.reply].slice(-3));
+  };
+  return (
+    <>
+      <ol className={chat.log} aria-live="polite">
+        {answers.map((answer, i) => <Message key={i} used={`/${command.command}`}><div>{answer}</div></Message>)}
+      </ol>
+      <div className={chat.composer}>
+        <span className={chat.typed}>/{command.command}</span>
+        <button type="button" className={chat.send} onClick={send}>{w.send}</button>
+      </div>
+    </>
+  );
+}
+
+function EmbedScene({code, w}: SceneProps) {
+  const card = readEmbed(code);
+  return (
+    <>
+      <ol className={chat.log} aria-live="polite">
+        <Message used={`/${card.command}`}>
+          <div style={{borderLeft: `4px solid ${card.color}`, borderRadius: 4}}>
+            <Embed title={card.title} fields={card.fields} />
+          </div>
+        </Message>
+      </ol>
+      <div className={chat.composer}>
+        <span className={chat.typed}>/{card.command}</span>
+        <button type="button" className={chat.send}>{w.send}</button>
+      </div>
+    </>
+  );
+}
+
 const codes = (k: boolean) => ({
+  choices: `@Command("order", "${k ? '음료 주문' : 'Order a drink'}")
+fun order(
+    @Choices("latte", "tea", "juice") kind: String,
+    @Range(min = 1, max = 5) cups: Int = 1,
+) = "☕ $kind x $cups"`,
+  cooldown: `@Cooldown(10)
+@Command("daily", "${k ? '보상 받기' : 'Collect a reward'}")
+fun daily() = "${k ? '🪙 100코인을 받았어요.' : '🪙 You got 100 coins.'}"`,
+  embed: `@Command("status", "${k ? '봇 상태' : 'How the bot is doing'}")
+fun status() = embed {
+    title = "${k ? '상태' : 'Status'}"
+    color = 0x9BD33F
+    field("${k ? '서버' : 'Servers'}", "12", inline = true)
+    field("${k ? '지연' : 'Ping'}", "38ms", inline = true)
+}`,
   confirm: `@Command("wipe", "${k ? '전부 지우기' : 'Delete everything'}")
 @Confirm("${k ? '정말 전부 지울까요?' : 'Really delete everything?'}", yes = "${k ? '삭제' : 'Delete'}", no = "${k ? '취소' : 'Cancel'}")
 fun wipe() = "${k ? '지웠습니다.' : 'Gone.'}"`,
@@ -473,7 +586,7 @@ fun no(context: ComponentContext) = "\${context.user.displayName}${k ? '님 불�
   tasks: `@Command("remind", "${k ? '나중에 알려주기' : 'Remind me later'}")
 fun remind(context: CommandContext, hours: Int, text: String): String {
     tasks.after(hours.hours, ::deliver, context.user.id, text)
-    return "${k ? '$hours시간 뒤에 알려 드릴게요.' : "I'll remind you in $hours hour."}"
+    return "${k ? '${hours}시간 뒤에 알려 드릴게요.' : "I'll remind you in $hours hour."}"
 }
 
 @Task
@@ -490,6 +603,9 @@ const examples = [
   {id: 'tasks', doc: 'scheduling', file: 'Reminders.kt', Scene: ReminderScene, read: readReminder},
   {id: 'confirm', doc: 'guards', file: 'Wipe.kt', Scene: ConfirmScene, read: readConfirm},
   {id: 'counter', doc: 'store', file: 'Counter.kt', Scene: CounterScene, read: readCounter},
+  {id: 'choices', doc: 'commands', file: 'Orders.kt', Scene: ChoicesScene, read: readChoices},
+  {id: 'cooldown', doc: 'guards', file: 'Daily.kt', Scene: CooldownScene, read: readCooldown},
+  {id: 'embed', doc: 'messages', file: 'Status.kt', Scene: EmbedScene, read: readEmbed},
 ] as const;
 
 function Example({example, w, korean}: {example: (typeof examples)[number]; w: Words; korean: boolean}) {
@@ -548,6 +664,11 @@ export default function Examples(): ReactNode {
         <h1>{w.title}</h1>
         <p className={styles.lead}>{w.lead}</p>
         <p className={styles.small}>{w.note}</p>
+        <nav className={styles.index}>
+          {examples.map((example) => (
+            <a key={example.id} href={`#${example.id}`}>{w.sections[example.id][0]}</a>
+          ))}
+        </nav>
         {examples.map((example) => (
           <Example key={example.id} example={example} w={w} korean={korean} />
         ))}
