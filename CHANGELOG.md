@@ -1,5 +1,39 @@
 # Changelog
 
+## 3.2.0 (2027-01-01)
+
+Less code for the things every bot ends up writing, and more of what coroutines make possible. Code that worked
+with 3.1 works unchanged.
+
+### Coroutines
+
+- A handler may return a `Flow`: the first value is the reply and the later ones edit it
+- `@Timeout("10s")` cancels a handler that takes too long
+- `@Lock` allows one run at a time for each user
+- Components can ask for a `CoroutineScope` that is cancelled when the bot stops
+- `quietly { }` for work that may fail
+
+### Writing bots
+
+- Images in `resources/emojis` become the bot's emojis: `Emojis`
+- `LiveMessages`: one message for a key, edited, moved or posted again as needed
+- `message.deleteAfter(6.seconds)`
+- `context.updateOrReply(view)`
+- `store.save(key, value)` and `store.load<T>(key)` for data classes
+- `client.editBanner(image)`
+
+### Voice and music
+
+- `@SameVoice`: the caller has to be in the bot's voice channel
+- `VoiceEmpty` and `discord.leaveWhenAlone`
+- `kiwi.lavalink.restore=true` plays on after a restart, and `PlayerRestored` hands you the player
+- `player.note` is kept with the queue
+
+### Documentation
+
+- The guide is sorted by what you want to do, and every page starts by saying what it is for
+- New pages: How kiwi works, Coroutines, Emojis
+
 ## 3.1.0 (2026-12-30)
 
 Discord's December components. Code that worked with 3.0 works unchanged.

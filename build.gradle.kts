@@ -12,7 +12,7 @@ plugins {
 
 allprojects {
     group = "io.github.kiwiwhale.kiwi"
-    version = "3.1.0"
+    version = "3.2.0"
 }
 
 // target/ holds the built jars and nothing else.

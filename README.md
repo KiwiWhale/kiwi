@@ -21,12 +21,13 @@
 <p align="center"><sub>Kotlin 2.5 · Java 21+ · Discord API v10 · Apache-2.0</sub></p>
 
 <p align="center">
-  <img src="assets/flow.svg" alt="A Kotlin function annotated with @Command answers the /work slash command in Discord" width="100%">
+  <img src="assets/demo.gif" alt="Illustration: a Kotlin command returning a Flow edits its Discord reply" width="100%">
 </p>
 
 - **One function, one feature.** Annotate it and it is a command, a button, a panel or a task. Nothing to register.
 - **The type is the screen.** Parameters become options and a data class becomes a modal.
 - **Carries on after a restart.** Tasks, panels, settings and remembered answers are saved.
+- **Waiting is ordinary code.** Confirm, ask, stream a `Flow` into a reply, cancel with `@Timeout`.
 - **Tested without Discord.** A fake Discord and a test library come with it.
 
 ## Features
@@ -36,11 +37,11 @@
 | **Commands** | slash, user and message menus, text commands, DSL, autocomplete, `/help` |
 | **Interactions** | buttons, menus, modals, polls, `confirm` `paginate` `choose` `awaitModal` |
 | **Forms** | a data class as a modal, `@Placeholder` `@Default` `@Options` `@Remember`, your own `@Variable` |
-| **Guards** | `@RequirePermission` `@RequireRole` `@OwnerOnly` `@Cooldown`, your own with `@Guard` |
+| **Guards** | `@RequirePermission` `@RequireRole` `@OwnerOnly` `@Cooldown` `@SameVoice` `@Timeout` `@Lock`, your own with `@Guard` |
 | **Discord** | 63 events, forums, threads, moderation, webhooks, AutoMod, message search |
 | **Application** | `@Component` `@Config` `@Profile` `@Every` `@Cron`, translations, `Store` |
 | **Data** | `kiwi-data` with migrations, or Exposed with HikariCP |
-| **Voice** | play, queue, record, Lavalink, worker bots for several channels |
+| **Voice** | play, queue, record, Lavalink, resume after a restart, worker bots for several channels |
 | **Running** | sharding over one or several processes, `/health` and `/metrics`, a file or database store, one runnable jar |
 | **Developing** | own test library, restart on change (`kiwi-devtools`), [IntelliJ plugin](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) |
 
@@ -58,8 +59,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.1.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.2.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.2.0")
 }
 
 // kiwi's own test runner: ./gradlew test, or ./gradlew test -Pfilter=ping
@@ -242,6 +243,35 @@ class Wallet(private val store: Store) {
 
 `container` `section` `text` `gallery` `separator` `fileCard` `collapsible` `overflow`. A message using them cannot also have `content` or embeds.
 
+### Coroutines
+
+```kotlin
+@Command("build", "Run the build")
+@Timeout("1m")
+@Lock
+fun build(): Flow<String> = flow {
+    emit("Compiling…")      // the reply
+    compile()
+    emit("Testing…")        // edits it
+    test()
+    emit("Done ✅")
+}
+```
+
+Components can also ask for a `CoroutineScope` that is cancelled when the bot stops.
+
+### Small things
+
+```kotlin
+// resources/emojis/play.png is already an emoji of your bot
+button("play", "Play", emoji = emojis.of("play"))
+
+live.show("player:$guildId", channelId, panel)          // one message, edited
+client.send(channelId, notice).deleteAfter(6.seconds)
+store.save("party.$guildId", party)                     // a data class under a key
+quietly("Cleaning up") { client.delete(channelId, id) }
+```
+
 ### Music
 
 ```kotlin
@@ -255,6 +285,10 @@ suspend fun radio(context: CommandContext, query: String): String {
 ```
 
 `kiwi-lavalink` uses a [Lavalink](https://lavalink.dev) server. `kiwi-voice` plays through the bot itself (Java 22+, ffmpeg, libdave). Use one of the two in a server.
+
+## Built with kiwi
+
+[**kiwi-music**](https://github.com/KiwiWhale/kiwi-music): a self-hosted music bot with a player panel, queue and lyrics. A good place to read a whole kiwi bot.
 
 ## IDE plugin
 
