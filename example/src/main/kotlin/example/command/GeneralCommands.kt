@@ -6,12 +6,17 @@ import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.annotation.Autocomplete
 import io.github.kiwiwhale.kiwi.discord.annotation.Command
 import io.github.kiwiwhale.kiwi.discord.annotation.Cooldown
+import io.github.kiwiwhale.kiwi.discord.annotation.Lock
 import io.github.kiwiwhale.kiwi.discord.annotation.Option
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.message.Colors
 import io.github.kiwiwhale.kiwi.discord.message.embed
 import io.github.kiwiwhale.kiwi.discord.message.message
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlin.time.Duration.Companion.seconds
 
 @Component
 class GeneralCommands(private val greeter: Greeter, private val game: GameConfig) {
@@ -48,6 +53,17 @@ class GeneralCommands(private val greeter: Greeter, private val game: GameConfig
                 }
             }
         }
+    }
+
+    // Each value after the first edits the reply.
+    @Lock
+    @Command("countdown", "Count down from three")
+    fun countdown(): Flow<String> = flow {
+        for (left in 3 downTo 1) {
+            emit("$left…")
+            delay(1.seconds)
+        }
+        emit("Go!")
     }
 
     @Autocomplete("fruit", "name")
