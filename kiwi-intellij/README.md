@@ -10,7 +10,8 @@ Support for [kiwi](https://github.com/KiwiWhale/kiwi) in IntelliJ IDEA 2025.1 an
 - File | New Kiwi Bot…, and New | Kiwi File for a component, command or test
 - The Kiwi tool window: every command, button, event, schedule and component
 - Quick fixes, checks for `@Every` and `@Cron`, completion and folding of translation keys
-- Emojis in `resources/emojis`: completion, a picture in the gutter and a warning for unknown names
+- Emojis in `resources/emojis`: the picture beside the name (click it to open the file), also in completion, completion and a warning for unknown names
+- Go to Declaration on a translation key opens it in the lang files
 - Checks for `@Timeout`, `@Panel` intervals and `@Autocomplete` targets
 - Functions that only kiwi calls are not greyed out as unused
 

@@ -5,6 +5,7 @@ import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.project.Project
+import com.intellij.util.ui.JBUI
 import org.jetbrains.kotlin.psi.*
 
 /** Keys in `kiwi*.properties`, `.env` and `configuration["..."]`, with those of your `@Config` classes. */
@@ -34,8 +35,9 @@ class ConfigCompletion : CompletionContributor() {
                 val emoji = Regex("(?i)emojis?(?:\\.of\\(|\\[)\"([^\"]*)$").find(before)
                 if (emoji != null) {
                     val found = result.withPrefixMatcher(emoji.groupValues[1])
-                    emojiFiles(project).forEach { (name, image) ->
-                        found.addElement(LookupElementBuilder.create(name).withIcon(emojiIcon(image) ?: Icons.slice))
+                    emojiFiles(file).forEach { (name, image) ->
+                        val icon = emojiImage(image)?.let { EmojiIcon(it, JBUI.scale(16)) }
+                        found.addElement(LookupElementBuilder.create(name).withIcon(icon))
                     }
                     return
                 }

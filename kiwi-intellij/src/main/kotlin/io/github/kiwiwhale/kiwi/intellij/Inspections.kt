@@ -168,7 +168,7 @@ class EmojiInspection : LocalInspectionTool() {
         private fun check(found: KtExpression?) {
             val argument = found ?: return
             val name = argument.literal() ?: return
-            val known = emojiFiles(argument.project)
+            val known = emojiFiles(argument)
             // Without the folder the emojis may all come from the developer portal.
             if (known.isNotEmpty() && name !in known) {
                 holder.registerProblem(argument, "No image in resources/emojis is named '$name'")
