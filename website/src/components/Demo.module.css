@@ -93,21 +93,27 @@
 .modal .send { align-self: flex-end; }
 .note { margin: 0; padding: 0.45rem 1.1rem; border-bottom: 1px solid var(--kw-line); color: var(--kw-muted); font-size: 0.78rem; }
 
-/* Wide screens: an even grid of examples, and under it code and chat sized to the window, the same for every one. */
+/* Wide screens: the examples are a channel list again, with code and chat side by side, sized to the window. */
 @media (min-width: 997px) {
   .demo {
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-areas: 'tabs tabs' 'code chat';
-    grid-template-rows: auto clamp(34rem, calc(100vh - 12rem), 41rem);
+    grid-template-columns: 11.5rem minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
+    grid-template-rows: clamp(34rem, calc(100vh - 12rem), 41rem);
   }
   .tabs {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; padding: 0.7rem;
-    border-bottom: 1px solid var(--kw-rule);
+    flex-direction: column; gap: 0.1rem; overflow: hidden auto; padding: 0.7rem 0.6rem;
+    border-right: 1px solid var(--kw-rule);
   }
-  .tab { overflow: hidden; padding-inline: 0.4rem; text-overflow: ellipsis; }
+  .tab { padding: 0.4rem 0.7rem; background: transparent; text-align: left; }
+  .tab:hover { background: var(--kw-soft); }
+  .tab[aria-selected='true'], .tab[aria-selected='true']:hover { background: var(--kw-green); color: var(--kw-deep); }
   .code { min-height: 0; border-right: 1px solid var(--kw-rule); }
   /* The type shrinks a little on a short window, so that the longest sample still fits. */
   .code pre { font-size: clamp(0.7rem, calc((100vh - 16rem) / 45), 0.8rem); line-height: 1.5; scrollbar-width: none; }
   .code pre::-webkit-scrollbar { display: none; }
   .chat { min-height: 0; overflow: hidden; }
   .log { min-height: 0; overflow: hidden; }
+}
+.terminal {
+  flex: 1; margin: 0; padding: 1rem 1.1rem; background: transparent; color: inherit;
+  font: 0.8rem/1.8 var(--ifm-font-family-monospace); white-space: pre-wrap;
 }
