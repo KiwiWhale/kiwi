@@ -8,6 +8,8 @@ import Editor from '../components/Editor';
 import {
   type Input,
   Problem,
+  readConfirm,
+  readCounter,
   readForm,
   readPanel,
   readPoll,
@@ -37,6 +39,7 @@ function words(korean: boolean) {
         join: '새 서버에 초대',
         restart: '봇 재시작',
         restarted: '봇을 다시 켰습니다. 예약은 그대로입니다.',
+        restartedCounter: '봇을 다시 켰습니다. 숫자는 그대로입니다.',
         skip: '시간 건너뛰기',
         water: '물 마시기',
         task: '보낼 내용',
@@ -46,6 +49,8 @@ function words(korean: boolean) {
           panels: ['패널: 스스로 갱신되는 메시지', '한 번 올리면 같은 메시지를 계속 고칩니다.'],
           buttons: ['버튼', '버튼의 id와 같은 @Button 함수가 눌림을 받습니다.'],
           tasks: ['예약 작업: 재시작해도 유지', '나중에 할 일을 예약합니다. 봇을 다시 켜도 남아 있습니다.'],
+          confirm: ['확인: 어노테이션 하나', '@Confirm을 붙이면 누른 사람이 동의해야 실행됩니다.'],
+          counter: ['기억하는 버튼', 'Store에 저장한 값은 봇을 다시 켜도 남습니다.'],
         },
         problems: {
           bracket: '괄호가 닫히지 않았어요',
@@ -63,6 +68,7 @@ function words(korean: boolean) {
           after: 'tasks.after(…)가 필요해요',
           task: '@Task 함수가 필요해요',
           message: 'client.directMessage(userId, …)가 필요해요',
+          confirm: '@Confirm("질문")이 필요해요',
         },
       }
     : {
@@ -83,6 +89,7 @@ function words(korean: boolean) {
         join: 'Add to a server',
         restart: 'Restart the bot',
         restarted: 'The bot is back. The reminder is still waiting.',
+        restartedCounter: 'The bot is back. The number is still there.',
         skip: 'Skip ahead',
         water: 'Drink water',
         task: 'What to send',
@@ -92,6 +99,8 @@ function words(korean: boolean) {
           panels: ['Panels: a message that stays current', 'Posted once, then edited in place.'],
           buttons: ['Buttons', 'The @Button function with the same id gets the click.'],
           tasks: ['Tasks: later, even after a restart', 'Schedule work for later. It is still there when the bot comes back.'],
+          confirm: ['Confirm: one annotation', 'With @Confirm, the function runs only after the caller agrees.'],
+          counter: ['A button that remembers', 'What goes into Store is still there after a restart.'],
         },
         problems: {
           bracket: 'A bracket is not closed',
@@ -109,6 +118,7 @@ function words(korean: boolean) {
           after: 'tasks.after(…) is missing',
           task: 'A @Task function is missing',
           message: 'client.directMessage(userId, …) is missing',
+          confirm: '@Confirm("question") is missing',
         },
       };
 }
@@ -336,7 +346,74 @@ function ReminderScene({code, w, korean}: SceneProps) {
   );
 }
 
+function ConfirmScene({code, w}: SceneProps) {
+  const confirm = readConfirm(code);
+  const [answer, setAnswer] = useState<'asked' | 'yes' | 'no'>('asked');
+  return (
+    <>
+      <ol className={chat.log} aria-live="polite">
+        <Message used={`/${confirm.command}`}>
+          <div>{confirm.question}</div>
+          {answer === 'asked' && (
+            <div className={chat.row}>
+              <button type="button" className={styles.danger} onClick={() => setAnswer('yes')}>{confirm.yes}</button>
+              <button type="button" className={styles.secondary} onClick={() => setAnswer('no')}>{confirm.no}</button>
+            </div>
+          )}
+        </Message>
+        {answer === 'yes' && <Message><div>{confirm.done}</div></Message>}
+      </ol>
+      <div className={chat.composer}>
+        <span className={chat.typed}>/{confirm.command}</span>
+        <button type="button" className={chat.send} onClick={() => setAnswer('asked')}>{w.send}</button>
+      </div>
+    </>
+  );
+}
+
+function CounterScene({code, w}: SceneProps) {
+  const counter = readCounter(code);
+  const [count, setCount] = useState(0);
+  const [restarted, setRestarted] = useState(false);
+  return (
+    <>
+      <ol className={chat.log} aria-live="polite">
+        {restarted && <li className={styles.notice}>{w.restartedCounter}</li>}
+        <Message used={`/${counter.command}`}>
+          <div>{counter.content(count)}</div>
+          <div className={chat.row}>
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => { setCount((old) => old + counter.step); setRestarted(false); }}>
+              {counter.label}
+            </button>
+          </div>
+        </Message>
+      </ol>
+      <div className={chat.composer}>
+        <button type="button" className={styles.quiet} onClick={() => setRestarted(true)}>{w.restart}</button>
+      </div>
+    </>
+  );
+}
+
 const codes = (k: boolean) => ({
+  confirm: `@Command("wipe", "${k ? '전부 지우기' : 'Delete everything'}")
+@Confirm("${k ? '정말 전부 지울까요?' : 'Really delete everything?'}", yes = "${k ? '삭제' : 'Delete'}", no = "${k ? '취소' : 'Cancel'}")
+fun wipe() = "${k ? '지웠습니다.' : 'Gone.'}"`,
+  counter: `@Command("counter", "${k ? '같이 올리는 숫자' : 'A number to raise'}")
+fun counter() = view(store.getLong("counter"))
+
+@Button("add")
+suspend fun add(context: ComponentContext) {
+    context.updateOrReply(view(store.increment("counter", 1)))
+}
+
+private fun view(count: Long) = message {
+    content = "${k ? '$count 번 눌렸어요.' : 'Pressed $count times.'}"
+    row { button("add", "+1") }
+}`,
   forms: `enum class Reason { SPAM, ABUSE, OTHER }
 
 data class Report(
@@ -406,11 +483,13 @@ suspend fun deliver(userId: String, text: String) {
 });
 
 const examples = [
-  {id: 'forms', doc: 'forms', file: 'Reports.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
-  {id: 'pickers', doc: 'forms', file: 'Moderation.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'forms', doc: 'components#forms', file: 'Reports.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'pickers', doc: 'components#forms', file: 'Moderation.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
   {id: 'panels', doc: 'panels', file: 'Board.kt', Scene: PanelScene, read: readPanel},
   {id: 'buttons', doc: 'components', file: 'Poll.kt', Scene: PollScene, read: readPoll},
   {id: 'tasks', doc: 'scheduling', file: 'Reminders.kt', Scene: ReminderScene, read: readReminder},
+  {id: 'confirm', doc: 'guards', file: 'Wipe.kt', Scene: ConfirmScene, read: readConfirm},
+  {id: 'counter', doc: 'store', file: 'Counter.kt', Scene: CounterScene, read: readCounter},
 ] as const;
 
 function Example({example, w, korean}: {example: (typeof examples)[number]; w: Words; korean: boolean}) {

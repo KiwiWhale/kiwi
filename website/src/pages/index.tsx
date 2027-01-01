@@ -83,11 +83,12 @@ type Module = { name: string; text: string; needs: string; to: string; test?: bo
 function modules(): Module[] {
   return [
     { name: 'kiwi-discord', needs: 'Java 21', to: '/docs/commands', text: translate({ id: 'mod.discord', message: 'Commands, components, events and the Discord API.' }) },
-    { name: 'kiwi-data', needs: 'Java 21', to: '/docs/database', text: translate({ id: 'mod.data', message: 'Queries, transactions and migrations over JDBC.' }) },
+    { name: 'kiwi-data', needs: 'Java 21', to: '/docs/store#database', text: translate({ id: 'mod.data', message: 'Queries, transactions and migrations over JDBC.' }) },
     { name: 'kiwi-exposed', needs: 'Java 21', to: '/docs/exposed', text: translate({ id: 'mod.exposed', message: 'Exposed DSL and DAO with a HikariCP pool.' }) },
+    { name: 'kiwi-dashboard', needs: 'Java 21', to: '/docs/dashboard', text: translate({ id: 'mod.dashboard', message: 'A web page where server managers edit settings.' }) },
     { name: 'kiwi-voice', needs: 'Java 22, libdave', to: '/docs/voice', text: translate({ id: 'mod.voice', message: 'Play and record with end-to-end encryption.' }) },
-    { name: 'kiwi-lavalink', needs: 'Lavalink 4', to: '/docs/music', text: translate({ id: 'mod.lavalink', message: 'Music through a Lavalink server.' }) },
-    { name: 'kiwi-devtools', needs: 'Java 21', to: '/docs/getting-started', text: translate({ id: 'mod.devtools', message: 'Restarts the bot after a build while developing.' }) },
+    { name: 'kiwi-lavalink', needs: 'Lavalink 4', to: '/docs/voice#music', text: translate({ id: 'mod.lavalink', message: 'Music through a Lavalink server.' }) },
+    { name: 'kiwi-devtools', needs: 'Java 21', to: '/docs/devtools', text: translate({ id: 'mod.devtools', message: 'Restarts the bot after a build while developing.' }) },
     { name: 'kiwi-test', needs: 'Java 21', to: '/docs/testing', test: true, text: translate({ id: 'mod.test', message: 'Run your handlers without connecting to Discord.' }) },
   ];
 }

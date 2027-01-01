@@ -1,5 +1,6 @@
 export type DemoId =
-  | 'command' | 'autocomplete' | 'button' | 'select' | 'modal' | 'confirm' | 'event' | 'cron' | 'error' | 'language';
+  | 'command' | 'autocomplete' | 'button' | 'select' | 'modal' | 'confirm' | 'event' | 'cron' | 'error' | 'language'
+  | 'form' | 'ask' | 'role' | 'test';
 
 export function words(korean: boolean) {
   return korean
@@ -29,6 +30,21 @@ export function words(korean: boolean) {
         bought: '🎩 새 모자 잘 써!',
         need: (price: string) => `코인이 ${price}개 필요해.`,
         greetHelp: '인사합니다',
+        bugHelp: '버그를 알려 줍니다',
+        bug: '버그 신고',
+        steps: '재현 방법',
+        bugExample: '/ping이 두 번 답해요',
+        ageHelp: '나이를 알려 줍니다',
+        ageAsk: '몇 살이야?',
+        ageRetry: '숫자로 알려 줘.',
+        ageDone: (age: string) => `${age}살, 기억할게.`,
+        roleHelp: '역할 버튼을 올립니다',
+        rolePanel: '눌러서 소식 알림을 켜고 끄세요.',
+        roleName: '소식',
+        roleAdded: '이제 소식 역할이 있어요.',
+        roleRemoved: '소식 역할을 뺐어요.',
+        testName: '누른 횟수를 센다',
+        pressed: (count: string) => `${count} 번 눌렸어요.`,
       }
     : {
         rollHelp: 'Roll dice',
@@ -56,6 +72,21 @@ export function words(korean: boolean) {
         bought: '🎩 Enjoy your hat!',
         need: (price: string) => `You need ${price} coins.`,
         greetHelp: 'Say hello',
+        bugHelp: 'Report a bug',
+        bug: 'Bug report',
+        steps: 'Steps',
+        bugExample: '/ping answers twice',
+        ageHelp: 'Tell me your age',
+        ageAsk: 'How old are you?',
+        ageRetry: 'A number, please.',
+        ageDone: (age: string) => `${age}, noted.`,
+        roleHelp: 'Post the role button',
+        rolePanel: 'Press to turn news pings on or off.',
+        roleName: 'News',
+        roleAdded: 'You now have News.',
+        roleRemoved: 'Removed News.',
+        testName: 'counts presses',
+        pressed: (count: string) => `Pressed ${count} times.`,
       };
 }
 
@@ -203,6 +234,72 @@ class Greeting {
     @Command("greet", "${w.greetHelp}")
     fun greet(context: CommandContext) =
         context.t("greet", "name" to context.user.username)
+}`,
+    },
+    form: {
+      file: 'Bugs.kt',
+      code: `data class Bug(
+    val title: String,
+    @Field("${w.steps}", long = true) val steps: String?,
+)
+
+@Component
+class Bugs {
+    @Command("bug", "${w.bugHelp}")
+    suspend fun bug(context: CommandContext) {
+        val bug = context.form<Bug>("${w.bug}") ?: return
+        context.reply("${w.received}\${bug.title}")
+    }
+}`,
+    },
+    ask: {
+      file: 'Age.kt',
+      code: `@Component
+class Age {
+    @Command("age", "${w.ageHelp}")
+    suspend fun age(context: CommandContext) {
+        val age = context.ask("${w.ageAsk}", retry = "${w.ageRetry}") {
+            it.toIntOrNull()
+        } ?: return
+        context.reply("${w.ageDone('$age')}")
+    }
+}`,
+    },
+    role: {
+      file: 'Roles.kt',
+      code: `const val NEWS = "123456789012345678"
+
+@Component
+class Roles(private val client: DiscordClient) {
+    @Command("news", "${w.roleHelp}")
+    fun news() = message {
+        content = "${w.rolePanel}"
+        row { button("news", "${w.roleName}") }
+    }
+
+    @Ephemeral
+    @Button("news")
+    suspend fun toggle(context: ComponentContext): String {
+        val guild = context.guildId!!
+        return if (NEWS in context.member!!.roleIds) {
+            client.removeRole(guild, context.user.id, NEWS)
+            "${w.roleRemoved}"
+        } else {
+            client.addRole(guild, context.user.id, NEWS)
+            "${w.roleAdded}"
+        }
+    }
+}`,
+    },
+    test: {
+      file: 'CounterTest.kt',
+      code: `class CounterTest {
+    @Test
+    fun \`${w.testName}\`() = kiwiTest<MyBot> {
+        click("counter:add")
+        val reply = click("counter:add")
+        assertEquals("${w.pressed('2')}", reply.content)
+    }
 }`,
     },
   };

@@ -217,5 +217,23 @@
   },
   "theme.SearchPage.documentsFound.plurals": {
     "message": "문서 {count}개"
+  },
+  "demo.form": {
+    "message": "폼"
+  },
+  "demo.ask": {
+    "message": "묻고 기다리기"
+  },
+  "demo.role": {
+    "message": "역할 버튼"
+  },
+  "demo.test": {
+    "message": "테스트"
+  },
+  "demo.runTests": {
+    "message": "실행"
+  },
+  "mod.dashboard": {
+    "message": "서버 관리자가 설정을 바꾸는 웹 화면."
   }
 }

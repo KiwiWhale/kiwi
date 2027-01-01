@@ -1,10 +1,4 @@
 {
-  "item.label.Docs": {
-    "message": "문서"
-  },
-  "item.label.Why kiwi": {
-    "message": "왜 kiwi인가"
-  },
   "item.label.Examples": {
     "message": "예제"
   },
@@ -19,5 +13,20 @@
   },
   "item.label.IntelliJ plugin": {
     "message": "IntelliJ 플러그인"
+  },
+  "item.label.Get started": {
+    "message": "시작하기"
+  },
+  "item.label.Recipes": {
+    "message": "레시피"
+  },
+  "item.label.Modules": {
+    "message": "모듈"
+  },
+  "item.label.Coming from JDA": {
+    "message": "JDA에서 옮기기"
+  },
+  "item.label.API": {
+    "message": "API"
   }
 }

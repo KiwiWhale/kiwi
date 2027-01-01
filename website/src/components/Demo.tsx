@@ -446,6 +446,155 @@ function LanguageScene({ run }: SceneProps) {
   );
 }
 
+function FormScene({ words: w, run }: SceneProps) {
+  const [open, setOpen] = useState(true);
+  const [title, setTitle] = useState('');
+  const [log, add] = useLog([]);
+
+  return (
+    <>
+      <ol className={styles.log} aria-live="polite">
+        {log.map((entry) => (
+          <Message key={entry.id} entry={entry} />
+        ))}
+      </ol>
+      {open && (
+        <form
+          className={styles.modal}
+          onSubmit={(event) => {
+            event.preventDefault();
+            add({ from: 'bot', text: w.received + (title.trim() || w.bugExample), used: '/bug' });
+            setOpen(false);
+            setTitle('');
+            run('context.form', 'context.reply');
+          }}>
+          <strong>{w.bug}</strong>
+          <label>
+            {w.field}
+            <input value={title} maxLength={60} placeholder={w.bugExample} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label>
+            {w.steps}
+            <input maxLength={100} />
+          </label>
+          <button type="submit" className={styles.send}>
+            {translate({ id: 'demo.submit', message: 'Submit' })}
+          </button>
+        </form>
+      )}
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setOpen(true);
+          run('data class', ')');
+        }}>
+        <span className={styles.typed}>/bug</span>
+        <button type="submit" className={styles.send}>{send()}</button>
+      </form>
+    </>
+  );
+}
+
+function AskScene({ words: w, run }: SceneProps) {
+  const [draft, setDraft] = useState('');
+  const [waiting, setWaiting] = useState(true);
+  const [log, add] = useLog([{ from: 'bot', text: w.ageAsk, used: '/age' }]);
+
+  return (
+    <>
+      <ol className={styles.log} aria-live="polite">
+        {log.map((entry) => (
+          <Message key={entry.id} entry={entry} />
+        ))}
+      </ol>
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const said = draft.trim();
+          setDraft('');
+          if (!waiting) {
+            add({ from: 'bot', text: w.ageAsk, used: '/age' });
+            setWaiting(true);
+            run('context.ask', '?: return');
+          } else if (/^\d{1,3}$/.test(said)) {
+            add({ from: 'you', text: said }, { from: 'bot', text: w.ageDone(said) });
+            setWaiting(false);
+            run('context.reply', 'context.reply');
+          } else if (said) {
+            add({ from: 'you', text: said }, { from: 'bot', text: w.ageRetry });
+            run('toIntOrNull', 'toIntOrNull');
+          }
+        }}>
+        {waiting ? (
+          <input
+            className={styles.text}
+            value={draft}
+            maxLength={20}
+            placeholder="20"
+            aria-label={translate({ id: 'demo.message', message: 'Message' })}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+        ) : (
+          <span className={styles.typed}>/age</span>
+        )}
+        <button type="submit" className={styles.send}>{send()}</button>
+      </form>
+    </>
+  );
+}
+
+function RoleScene({ words: w, run }: SceneProps) {
+  const [has, setHas] = useState(false);
+  const [log, add] = useLog([{ from: 'bot', text: w.rolePanel, used: '/news', poll: true }]);
+
+  const toggle = () => {
+    add({ from: 'bot', text: has ? w.roleRemoved : w.roleAdded, private: true });
+    setHas(!has);
+    if (has) run('client.removeRole', 'client.removeRole');
+    else run('client.addRole', 'client.addRole');
+  };
+
+  return (
+    <ol className={styles.log} aria-live="polite">
+      {log.map((entry) => (
+        <Message key={entry.id} entry={entry}>
+          {entry.poll && (
+            <div className={styles.row}>
+              <button type="button" className={styles.yes} onClick={toggle}>{w.roleName}</button>
+            </div>
+          )}
+        </Message>
+      ))}
+    </ol>
+  );
+}
+
+function TestScene({ words: w, run }: SceneProps) {
+  const [runs, setRuns] = useState(0);
+
+  return (
+    <>
+      <pre className={styles.terminal} aria-live="polite">
+        {runs === 0 ? '$ ./gradlew test' : `$ ./gradlew test\n✓ CounterTest > ${w.testName}\n\n1 passed`}
+      </pre>
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setRuns(runs + 1);
+          run('click("counter:add")', 'assertEquals');
+        }}>
+        <span className={styles.typed}>./gradlew test</span>
+        <button type="submit" className={styles.send}>
+          {translate({ id: 'demo.runTests', message: 'Run' })}
+        </button>
+      </form>
+    </>
+  );
+}
+
 const scenes: Record<DemoId, (props: SceneProps) => ReactNode> = {
   command: CommandScene,
   autocomplete: AutocompleteScene,
@@ -457,6 +606,10 @@ const scenes: Record<DemoId, (props: SceneProps) => ReactNode> = {
   cron: CronScene,
   error: ErrorScene,
   language: LanguageScene,
+  form: FormScene,
+  ask: AskScene,
+  role: RoleScene,
+  test: TestScene,
 };
 
 const initial: Record<DemoId, [string, string]> = {
@@ -470,6 +623,10 @@ const initial: Record<DemoId, [string, string]> = {
   cron: ['@Cron', 'client.send'],
   error: ['@ExceptionHandler', 'fun broke'],
   language: ['@Command', 'context.t('],
+  form: ['context.form', 'context.reply'],
+  ask: ['context.ask', '?: return'],
+  role: ['@Button', 'client.addRole'],
+  test: ['click("counter:add")', 'assertEquals'],
 };
 
 function lines(code: string, [from, to]: [string, string]) {
@@ -502,11 +659,15 @@ export default function Demo(): ReactNode {
     ['button', translate({ id: 'demo.button', message: 'Buttons' })],
     ['select', translate({ id: 'demo.select', message: 'Select menu' })],
     ['modal', translate({ id: 'demo.modal', message: 'Modal' })],
+    ['form', translate({ id: 'demo.form', message: 'Forms' })],
+    ['ask', translate({ id: 'demo.ask', message: 'Ask and wait' })],
+    ['role', translate({ id: 'demo.role', message: 'Role button' })],
     ['confirm', translate({ id: 'demo.confirm', message: 'Confirm' })],
     ['event', translate({ id: 'demo.event', message: 'Event' })],
     ['cron', translate({ id: 'demo.cron', message: 'Schedule' })],
     ['error', translate({ id: 'demo.error', message: 'Errors' })],
     ['language', translate({ id: 'demo.language', message: 'Languages' })],
+    ['test', translate({ id: 'demo.test', message: 'Tests' })],
   ];
 
   return (
@@ -538,6 +699,11 @@ export default function Demo(): ReactNode {
         </div>
         <section className={styles.chat} aria-label={translate({ id: 'demo.chat', message: 'Chat preview' })}>
           <div className={styles.channel}># general</div>
+          {tab === 'ask' && (
+            <p className={styles.note}>
+              {translate({ id: 'demo.intent', message: 'Enable MESSAGE_CONTENT intent in Developer Portal.' })}
+            </p>
+          )}
           {tab === 'event' && (
             <p className={styles.note}>
               {translate({

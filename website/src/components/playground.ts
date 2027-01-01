@@ -235,3 +235,35 @@ export function readReminder(code: string): Reminder {
     message: (scope) => expression(sent[1].trim(), scope),
   };
 }
+
+export type Confirm = {command: string; question: string; yes: string; no: string; done: string};
+
+export function readConfirm(code: string): Confirm {
+  const at = code.match(/@Confirm\(/);
+  if (!at) throw new Problem('confirm');
+  const args = commas(inside(code, code.indexOf('(', at.index)));
+  const named = (key: string) => first(args.join('\n'), `\\b${key}\\s*=\\s*${STRING}`);
+  return {
+    command: first(code, `@Command\\(\\s*${STRING}`) ?? 'command',
+    question: first(args[0] ?? '', STRING) ?? '',
+    yes: named('yes') ?? 'Confirm',
+    no: named('no') ?? 'Cancel',
+    done: first(code, `=\\s*${STRING}\\s*$`) ?? '',
+  };
+}
+
+export type Counter = {command: string; label: string; step: number; content: (count: number) => string};
+
+export function readCounter(code: string): Counter {
+  const button = code.match(new RegExp(`\\bbutton\\(\\s*${STRING}\\s*,\\s*${STRING}`));
+  if (!button) throw new Problem('button');
+  const [, id, label] = button;
+  if (!code.includes(`@Button("${id}")`)) throw new Problem('handler', id);
+  const content = first(code, `\\bcontent\\s*=\\s*${STRING}`) ?? '';
+  return {
+    command: first(code, `@Command\\(\\s*${STRING}`) ?? 'command',
+    label: unescape(label),
+    step: Number(code.match(/increment\(\s*"[^"]*"\s*,\s*(\d+)/)?.[1] ?? 1),
+    content: (count) => template(content, {count: String(count)}),
+  };
+}

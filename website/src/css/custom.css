@@ -72,3 +72,11 @@ html[data-theme='dark'] {
 /* Korean breaks between words, and a wide table scrolls instead of squeezing a column to one letter. */
 .markdown table { word-break: keep-all; }
 .markdown table th:first-child, .markdown table td:first-child { min-width: 7.5rem; }
+
+.navbar__link { white-space: nowrap; }
+
+/* Between the phone menu and a wide window, the links in the footer make room for the sections. */
+@media (min-width: 997px) and (max-width: 1240px) {
+  .navbar__item { padding-inline: 0.45rem; font-size: 0.86rem; }
+  .navbar__items--right > a.navbar__item, .navbar__items--right > .dropdown:first-child { display: none; }
+}
