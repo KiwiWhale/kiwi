@@ -10,7 +10,29 @@
   --kw-green: #9bd33f;
   --kw-amber: #e8b45a;
 
-  --kw-code: #10292f;
+  /* Light: white code on cream. The dark theme below keeps its own. */
+  --kw-code: #ffffff;
+  --kw-code-text: #12343b;
+  --kw-panel: #f4fbe4;
+  --kw-rule: #dbe7c9;
+  --kw-edge: rgba(18, 52, 59, 0.14);
+  --kw-tab: #ffffff;
+  --kw-tab-text: #3d5a55;
+  --kw-soft: rgba(18, 52, 59, 0.08);
+  --kw-link: #3f7d1c;
+  --kw-shadow: 0 28px 56px -36px rgba(18, 52, 59, 0.35);
+  --kw-hero: #f4fbe4;
+  --kw-hero-line: rgba(18, 52, 59, 0.22);
+  --kw-hero-text: #12343b;
+  --kw-hero-muted: #46615b;
+  --kw-hero-accent: #3f7d1c;
+  --kw-syn-comment: #657a74;
+  --kw-syn-keyword: #3f7d1c;
+  --kw-syn-string: #8a5a00;
+  --kw-syn-number: #b0461b;
+  --kw-syn-function: #1c5d8a;
+  --kw-syn-punct: #566d68;
+  --kw-syn-annotation: #0d7267;
   --kw-chat: #f0f8dd;
   --kw-field: #ffffff;
   --kw-line: #d3e0c4;
@@ -33,11 +55,32 @@
   --ifm-color-primary-lightest: #54a425;
   --ifm-global-radius: 10px;
   --ifm-code-font-size: 90%;
-  --docusaurus-highlighted-code-line-bg: rgba(155, 211, 63, 0.17);
+  --docusaurus-highlighted-code-line-bg: rgba(155, 211, 63, 0.22);
 }
 
 html[data-theme='dark'] {
   --kw-code: #081c20;
+  --kw-code-text: #e4efd8;
+  --kw-panel: #081c20;
+  --kw-rule: #2b5159;
+  --kw-edge: rgba(155, 211, 63, 0.35);
+  --kw-tab: rgba(244, 251, 228, 0.06);
+  --kw-tab-text: #b9d2c9;
+  --kw-soft: rgba(244, 251, 228, 0.1);
+  --kw-link: #9bd33f;
+  --kw-shadow: 0 32px 64px -32px rgba(3, 20, 24, 0.55);
+  --kw-hero: #12343b;
+  --kw-hero-line: rgba(244, 251, 228, 0.3);
+  --kw-hero-text: #f4fbe4;
+  --kw-hero-muted: #b9d2c9;
+  --kw-hero-accent: #9bd33f;
+  --kw-syn-comment: #7fa198;
+  --kw-syn-keyword: #9bd33f;
+  --kw-syn-string: #e8b45a;
+  --kw-syn-number: #f29e74;
+  --kw-syn-function: #a9d6f5;
+  --kw-syn-punct: #9dbab1;
+  --kw-syn-annotation: #7fd8c0;
   --kw-chat: #123038;
   --kw-field: #17393f;
   --kw-line: #2b5159;
@@ -65,7 +108,10 @@ html[data-theme='dark'] {
 .menu__link--active:not(.menu__link--sublist) { background: var(--kw-green); color: var(--kw-deep); font-weight: 700; }
 .menu__list-item-collapsible .menu__link--sublist { font-family: var(--kw-display); font-weight: 800; }
 .theme-code-block .theme-code-block-highlighted-line { box-shadow: inset 3px 0 0 var(--kw-green); }
-.theme-code-block [class*='codeBlockTitle'] { background: var(--kw-code); color: #b9d2c9; border-bottom: 1px solid #2b5159; font-family: var(--ifm-font-family-monospace); }
+.theme-code-block [class*='codeBlockTitle'] { background: var(--kw-code); color: var(--kw-tab-text); border-bottom: 1px solid var(--kw-rule); font-family: var(--ifm-font-family-monospace); }
+
+/* A white block needs an edge on a white page. */
+:where(html[data-theme='light']) .theme-code-block { border: 1px solid var(--kw-rule); }
 
 .footer--dark { --ifm-footer-background-color: #12343b; --ifm-footer-color: #cfe0d6; --ifm-footer-link-color: #f4fbe4; }
 

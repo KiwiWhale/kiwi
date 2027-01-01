@@ -5,38 +5,38 @@
 
 /* One panel: what to look at on top, then the code and what it does in Discord. */
 .panel {
-  overflow: hidden; border: 1px solid rgba(155, 211, 63, 0.35); border-radius: 20px; background: var(--kw-code);
+  overflow: hidden; border: 1px solid var(--kw-edge); border-radius: 20px; background: var(--kw-code);
 }
 .picker {
-  display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.6rem; background: #081c20; scrollbar-width: none;
+  display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.6rem; background: var(--kw-panel); scrollbar-width: none;
 }
 .picker::-webkit-scrollbar { display: none; }
 .pick {
-  flex: none; padding: 0.5rem 0.9rem; border: 0; border-radius: 10px; background: rgba(244, 251, 228, 0.06);
-  color: #b9d2c9; font: 700 0.85rem var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
+  flex: none; padding: 0.5rem 0.9rem; border: 0; border-radius: 10px; background: var(--kw-tab);
+  color: var(--kw-tab-text); font: 700 0.85rem var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
 }
-.pick:hover { color: var(--kw-cream); }
+.pick:hover { color: var(--ifm-heading-color); }
 .pick:focus-visible { outline: 2px solid var(--kw-green); outline-offset: -2px; }
 .pick[aria-selected='true'] { background: var(--kw-green); color: var(--kw-deep); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); }
 .pair[hidden] { display: none; }
 .code { display: flex; flex-direction: column; min-width: 0; }
 .about {
-  margin: 0; padding: 0.5rem 1rem; border-bottom: 1px solid #2b5159; color: #b9d2c9; font-size: 0.85rem;
+  margin: 0; padding: 0.5rem 1rem; border-bottom: 1px solid var(--kw-rule); color: var(--kw-tab-text); font-size: 0.85rem;
   word-break: keep-all;
 }
-.about a { color: var(--kw-green); }
+.about a { color: var(--kw-link); }
 .scroll { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .bar {
   display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem 0.5rem 1rem;
-  border-bottom: 1px solid #2b5159; color: #b9d2c9; font: 0.8rem var(--ifm-font-family-monospace);
+  border-bottom: 1px solid var(--kw-rule); color: var(--kw-tab-text); font: 0.8rem var(--ifm-font-family-monospace);
 }
 .bar span { margin-right: auto; }
 .run, .reset {
   padding: 0.35rem 0.8rem; border: 0; border-radius: 9px; font: 700 0.82rem var(--ifm-font-family-base); cursor: pointer;
 }
 .run { background: var(--kw-green); color: var(--kw-deep); }
-.reset { background: rgba(244, 251, 228, 0.1); color: #f4fbe4; }
+.reset { background: var(--kw-soft); color: var(--ifm-heading-color); }
 .problem {
   margin: 0; padding: 0.6rem 1rem; background: #4a2320; color: #ffd9d2; font-size: 0.82rem; overflow-wrap: anywhere;
 }
@@ -81,12 +81,12 @@
 }
 
 @media (min-width: 997px) {
-  .picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; border-bottom: 1px solid #2b5159; }
+  .picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; border-bottom: 1px solid var(--kw-rule); }
   .pick { overflow: hidden; text-overflow: ellipsis; }
   /* Sized to the window and the same for every example, so the page itself does not need to scroll. */
   .pair { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: clamp(30rem, calc(100vh - 19rem), 40rem); }
   .code, .chat { min-height: 0; }
-  .code { border-right: 1px solid #2b5159; }
+  .code { border-right: 1px solid var(--kw-rule); }
   .scroll { overflow: auto; }
   .scroll > * { flex: none; min-height: 100%; }
   .chat { overflow: auto; }

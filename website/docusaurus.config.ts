@@ -4,17 +4,17 @@ import type {PrismTheme} from 'prism-react-renderer';
 import {version} from './package.json';
 
 const codeTheme: PrismTheme = {
-  plain: { color: '#e4efd8', backgroundColor: 'var(--kw-code)' },
+  plain: { color: 'var(--kw-code-text)', backgroundColor: 'var(--kw-code)' },
   styles: [
-    { types: ['comment'], style: { color: '#7fa198', fontStyle: 'italic' } },
-    { types: ['keyword', 'boolean'], style: { color: '#9bd33f' } },
-    { types: ['string', 'char', 'attr-value'], style: { color: '#e8b45a' } },
-    { types: ['number', 'constant'], style: { color: '#f29e74' } },
-    { types: ['function', 'attr-name'], style: { color: '#a9d6f5' } },
-    { types: ['punctuation', 'operator'], style: { color: '#9dbab1' } },
+    { types: ['comment'], style: { color: 'var(--kw-syn-comment)', fontStyle: 'italic' } },
+    { types: ['keyword', 'boolean'], style: { color: 'var(--kw-syn-keyword)' } },
+    { types: ['string', 'char', 'attr-value'], style: { color: 'var(--kw-syn-string)' } },
+    { types: ['number', 'constant'], style: { color: 'var(--kw-syn-number)' } },
+    { types: ['function', 'attr-name'], style: { color: 'var(--kw-syn-function)' } },
+    { types: ['punctuation', 'operator'], style: { color: 'var(--kw-syn-punct)' } },
     // After punctuation: Prism marks Java annotations as both.
-    { types: ['annotation', 'builtin'], style: { color: '#7fd8c0' } },
-    { types: ['class-name'], languages: ['java'], style: { color: '#7fd8c0' } },
+    { types: ['annotation', 'builtin'], style: { color: 'var(--kw-syn-annotation)' } },
+    { types: ['class-name'], languages: ['java'], style: { color: 'var(--kw-syn-annotation)' } },
   ],
 };
 

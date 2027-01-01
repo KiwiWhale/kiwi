@@ -1,27 +1,27 @@
 /* Mobile first: a row of examples, then what the user sees, then the code behind it. */
 .demo {
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'tabs' 'chat' 'code';
-  overflow: hidden; border: 1px solid rgba(155, 211, 63, 0.35); border-radius: 20px;
-  box-shadow: 0 32px 64px -32px rgba(3, 20, 24, 0.55); background: var(--kw-code);
+  overflow: hidden; border: 1px solid var(--kw-edge); border-radius: 20px;
+  box-shadow: var(--kw-shadow); background: var(--kw-code);
 }
 
 .tabs {
   grid-area: tabs; position: relative; display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.6rem;
-  background: #081c20; scroll-snap-type: x proximity; scrollbar-width: none;
+  background: var(--kw-panel); scroll-snap-type: x proximity; scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
-  flex: none; padding: 0.5rem 0.9rem; border: 0; border-radius: 10px; background: rgba(244, 251, 228, 0.06);
-  color: #b9d2c9; font: 700 0.85rem var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
+  flex: none; padding: 0.5rem 0.9rem; border: 0; border-radius: 10px; background: var(--kw-tab);
+  color: var(--kw-tab-text); font: 700 0.85rem var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
   scroll-snap-align: center;
 }
 .tab::before { content: '#'; margin-right: 0.4rem; opacity: 0.55; }
-.tab:hover { color: var(--kw-cream); }
+.tab:hover { color: var(--ifm-heading-color); }
 .tab:focus-visible { outline: 2px solid var(--kw-green); outline-offset: -2px; }
 .tab[aria-selected='true'] { background: var(--kw-green); color: var(--kw-deep); }
 
 .code { grid-area: code; display: flex; flex-direction: column; min-width: 0; }
-.code > div { display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; }
+.code > div { display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
 .code > div > div:last-child { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .code pre { flex: 1; min-height: 0; margin: 0; overflow: hidden auto; font-size: 0.68rem; line-height: 1.65; }
 /* Wrapped rather than cut off: nothing should hide behind a sideways scroll on a phone. */
@@ -101,10 +101,10 @@
   }
   .tabs {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; padding: 0.7rem;
-    border-bottom: 1px solid #2b5159;
+    border-bottom: 1px solid var(--kw-rule);
   }
   .tab { overflow: hidden; padding-inline: 0.4rem; text-overflow: ellipsis; }
-  .code { min-height: 0; border-right: 1px solid #2b5159; }
+  .code { min-height: 0; border-right: 1px solid var(--kw-rule); }
   /* The type shrinks a little on a short window, so that the longest sample still fits. */
   .code pre { font-size: clamp(0.7rem, calc((100vh - 16rem) / 45), 0.8rem); line-height: 1.5; scrollbar-width: none; }
   .code pre::-webkit-scrollbar { display: none; }
