@@ -1,12 +1,14 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
 import io.github.kiwiwhale.kiwi.discord.context.TextContext
 import io.github.kiwiwhale.kiwi.discord.context.stream
-import io.github.kiwiwhale.kiwi.discord.context.toMessage
+import io.github.kiwiwhale.kiwi.discord.context.toMessages
 import io.github.kiwiwhale.kiwi.discord.entity.parseMember
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
@@ -44,7 +46,7 @@ internal class TextDispatcher(
             parsed.copy(permissions = granted.orEmpty().fold(0L) { all, p -> all or p.bit })
         }
         val context = TextContext(message, member, client, application.translations, clicks)
-        var unlock: (() -> Unit)? = null
+        var unlock: (suspend () -> Unit)? = null
         try {
             gatekeeper.refusal(context, "text:${definition.handler.name}", definition.guards)?.let {
                 context.reply(it)
@@ -64,17 +66,18 @@ internal class TextDispatcher(
             }
             val confirm = definition.guards.confirm
             if (confirm != null && !context.confirm(confirm.question, confirm.yes, confirm.no)) return
-            val inTime = within(definition.guards.timeout) {
+            val inTime = within(application.time, definition.guards.timeout) {
                 val result = definition.handler.call(arguments)
                 if (result is Flow<*>) context.stream(result, config.streamInterval)
-                else toMessage(result)?.let { context.reply(it) }
+                else toMessages(result).forEach { context.reply(it) }
             }
             if (!inTime) context.reply(application.translations.find("kiwi.timeout", null) ?: config.messages.timeout)
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             recovery.recover(context, e)
         } finally {
-            unlock?.invoke()
+            // Also when the bot is stopping, so that the lock isn't left behind.
+            withContext(NonCancellable) { unlock?.invoke() }
         }
     }
 }

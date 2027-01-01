@@ -78,7 +78,7 @@ internal class JdkTransport(private val baseUrl: String, private val token: Stri
         if (form.isEmpty()) {
             part("name=\"payload_json\"", "application/json", payload.toByteArray())
             files.forEachIndexed { index, file ->
-                part("name=\"files[$index]\"; filename=\"${file.name}\"", "application/octet-stream", file.content)
+                part("name=\"files[$index]\"; filename=\"${file.name}\"", file.contentType, file.content)
             }
         } else {
             form.forEach { [name, value] -> part("name=\"$name\"", "text/plain; charset=utf-8", value.toByteArray()) }

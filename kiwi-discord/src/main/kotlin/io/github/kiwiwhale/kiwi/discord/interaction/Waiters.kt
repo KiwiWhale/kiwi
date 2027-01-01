@@ -1,12 +1,12 @@
 package io.github.kiwiwhale.kiwi.discord.interaction
 
+import io.github.kiwiwhale.kiwi.time.KiwiTime
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration
 
 /** Coroutines suspended until a matching click or event arrives. */
-internal class Waiters<T : Any> {
+internal class Waiters<T : Any>(private val time: () -> KiwiTime = { KiwiTime.System }) {
     inner class Pending(private val matches: (T) -> Boolean) {
         private val result = CompletableDeferred<T>()
 
@@ -17,7 +17,9 @@ internal class Waiters<T : Any> {
         }
 
         suspend fun await(timeout: Duration): T? = try {
-            withTimeoutOrNull(timeout) { result.await() }
+            var found: T? = null
+            time().within(timeout) { found = result.await() }
+            found
         } finally {
             waiting.remove(this)
         }

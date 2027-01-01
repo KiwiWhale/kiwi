@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
+import io.github.kiwiwhale.kiwi.discord.message.splitMessage
 import io.github.kiwiwhale.kiwi.discord.bot.BotMessages
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import io.github.kiwiwhale.kiwi.discord.message.Embed
@@ -14,6 +15,11 @@ internal fun toMessage(result: Any?): OutgoingMessage? = when (result) {
     is Embed -> message { embed(result) }
     else -> null
 }
+
+/** Like [toMessage], with a long text as several messages. */
+internal fun toMessages(result: Any?): List<OutgoingMessage> =
+    if (result is String && result.length > 2000) splitMessage(result).map { message { content = it } }
+    else listOfNotNull(toMessage(result))
 
 /** The texts kiwi itself shows. A lang file wins over [BotMessages], so each user can get their own language. */
 internal class Replies(private val translations: Translations, val messages: BotMessages) {

@@ -1,6 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
+import io.github.kiwiwhale.kiwi.discord.context.toMessages
 import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.time.KiwiTime
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.command.Guards
 import io.github.kiwiwhale.kiwi.discord.command.InvalidOption
@@ -21,17 +23,12 @@ import kotlin.time.TimeSource
 private val BUTTONS = setOf(2, 26)
 
 /** Runs [block], cancelling it after [limit]. False when it was cancelled for that. */
-internal suspend fun within(limit: Duration?, block: suspend () -> Unit): Boolean {
+internal suspend fun within(time: KiwiTime, limit: Duration?, block: suspend () -> Unit): Boolean {
     if (limit == null) {
         block()
         return true
     }
-    var done = false
-    withTimeoutOrNull(limit) {
-        block()
-        done = true
-    }
-    return done
+    return time.within(limit, block)
 }
 
 /** Routes an interaction to its command, component, modal or autocomplete handler. */
@@ -47,8 +44,8 @@ internal class InteractionDispatcher(
     private val log: Log,
 ) {
     val interceptors = ArrayList<Interceptor>()
-    val clicks = Waiters<ComponentContext>()
-    val submits = Waiters<ModalContext>()
+    val clicks = Waiters<ComponentContext> { application.time }
+    val submits = Waiters<ModalContext> { application.time }
 
     /** Set once Discord has said who the bot is. */
     var applicationId = ""
@@ -177,7 +174,7 @@ internal class InteractionDispatcher(
         val first = context.responder
         val began = TimeSource.Monotonic.markNow()
         var outcome = "ok"
-        var unlock: (() -> Unit)? = null
+        var unlock: (suspend () -> Unit)? = null
         try {
             coroutineScope {
                 val timer = launch {
@@ -218,7 +215,7 @@ internal class InteractionDispatcher(
                     }
                 }
                 val chain = interceptors.foldRight(handler) { interceptor, next -> { interceptor(context, next) } }
-                val inTime = within(guards.timeout) {
+                val inTime = within(application.time, guards.timeout) {
                     val result = chain()
                     if (result is Flow<*>) {
                         context.stream(result, config.streamInterval) {
@@ -230,7 +227,7 @@ internal class InteractionDispatcher(
                     } else {
                         timer.cancel()
                         timer.join()
-                        toMessage(result)?.let { context.responder.reply(it) }
+                        toMessages(result).forEach { context.responder.reply(it) }
                     }
                 }
                 timer.cancel()
@@ -253,7 +250,8 @@ internal class InteractionDispatcher(
             outcome = "error"
             recovery.recover(context, e)
         } finally {
-            unlock?.invoke()
+            // Also when the bot is stopping, so that the lock isn't left behind.
+            withContext(NonCancellable) { unlock?.invoke() }
             val labels = arrayOf("type" to counted.first, "name" to counted.second)
             application.metrics.count("kiwi_interactions_total", *labels, "outcome" to outcome)
             application.metrics.time("kiwi_interaction_seconds", began.elapsedNow(), *labels)

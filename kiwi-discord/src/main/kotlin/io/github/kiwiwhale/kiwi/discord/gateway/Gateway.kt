@@ -39,9 +39,11 @@ internal class Gateway(
     private val compress: Boolean = false,
     private val identifyGate: IdentifyGate = IdentifyGate(),
     private val timing: GatewayTiming = GatewayTiming(),
+    private val etf: Boolean = false,
 ) {
     private sealed interface Frame {
         data class Text(val payload: String) : Frame
+        class Binary(val payload: ByteArray) : Frame
         data class Closed(val code: Int, val reason: String) : Frame
     }
 
@@ -114,7 +116,7 @@ internal class Gateway(
         val base = (if (sessionId != null) resumeUrl ?: url else url).trimEnd('/')
         val socket = client.newWebSocketBuilder()
             .connectTimeout(Duration.ofSeconds(15))
-            .buildAsync(URI.create("$base/?v=10&encoding=json" + if (compress) "&compress=zlib-stream" else ""), listener(frames))
+            .buildAsync(URI.create("$base/?v=10&encoding=${if (etf) "etf" else "json"}" + if (compress) "&compress=zlib-stream" else ""), listener(frames))
             .await()
         var stopping = false
         // The limit is per connection.
@@ -137,7 +139,7 @@ internal class Gateway(
     private suspend fun session(socket: WebSocket, frames: Channel<Frame>) = coroutineScope {
         var acknowledged = true
         val first = withTimeoutOrNull(timing.helloTimeoutMillis) { frames.receive() } ?: return@coroutineScope
-        val hello = (first as? Frame.Text)?.let { Json.parseToJsonElement(it.payload) as JsonObject }
+        val hello = read(first)
         if (hello == null || hello.int("op") != 10) {
             if (first is Frame.Closed) closed(first)
             return@coroutineScope
@@ -169,7 +171,7 @@ internal class Gateway(
                     closed(frame)
                     break
                 }
-                val payload = Json.parseToJsonElement((frame as Frame.Text).payload) as JsonObject
+                val payload = read(frame) ?: continue
                 payload.int("s")?.let { sequence = it }
                 val op = payload.int("op")
                 if (op == 0) dispatch(payload.string("t"), payload.obj("d") ?: JsonObject(emptyMap()))
@@ -188,6 +190,12 @@ internal class Gateway(
         } finally {
             heartbeat.cancel()
         }
+    }
+
+    private fun read(frame: Frame): JsonObject? = when (frame) {
+        is Frame.Text -> Json.parseToJsonElement(frame.payload) as JsonObject
+        is Frame.Binary -> Etf.decode(frame.payload) as JsonObject
+        is Frame.Closed -> null
     }
 
     private fun dispatch(type: String, data: JsonObject) {
@@ -260,10 +268,13 @@ internal class Gateway(
         val payload = buildJsonObject {
             put("op", op)
             put("d", data)
-        }.toString()
+        }
         // Heartbeats never wait: a late one looks like a dead connection.
         if (op != 1) limiter.acquire()
-        sending.withLock { socket.sendText(payload, true).await() }
+        sending.withLock {
+            if (etf) socket.sendBinary(ByteBuffer.wrap(Etf.encode(payload)), true).await()
+            else socket.sendText(payload.toString(), true).await()
+        }
     }
 
     private fun listener(frames: Channel<Frame>) = object : WebSocket.Listener {
@@ -277,7 +288,10 @@ internal class Gateway(
             val chunk = ByteArray(data.remaining()).also(data::get)
             compressed.write(chunk)
             val bytes = if (last) compressed.toByteArray() else null
-            if (bytes != null && bytes.takeLast(4) == FLUSH) {
+            if (bytes != null && !compress) {
+                compressed.reset()
+                frames.trySend(Frame.Binary(bytes))
+            } else if (bytes != null && bytes.takeLast(4) == FLUSH) {
                 compressed.reset()
                 frames.trySend(inflate(bytes))
             }
@@ -295,7 +309,7 @@ internal class Gateway(
                     if (count == 0) break
                     out.write(block, 0, count)
                 }
-                Frame.Text(out.toString(Charsets.UTF_8))
+                if (etf) Frame.Binary(out.toByteArray()) else Frame.Text(out.toString(Charsets.UTF_8))
             } catch (e: DataFormatException) {
                 Frame.Closed(4000, "bad compressed data")
             }

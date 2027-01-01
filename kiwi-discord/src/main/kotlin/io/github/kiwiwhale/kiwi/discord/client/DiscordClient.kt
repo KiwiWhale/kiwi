@@ -1,5 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.client
 
+import io.github.kiwiwhale.kiwi.discord.entity.Intent
+import io.github.kiwiwhale.kiwi.time.KiwiTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,7 +56,10 @@ class DiscordClient internal constructor(internal val rest: RestClient) :
 
     internal lateinit var store: Store
 
-    internal val directReplies = Waiters<Message>()
+    internal var time: KiwiTime = KiwiTime.System
+    internal val directReplies = Waiters<Message> { time }
+    internal val channelReplies = Waiters<Message> { time }
+    internal var intents: Set<Intent> = emptySet()
 
     /** Any endpoint that has no helper yet. */
     suspend fun request(method: String, path: String, body: JsonElement? = null): JsonElement? =

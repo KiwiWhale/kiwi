@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.message
 
+import java.util.Base64
 import io.github.kiwiwhale.kiwi.KiwiException
 import kotlinx.serialization.json.*
 import java.nio.file.Path
@@ -36,6 +37,8 @@ class MessageBuilder : LayoutBuilder() {
     private val mentionUsers = LinkedHashSet<String>()
     private val mentionRoles = LinkedHashSet<String>()
     private val files = ArrayList<Upload>()
+    private var voice: OggOpus? = null
+    private var waveform = ByteArray(0)
     private var poll: JsonObject? = null
 
     /** A vote with 1 to 10 answers that closes after [duration]. */
@@ -64,6 +67,21 @@ class MessageBuilder : LayoutBuilder() {
             put("components", buildJsonArray { children.forEach { add(it) } })
         })
     }
+
+    /**
+     * Makes this a voice message from Ogg Opus audio. It can't carry anything else, and can't be edited.
+     * [waveform] is up to 256 loudness values; one is estimated from the audio when left out.
+     */
+    fun voiceMessage(ogg: ByteArray, waveform: ByteArray? = null) {
+        if (voice != null) throw KiwiException("A message holds one voice recording")
+        val audio = OggOpus.read(ogg)
+        if (waveform != null && waveform.size !in 1..256) throw KiwiException("A waveform has 1 to 256 values")
+        voice = audio
+        this.waveform = waveform ?: audio.waveform()
+        files += Upload("voice-message.ogg", ogg, null).also { it.contentType = "audio/ogg" }
+    }
+
+    fun voiceMessage(path: Path) = voiceMessage(path.readBytes())
 
     /** Show it inside an embed or gallery with `attachment://name`. */
     fun file(name: String, content: ByteArray, description: String? = null) {
@@ -96,14 +114,17 @@ class MessageBuilder : LayoutBuilder() {
 
     internal fun build(): OutgoingMessage {
         validate()
+        val recording = voice
         val json = buildJsonObject {
-            if (layout) {
+            if (recording != null) {
+                put("flags", VOICE_MESSAGE_FLAG)
+            } else if (layout) {
                 put("flags", COMPONENTS_V2_FLAG)
             } else {
                 put("content", limit(content.orEmpty(), 2000, "Content"))
                 putJsonArray("embeds") { embeds.forEach { add(it.json) } }
             }
-            putJsonArray("components") { components.forEach { add(it) } }
+            if (recording == null) putJsonArray("components") { components.forEach { add(it) } }
             poll?.let { put("poll", it) }
             // Left out when there are no files, so editing a message keeps the ones it has.
             if (files.isNotEmpty()) putJsonArray("attachments") {
@@ -112,6 +133,10 @@ class MessageBuilder : LayoutBuilder() {
                         put("id", index)
                         put("filename", file.name)
                         file.description?.let { put("description", it) }
+                        if (recording != null) {
+                            put("duration_secs", recording.seconds)
+                            put("waveform", Base64.getEncoder().encodeToString(waveform))
+                        }
                     }
                 }
             }
@@ -125,6 +150,9 @@ class MessageBuilder : LayoutBuilder() {
     }
 
     private fun validate() {
+        if (voice != null && (content != null || embeds.isNotEmpty() || components.isNotEmpty() ||
+                poll != null || files.size > 1)
+        ) throw KiwiException("A voice message can't carry text, embeds, components, a poll or other files")
         if (embeds.size > 10) throw KiwiException("A message has at most 10 embeds")
         if (layout) {
             if (content != null || embeds.isNotEmpty() || poll != null) {

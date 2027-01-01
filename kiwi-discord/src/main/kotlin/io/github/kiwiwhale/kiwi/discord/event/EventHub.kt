@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.event
 
+import io.github.kiwiwhale.kiwi.time.KiwiTime
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.di.Handler
 import io.github.kiwiwhale.kiwi.discord.action.CurrentClient
@@ -24,12 +25,17 @@ import kotlin.time.Duration
 import kotlinx.coroutines.channels.Channel as Queue
 
 /** Hands events to subscribers, open flows and whoever is waiting for one. */
-internal class EventHub(private val client: DiscordClient, private val cache: Cache, private val log: Log) {
+internal class EventHub(
+    private val client: DiscordClient,
+    private val cache: Cache,
+    private val log: Log,
+    time: () -> KiwiTime,
+) {
     private class Subscription(val type: KClass<*>, val name: String, val block: suspend (DiscordEvent) -> Unit)
 
     private val subscriptions = ArrayList<Subscription>()
     private val streams = CopyOnWriteArrayList<SendChannel<DiscordEvent>>()
-    private val waiters = Waiters<DiscordEvent>()
+    private val waiters = Waiters<DiscordEvent>(time)
 
     val types: List<KClass<*>> get() = subscriptions.map { it.type }
 

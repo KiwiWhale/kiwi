@@ -60,10 +60,14 @@ internal class Responder(
                 if (ephemeral && !deferredEphemeral) {
                     throw KiwiException("The reply was already deferred publicly. Add @Ephemeral to the handler.")
                 }
-                rest.request("PATCH", original, message.editJson, message.files)
-                delivered++
                 state = State.REPLIED
-                original
+                // A message can't be edited into a voice message, so it is sent as its own.
+                if (message.isVoiceMessage) followUpNow(message.json.withFlags(ephemeral), message.files)
+                else {
+                    rest.request("PATCH", original, message.editJson, message.files)
+                    delivered++
+                    original
+                }
             }
             State.DEFERRED_UPDATE, State.REPLIED -> followUpNow(message.json.withFlags(ephemeral), message.files)
         }

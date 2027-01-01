@@ -26,12 +26,12 @@ class GatewayTest {
         helloTimeoutMillis = 2_000, backoffMillis = 10, maxBackoffMillis = 50, invalidSessionMillis = 10L..20L,
     )
 
-    private fun gateway(compress: Boolean = false, block: suspend CoroutineScope.(Session) -> Unit) = runBlocking {
+    private fun gateway(compress: Boolean = false, etf: Boolean = false, block: suspend CoroutineScope.(Session) -> Unit) = runBlocking {
         FakeGateway().use { server ->
             val events = Channel<String>(Channel.UNLIMITED)
             val gateway = Gateway(
                 server.url, Identity("secret", 513, 0, 1), null, { name, _ -> events.trySend(name) }, compress,
-                IdentifyGate(spacingMillis = 0), timing,
+                IdentifyGate(spacingMillis = 0), timing, etf,
             )
             coroutineScope {
                 val running = launch(Dispatchers.Default) { gateway.run() }
@@ -67,6 +67,18 @@ class GatewayTest {
         connection.ready("abc", server.url)
         withTimeout(5_000) { gateway.ready.await() }
         return connection
+    }
+
+    @Test
+    fun speaksEtfPlainAndCompressed() {
+        for (compress in listOf(false, true)) gateway(compress, etf = true) { session ->
+            val connection = session.connected()
+            assertEquals("READY", session.events.receive())
+            connection.send("""{"op":1,"d":null}""")
+            val beat = connection.receive().json()
+            assertEquals(1, beat.op)
+            assertEquals("1", beat.getValue("d").jsonPrimitive.content)
+        }
     }
 
     @Test

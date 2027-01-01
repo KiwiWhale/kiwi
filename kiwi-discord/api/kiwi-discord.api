@@ -430,6 +430,7 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordConfig {
 	public final fun getCompress ()Z
 	public final fun getDevGuild ()Ljava/lang/String;
 	public final fun getErrorChannel ()Ljava/lang/String;
+	public final fun getEtf ()Z
 	public final fun getGatewayUrl ()Ljava/lang/String;
 	public final fun getHelpCommand ()Z
 	public final fun getIntents ()Ljava/util/Set;
@@ -458,6 +459,7 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordConfig {
 	public final fun setCompress (Z)V
 	public final fun setDevGuild (Ljava/lang/String;)V
 	public final fun setErrorChannel (Ljava/lang/String;)V
+	public final fun setEtf (Z)V
 	public final fun setGatewayUrl (Ljava/lang/String;)V
 	public final fun setHelpCommand (Z)V
 	public final fun setLeaveWhenAlone (Z)V
@@ -1762,6 +1764,10 @@ public final class io/github/kiwiwhale/kiwi/discord/context/CallContextKt {
 }
 
 public abstract class io/github/kiwiwhale/kiwi/discord/context/ChatContext : io/github/kiwiwhale/kiwi/discord/context/CallContext {
+	public final fun ask-8Mi8wO0 (Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ask-8Mi8wO0$default (Lio/github/kiwiwhale/kiwi/discord/context/ChatContext;Ljava/lang/String;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun ask-gwCluXo (Ljava/lang/String;Ljava/lang/String;IJLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ask-gwCluXo$default (Lio/github/kiwiwhale/kiwi/discord/context/ChatContext;Ljava/lang/String;Ljava/lang/String;IJLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun awaitComponent-dWUq8MI ([Ljava/lang/String;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun awaitComponent-dWUq8MI$default (Lio/github/kiwiwhale/kiwi/discord/context/ChatContext;[Ljava/lang/String;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun choose-1Y68eR8 (Ljava/lang/String;[Ljava/lang/String;JZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -4236,6 +4242,9 @@ public final class io/github/kiwiwhale/kiwi/discord/message/MessageBuilder : io/
 	public static synthetic fun poll-dWUq8MI$default (Lio/github/kiwiwhale/kiwi/discord/message/MessageBuilder;Ljava/lang/String;JZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun setContent (Ljava/lang/String;)V
 	public final fun setEphemeral (Z)V
+	public final fun voiceMessage (Ljava/nio/file/Path;)V
+	public final fun voiceMessage ([B[B)V
+	public static synthetic fun voiceMessage$default (Lio/github/kiwiwhale/kiwi/discord/message/MessageBuilder;[B[BILjava/lang/Object;)V
 }
 
 public final class io/github/kiwiwhale/kiwi/discord/message/MessageBuilderKt {
@@ -4312,6 +4321,11 @@ public final class io/github/kiwiwhale/kiwi/discord/message/SelectBuilder {
 	public fun <init> ()V
 	public final fun option (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
 	public static synthetic fun option$default (Lio/github/kiwiwhale/kiwi/discord/message/SelectBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class io/github/kiwiwhale/kiwi/discord/message/SplitKt {
+	public static final fun splitMessage (Ljava/lang/String;I)Ljava/util/List;
+	public static synthetic fun splitMessage$default (Ljava/lang/String;IILjava/lang/Object;)Ljava/util/List;
 }
 
 public final class io/github/kiwiwhale/kiwi/discord/message/ThumbnailSize : java/lang/Enum {

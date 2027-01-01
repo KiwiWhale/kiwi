@@ -76,6 +76,9 @@ class DiscordConfig {
 
     /** Has Discord compress the gateway connection. */
     var compress: Boolean = true
+
+    /** Talks to the gateway in Erlang's binary format, which is smaller than JSON. Also `discord.etf`. */
+    var etf: Boolean = false
     var apiUrl: String = "https://discord.com/api/v10"
     var gatewayUrl: String? = null
     val messages: BotMessages = BotMessages()
@@ -111,6 +114,7 @@ internal fun DiscordConfig.forWorker() = DiscordConfig().also { worker ->
     worker.status = status
     worker.shards = shards
     worker.compress = compress
+    worker.etf = etf
     worker.messageCacheSize = 0
     worker.apiUrl = apiUrl
     worker.gatewayUrl = gatewayUrl

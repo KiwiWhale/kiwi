@@ -1,6 +1,8 @@
 package gatewaytest
 
+import io.github.kiwiwhale.kiwi.discord.gateway.Etf
 import kotlinx.coroutines.channels.Channel
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.withTimeout
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -14,7 +16,7 @@ import kotlin.concurrent.thread
 
 /** Just enough of a WebSocket server to play Discord's side of the gateway. */
 class FakeGateway : AutoCloseable {
-    class Connection(private val socket: Socket, private val compress: Boolean) {
+    class Connection(private val socket: Socket, private val compress: Boolean, private val etf: Boolean) {
         val received = Channel<String>(Channel.UNLIMITED)
         private val input = DataInputStream(socket.getInputStream().buffered())
         private val output: OutputStream = socket.getOutputStream()
@@ -24,10 +26,11 @@ class FakeGateway : AutoCloseable {
 
         @Synchronized
         fun send(text: String) {
-            if (!compress) return frame(0x1, text.toByteArray())
+            val data = if (etf) Etf.encode(Json.parseToJsonElement(text)) else text.toByteArray()
+            if (!compress) return frame(if (etf) 0x2 else 0x1, data)
             val out = ByteArrayOutputStream()
             val block = ByteArray(4096)
-            deflater.setInput(text.toByteArray())
+            deflater.setInput(data)
             do {
                 val count = deflater.deflate(block, 0, block.size, Deflater.SYNC_FLUSH)
                 out.write(block, 0, count)
@@ -66,7 +69,8 @@ class FakeGateway : AutoCloseable {
                     val payload = ByteArray(length.toInt()).also(input::readFully)
                     for (i in payload.indices) payload[i] = (payload[i].toInt() xor mask[i % 4].toInt()).toByte()
                     if (opcode == 0x8) break
-                    if (opcode == 0x1) received.trySend(String(payload))
+                    if (opcode == 0x1 && !etf) received.trySend(String(payload))
+                    if (opcode == 0x2 && etf) received.trySend(Etf.decode(payload).toString())
                 }
             }
             runCatching { socket.close() }
@@ -102,7 +106,8 @@ class FakeGateway : AutoCloseable {
             ("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
                 "Sec-WebSocket-Accept: $accept\r\n\r\n").toByteArray(),
         )
-        val connection = Connection(socket, compress = "compress=zlib-stream" in head.lines().first())
+        val request = head.lines().first()
+        val connection = Connection(socket, "compress=zlib-stream" in request, "encoding=etf" in request)
         connections.trySend(connection)
         return connection
     }

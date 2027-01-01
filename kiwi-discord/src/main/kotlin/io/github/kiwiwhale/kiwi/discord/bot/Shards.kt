@@ -69,7 +69,7 @@ internal class Shards(
             val identity = Identity(token, intents, shard, shards)
             val presence = if (config.activity == null && config.status == Status.ONLINE) null
             else presenceJson(config.activity, config.activityType, config.status)
-            val gateway = Gateway(url, identity, presence, receive, config.compress, gate)
+            val gateway = Gateway(url, identity, presence, receive, config.compress, gate, etf = config.etf)
             gateways[shard] = gateway
             application.metrics.gauge("kiwi_gateway_latency_seconds", "shard" to "$label$shard") {
                 gateway.latencyNanos?.let { it / 1e9 }

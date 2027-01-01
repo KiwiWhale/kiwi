@@ -38,6 +38,7 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
             settings["discord.owners"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.let(owners::addAll)
             settings["discord.leaveWhenAlone"]?.let { leaveWhenAlone = it.toBoolean() }
+            settings["discord.etf"]?.let { etf = it.toBoolean() }
             settings["discord.aloneAfter"]?.ifBlank { null }?.let { aloneAfter = Duration.parse(it) }
             configure()
         }

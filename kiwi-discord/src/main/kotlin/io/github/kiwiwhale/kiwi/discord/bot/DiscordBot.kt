@@ -1,5 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
+import io.github.kiwiwhale.kiwi.store.Leases
+import io.github.kiwiwhale.kiwi.store.MemoryLeases
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.di.Handler
@@ -57,14 +59,21 @@ class DiscordBot internal constructor(
 ) : PluginInstance {
     private val log = Log("kiwi.discord")
     private val rest = RestClient(transport)
-    val client = DiscordClient(rest).also { it.translations = application.translations }
+    val client = DiscordClient(rest).also {
+        it.translations = application.translations
+        it.time = application.time
+        it.intents = config.intents
+    }
 
     /** Servers, channels, roles and members as last reported by the gateway. */
     val cache = Cache(config.cacheSettings).also { client.cache = it }
 
     private val checks = HashMap<KClass<out Annotation>, GuardCheck<Annotation>>()
     private val replies = Replies(application.translations, config.messages)
-    private val gatekeeper = Gatekeeper(config.owners, cache, replies, checks)
+    private val memoryLeases = MemoryLeases { application.time }
+    private val gatekeeper = Gatekeeper(config.owners, cache, replies, checks) {
+        application.container.find(Leases::class) as Leases? ?: memoryLeases
+    }
     private val recovery = Recovery(replies)
     val panels = Panels(client, cache)
 
@@ -77,7 +86,7 @@ class DiscordBot internal constructor(
     /** The `@Variable` and `@Options` functions. */
     val variables = Variables(cache)
     private val errors = config.errorChannel?.takeIf { workerNumber == 0 }?.let { ErrorReports(client, it, token) }
-    private val hub = EventHub(client, cache, log)
+    private val hub = EventHub(client, cache, log) { application.time }
     private val registry = HandlerRegistry(application, hub, recovery, panels, variables, checks)
     private val interactions =
         InteractionDispatcher(application, config, client, rest, registry, gatekeeper, replies, recovery, log)
@@ -367,6 +376,7 @@ class DiscordBot internal constructor(
             if (event is MessageCreate && event.message.guildId == null && event.message.author?.bot == false) {
                 client.directReplies.offerAll(event.message)
             }
+            if (event is MessageCreate && event.message.author?.bot == false) client.channelReplies.offer(event.message)
             publish(event)
         }
     }

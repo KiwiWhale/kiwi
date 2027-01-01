@@ -8,8 +8,10 @@ import io.github.kiwiwhale.kiwi.discord.context.Replies
 import io.github.kiwiwhale.kiwi.discord.entity.Member
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
-import java.util.concurrent.ConcurrentHashMap
+import io.github.kiwiwhale.kiwi.store.Leases
 import kotlin.reflect.KClass
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /** Decides whether a caller may run a handler, and keeps the cooldowns. */
 internal class Gatekeeper(
@@ -17,15 +19,17 @@ internal class Gatekeeper(
     private val cache: Cache,
     private val replies: Replies,
     private val checks: Map<KClass<out Annotation>, GuardCheck<Annotation>>,
+    private val leases: () -> Leases,
 ) {
-    private val cooldowns = ConcurrentHashMap<String, Long>()
-    private val locks = ConcurrentHashMap.newKeySet<String>()
-
     /** Takes the lock of a handler that has one and returns how to give it back, or null when it is taken. */
-    fun lock(context: CallContext, key: String, guards: Guards): (() -> Unit)? {
+    suspend fun lock(context: CallContext, key: String, guards: Guards): (suspend () -> Unit)? {
         val name = guards.lock ?: return {}
-        val held = "${name.ifEmpty { key }}:${context.user.id}"
-        return if (locks.add(held)) ({ val _ = locks.remove(held) }) else null
+        val held = "lock:${name.ifEmpty { key }}:${context.user.id}"
+        val store = leases()
+        // It runs out by itself if the process dies while holding it.
+        val longest = maxOf(guards.timeout ?: Duration.ZERO, 15.minutes)
+        if (store.take(held, longest).isPositive()) return null
+        return { store.release(held) }
     }
 
     /** Why not, or null to go ahead. */
@@ -75,17 +79,9 @@ internal class Gatekeeper(
 
         // Last, so that someone who is turned away doesn't use up their cooldown.
         val cooldown = guards.cooldown ?: return null
-        val now = System.nanoTime()
-        var left = 0L
-        cooldowns.compute("$key:${context.user.id}") { _, until ->
-            if (until != null && until > now) {
-                left = until - now
-                until
-            } else now + cooldown.inWholeNanoseconds
-        }
-        if (cooldowns.size > 10_000) cooldowns.values.removeIf { it <= now }
-        if (left <= 0) return null
-        val wait = (left + 999_999_999) / 1_000_000_000
+        val left = leases().take("cooldown:$key:${context.user.id}", cooldown)
+        if (!left.isPositive()) return null
+        val wait = (left.inWholeMilliseconds + 999) / 1000
         return replies.find(interaction, "cooldown", "seconds" to wait) ?: replies.messages.cooldown(wait)
     }
 

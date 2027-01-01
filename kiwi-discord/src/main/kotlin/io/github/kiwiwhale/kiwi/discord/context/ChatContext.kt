@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
+import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.form.enumTitle
 import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
@@ -35,6 +36,43 @@ abstract class ChatContext internal constructor() : CallContext {
             throw e
         }
         return pending.await(timeout)
+    }
+
+    /**
+     * Sends [question] and waits for this user's next message in the channel. null when not answered in time.
+     * In a server this needs the GUILD_MESSAGES and MESSAGE_CONTENT intents.
+     */
+    suspend fun ask(question: String, timeout: Duration = 1.minutes): String? {
+        val channel = channelId ?: throw KiwiException("There is no channel to ask in")
+        val wanted = if (guildId == null) emptyList() else listOf(Intent.GUILD_MESSAGES, Intent.MESSAGE_CONTENT)
+        val missing = wanted.filter { it !in client.intents }
+        if (missing.isNotEmpty()) throw KiwiException("ask needs these intents: ${missing.joinToString()}")
+        val userId = user.id
+        // Registered first, so that a quick answer isn't missed.
+        val answer = client.channelReplies.expect { it.channelId == channel && it.author?.id == userId }
+        try {
+            post(message { content = question })
+        } catch (e: Throwable) {
+            answer.cancel()
+            throw e
+        }
+        return answer.await(timeout)?.content
+    }
+
+    /**
+     * Asks until [parse] accepts the answer, up to [tries] times, showing [retry] after a wrong one.
+     * `ask("How old are you?", retry = "A number, please.") { it.toIntOrNull() }`
+     */
+    suspend fun <T : Any> ask(
+        question: String, retry: String = question, tries: Int = 3, timeout: Duration = 1.minutes,
+        parse: (String) -> T?,
+    ): T? {
+        var prompt = question
+        repeat(tries) {
+            parse(ask(prompt, timeout) ?: return null)?.let { return it }
+            prompt = retry
+        }
+        return null
     }
 
     /**
