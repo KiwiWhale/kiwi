@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
@@ -32,6 +33,12 @@ class KiwiTestBot(val application: Application, val discord: FakeDiscord) {
         found
     }
     val bot: DiscordBot = application.plugin(Discord)
+
+    /** The clock of the bot under test. It stands still until [advance]. */
+    val time: ManualTime get() = application.time as? ManualTime ?: error("Start the test with kiwiTimeTest")
+
+    /** Runs whatever falls due in [duration]: `@Every`, `@Task`, cooldowns and `@Timeout`. */
+    suspend fun advance(duration: Duration) = time.advance(duration)
 
     inline fun <reified T : Any> component(): T = application.container.get<T>()
 

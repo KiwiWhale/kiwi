@@ -22,6 +22,20 @@ fun kiwiTest(
     else Quiet.during { run(root, configuration, setup, block) }
 }
 
+/** [kiwiTest] with a clock that stands still until the test calls `advance`. */
+inline fun <reified T : Any> kiwiTimeTest(
+    configuration: Map<String, String> = emptyMap(),
+    noinline setup: DiscordConfig.() -> Unit = {},
+    noinline block: suspend KiwiTestBot.() -> Unit,
+) = kiwiTimeTest(T::class, configuration, setup, block)
+
+fun kiwiTimeTest(
+    root: KClass<*>,
+    configuration: Map<String, String> = emptyMap(),
+    setup: DiscordConfig.() -> Unit = {},
+    block: suspend KiwiTestBot.() -> Unit,
+) = Quiet.during { runBlocking { runBot(root, configuration, setup, block, ManualTime()) } }
+
 private fun run(
     root: KClass<*>, configuration: Map<String, String>, setup: DiscordConfig.() -> Unit,
     block: suspend KiwiTestBot.() -> Unit,
@@ -29,12 +43,13 @@ private fun run(
 
 internal suspend fun runBot(
     root: KClass<*>, configuration: Map<String, String>, setup: DiscordConfig.() -> Unit,
-    block: suspend KiwiTestBot.() -> Unit,
+    block: suspend KiwiTestBot.() -> Unit, time: ManualTime? = null,
 ) {
     val application = Application(root, Configuration(configuration))
     val discord = FakeDiscord()
     application.provide(DiscordBackend(discord, connectGateway = false))
     application.provide(Store.inMemory())
+    if (time != null) application.time = time
     try {
         application.setupKiwi(setup)
         application.startSuspending()

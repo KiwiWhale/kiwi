@@ -18,6 +18,7 @@ public final class io/github/kiwiwhale/kiwi/test/FakeDiscord : io/github/kiwiwha
 
 public final class io/github/kiwiwhale/kiwi/test/KiwiTestBot {
 	public fun <init> (Lio/github/kiwiwhale/kiwi/Application;Lio/github/kiwiwhale/kiwi/test/FakeDiscord;)V
+	public final fun advance-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun autocomplete (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/test/TestUser;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun autocomplete$default (Lio/github/kiwiwhale/kiwi/test/KiwiTestBot;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/test/TestUser;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun awaitComponents (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -32,6 +33,7 @@ public final class io/github/kiwiwhale/kiwi/test/KiwiTestBot {
 	public final fun getBot ()Lio/github/kiwiwhale/kiwi/discord/bot/DiscordBot;
 	public final fun getBotPermissions ()Ljava/util/Set;
 	public final fun getDiscord ()Lio/github/kiwiwhale/kiwi/test/FakeDiscord;
+	public final fun getTime ()Lio/github/kiwiwhale/kiwi/test/ManualTime;
 	public final fun joinVoice (Ljava/lang/String;Lio/github/kiwiwhale/kiwi/test/TestUser;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun joinVoice$default (Lio/github/kiwiwhale/kiwi/test/KiwiTestBot;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/test/TestUser;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun messageCommand (Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/test/TestUser;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -54,6 +56,19 @@ public final class io/github/kiwiwhale/kiwi/test/KiwiTestBot {
 public final class io/github/kiwiwhale/kiwi/test/KiwiTestKt {
 	public static final fun kiwiTest (Lkotlin/reflect/KClass;Ljava/util/Map;Lkotlin/jvm/functions/Function1;ZLkotlin/jvm/functions/Function2;)V
 	public static synthetic fun kiwiTest$default (Lkotlin/reflect/KClass;Ljava/util/Map;Lkotlin/jvm/functions/Function1;ZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun kiwiTimeTest (Lkotlin/reflect/KClass;Ljava/util/Map;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun kiwiTimeTest$default (Lkotlin/reflect/KClass;Ljava/util/Map;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+}
+
+public final class io/github/kiwiwhale/kiwi/test/ManualTime : io/github/kiwiwhale/kiwi/time/KiwiTime {
+	public fun <init> ()V
+	public fun <init> (Ljava/time/Instant;)V
+	public synthetic fun <init> (Ljava/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun advance-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nanos ()J
+	public fun now ()Ljava/time/Instant;
+	public fun sleep-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun within-KLykuaI (JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class io/github/kiwiwhale/kiwi/test/Response {
