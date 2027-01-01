@@ -11,10 +11,11 @@ object LavalinkSupport : Plugin<LavalinkConfig, Lavalink> {
         val config = LavalinkConfig().apply {
             settings["kiwi.lavalink.url"]?.let { url = it }
             password = settings["kiwi.lavalink.password"]
+            restore = settings["kiwi.lavalink.restore"].toBoolean()
             configure()
         }
         val password = config.password ?: settings.require("kiwi.lavalink.password")
-        return Lavalink(application, application.plugin(Discord), config.url, password)
+        return Lavalink(application, application.plugin(Discord), config.url, password, config.restore)
     }
 }
 

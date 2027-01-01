@@ -6,7 +6,9 @@ import io.github.kiwiwhale.kiwi.check.assertTrue
 import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
 import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
 import io.github.kiwiwhale.kiwi.lavalink.model.parseLoadResult
+import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
+import io.github.kiwiwhale.kiwi.lavalink.player.Saved
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -57,5 +59,22 @@ class LavalinkTest {
         player.seek(5.seconds)
         player.setVolume(50)
         assertEquals(listOf("""{"paused":true}""", """{"position":5000}""", """{"volume":50}"""), sent)
+    }
+
+    @Test
+    fun savedMusicComesBackAsItWas() {
+        val tracks = listOf(track("a"), track("b").copy(uri = "https://example.com/b", isStream = true))
+        val saved = Saved("500", tracks, 12.seconds, 60, true, LoopMode.entries.last(), "300", 1_000)
+        assertEquals(saved, Saved.decode(saved.encode()))
+        assertEquals(null, Saved.decode("something else"))
+    }
+
+    @Test
+    fun restoresFromWhereItWas() = runBlocking {
+        player.restore(listOf(track("a"), track("b")), 12.seconds, 60, false, LoopMode.entries.last())
+        assertEquals("a", player.current?.title)
+        assertEquals(listOf("b"), player.upcoming.map { it.title })
+        assertTrue("\"position\":12000" in sent.last())
+        assertEquals(60, player.volume)
     }
 }

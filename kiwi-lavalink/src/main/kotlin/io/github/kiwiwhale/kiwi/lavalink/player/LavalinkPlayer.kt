@@ -49,6 +49,22 @@ class LavalinkPlayer internal constructor(
     var volume: Int = 100
         private set
 
+    /** Anything of yours that belongs with this player, kept over a restart, such as a text channel's id. */
+    @Volatile
+    var note: String? = null
+
+    /** Puts back what was playing before a restart. */
+    internal suspend fun restore(
+        tracks: List<LavalinkTrack>, from: Duration, volume: Int, paused: Boolean, loop: LoopMode,
+    ) = changes.withLock {
+        if (queue.current != null || tracks.isEmpty()) return@withLock
+        this.volume = volume
+        isPaused = paused
+        tracks.forEach(queue::add)
+        start(queue.advance(), from)
+        queue.loop = loop
+    }
+
     /** Starts [track] if nothing is playing, and queues it otherwise. */
     suspend fun play(track: LavalinkTrack) = changes.withLock {
         queue.add(track)
@@ -98,8 +114,8 @@ class LavalinkPlayer internal constructor(
         isPaused = value
     }
 
-    private suspend fun start(track: LavalinkTrack?) {
-        position = Duration.ZERO
+    private suspend fun start(track: LavalinkTrack?, from: Duration = Duration.ZERO) {
+        position = from
         update(buildJsonObject {
             putJsonObject("track") {
                 if (track == null) put("encoded", JsonNull) else put("encoded", track.encoded)
@@ -107,6 +123,7 @@ class LavalinkPlayer internal constructor(
             if (track != null) {
                 put("volume", volume)
                 put("paused", isPaused)
+                if (from > Duration.ZERO) put("position", from.inWholeMilliseconds)
             }
         })
         if (track == null) published.tryEmit(PlayerEvent.QueueEnded)

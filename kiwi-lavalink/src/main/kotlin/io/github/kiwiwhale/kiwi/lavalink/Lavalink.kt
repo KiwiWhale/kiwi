@@ -1,5 +1,10 @@
 package io.github.kiwiwhale.kiwi.lavalink
 
+import io.github.kiwiwhale.kiwi.discord.event.GuildAvailable
+import io.github.kiwiwhale.kiwi.lavalink.player.PlayerRestored
+import io.github.kiwiwhale.kiwi.lavalink.player.Saved
+import io.github.kiwiwhale.kiwi.quietly
+import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.di.Handler
@@ -29,10 +34,11 @@ import kotlin.time.Duration.Companion.milliseconds
  * component. Use either this or kiwi-voice in one server, not both.
  */
 class Lavalink internal constructor(
-    application: Application,
+    private val application: Application,
     private val bot: DiscordBot,
     url: String,
     password: String,
+    private val restore: Boolean = false,
 ) : PluginInstance {
     private val log = Log("kiwi.lavalink")
     private val scope = CoroutineScope(
@@ -46,10 +52,74 @@ class Lavalink internal constructor(
     @Volatile
     private var connection: Job? = null
 
+    // Servers already looked at: one becomes available again after every reconnect.
+    private val restored = ConcurrentHashMap.newKeySet<String>()
+
+    @Volatile
+    private var closing = false
+
     init {
         bot.subscribe<Ready> { connect(it.user.id) }
         bot.subscribe<VoiceStateUpdate> { stateChanged(it) }
         bot.subscribe<VoiceServerUpdate> { serverChanged(it) }
+        if (restore) {
+            bot.subscribe<GuildAvailable> { restore(it.id) }
+            scope.launch {
+                while (isActive) {
+                    delay(10_000.milliseconds)
+                    quietly("Saving what is playing") { save() }
+                }
+            }
+        }
+    }
+
+    private val store get() = application.container.get<Store>()
+
+    private fun key(guildId: String) = "kiwi.lavalink.restore.$guildId"
+
+    internal fun save() {
+        for ([guildId, player] in players) {
+            val current = player.current
+            val channelId = sessions[guildId]?.second
+            if (current == null || channelId == null) {
+                // Only a queue that ran out is forgotten: right after a start there is none yet.
+                if (guildId in restored) store.remove(key(guildId))
+                continue
+            }
+            store[key(guildId)] = Saved(
+                channelId, listOf(current) + player.upcoming, player.position, player.volume, player.isPaused,
+                player.loop, player.note, System.currentTimeMillis(),
+            ).encode()
+        }
+    }
+
+    // Leaving without forgetting what was playing.
+    private suspend fun leaveQuietly(guildId: String) {
+        bot.updateVoiceState(guildId, null)
+        discard(guildId)
+    }
+
+    private suspend fun restore(guildId: String) {
+        if (!restored.add(guildId)) return
+        val saved = store[key(guildId)]?.let(Saved::decode) ?: return
+        val old = System.currentTimeMillis() - saved.savedAt > 30 * 60_000L
+        val listeners = bot.cache.voiceMembers(saved.channelId).any { !it.user.bot }
+        if (old || !listeners) {
+            val _ = store.remove(key(guildId))
+            return
+        }
+        quietly("Restoring the music of $guildId") {
+            // After a crash Discord may still show the bot in voice, and joining again would carry no sound.
+            if (bot.cache.self?.id?.let { bot.cache.voiceState(guildId, it)?.channelId } != null) {
+                leaveQuietly(guildId)
+                delay(1_500.milliseconds)
+            }
+            val player = join(guildId, saved.channelId)
+            player.note = saved.note
+            // Listeners attach here, before the first track starts.
+            application.events.publish(PlayerRestored(guildId, saved.channelId, player))
+            player.restore(saved.tracks, saved.position, saved.volume, saved.paused, saved.loop)
+        }
     }
 
     @Synchronized
@@ -81,6 +151,9 @@ class Lavalink internal constructor(
     }
 
     suspend fun leave(guildId: String) {
+        if (!closing) {
+            val _ = store.remove(key(guildId))
+        }
         bot.updateVoiceState(guildId, null)
         discard(guildId)
     }
@@ -103,7 +176,13 @@ class Lavalink internal constructor(
     private suspend fun stateChanged(event: VoiceStateUpdate) {
         val guildId = event.guildId ?: return
         if (event.userId != bot.cache.self?.id) return
-        val channelId = event.channelId ?: return discard(guildId)
+        val channelId = event.channelId ?: run {
+            // Disconnected by someone, or left: nothing to come back to.
+            if (!closing) {
+                val _ = store.remove(key(guildId))
+            }
+            return discard(guildId)
+        }
         sessions[guildId] = event.sessionId to channelId
         sendVoice(guildId)
     }
@@ -165,6 +244,9 @@ class Lavalink internal constructor(
     override suspend fun start(handlers: List<Handler>) {}
 
     override suspend fun stop() {
+        if (restore) quietly("Saving what is playing") { save() }
+        // From here on, leaving doesn't mean the music is over.
+        closing = true
         players.keys.toList().forEach { val _ = runCatching { leave(it) } }
         scope.cancel()
     }

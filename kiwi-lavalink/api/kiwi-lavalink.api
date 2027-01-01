@@ -17,8 +17,10 @@ public final class io/github/kiwiwhale/kiwi/lavalink/LavalinkAutoConfiguration :
 public final class io/github/kiwiwhale/kiwi/lavalink/LavalinkConfig {
 	public fun <init> ()V
 	public final fun getPassword ()Ljava/lang/String;
+	public final fun getRestore ()Z
 	public final fun getUrl ()Ljava/lang/String;
 	public final fun setPassword (Ljava/lang/String;)V
+	public final fun setRestore (Z)V
 	public final fun setUrl (Ljava/lang/String;)V
 }
 
@@ -125,6 +127,7 @@ public final class io/github/kiwiwhale/kiwi/lavalink/player/LavalinkPlayer {
 	public final fun getEvents ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getGuildId ()Ljava/lang/String;
 	public final fun getLoop ()Lio/github/kiwiwhale/kiwi/discord/music/LoopMode;
+	public final fun getNote ()Ljava/lang/String;
 	public final fun getPosition-UwyO8pc ()J
 	public final fun getUpcoming ()Ljava/util/List;
 	public final fun getVolume ()I
@@ -137,9 +140,25 @@ public final class io/github/kiwiwhale/kiwi/lavalink/player/LavalinkPlayer {
 	public final fun resume (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun seek-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setLoop (Lio/github/kiwiwhale/kiwi/discord/music/LoopMode;)V
+	public final fun setNote (Ljava/lang/String;)V
 	public final fun setVolume (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun shuffle ()V
 	public final fun skip (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/lavalink/player/PlayerRestored {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/lavalink/player/LavalinkPlayer;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/kiwiwhale/kiwi/lavalink/player/LavalinkPlayer;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/lavalink/player/LavalinkPlayer;)Lio/github/kiwiwhale/kiwi/lavalink/player/PlayerRestored;
+	public static synthetic fun copy$default (Lio/github/kiwiwhale/kiwi/lavalink/player/PlayerRestored;Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/lavalink/player/LavalinkPlayer;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/lavalink/player/PlayerRestored;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getGuildId ()Ljava/lang/String;
+	public final fun getPlayer ()Lio/github/kiwiwhale/kiwi/lavalink/player/LavalinkPlayer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
