@@ -15,6 +15,7 @@
   color: var(--kw-tab-text); font: 700 0.85rem var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
   scroll-snap-align: center;
 }
+.tab small { display: none; }
 .tab::before { content: '#'; margin-right: 0.4rem; opacity: 0.55; }
 .tab:hover { color: var(--ifm-heading-color); }
 .tab:focus-visible { outline: 2px solid var(--kw-green); outline-offset: -2px; }
@@ -27,7 +28,6 @@
 /* Wrapped rather than cut off: nothing should hide behind a sideways scroll on a phone. */
 .code pre code { box-sizing: border-box; width: 100%; min-width: 0; padding: 0.8rem 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.edit { grid-area: code; display: flex; flex-direction: column; min-width: 0; }
 .chat { grid-area: chat; display: flex; flex-direction: column; min-width: 0; min-height: 260px; background: var(--kw-chat); }
 .channel { padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--kw-line); font-weight: 800; }
 .log { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 1rem; margin: 0; padding: 1rem 1.1rem; list-style: none; }
@@ -97,28 +97,33 @@
 /* Wide screens: the examples are a channel list again, with code and chat side by side, sized to the window. */
 @media (min-width: 997px) {
   .demo {
-    scroll-margin-top: 4.5rem; grid-template-columns: 11.5rem minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
-    grid-template-rows: clamp(36rem, calc(100vh - 6rem), 41rem);
+    grid-template-columns: 11.5rem minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
+    grid-template-rows: clamp(34rem, calc(100vh - 12rem), 41rem);
   }
+  /* Taller than the panel on purpose: the wheel moves the list up and down, and the bar shows where it is. */
   .tabs {
-    flex-direction: column; gap: 1px; min-height: 0; overflow: hidden; padding: 0.6rem;
-    border-right: 1px solid var(--kw-rule);
+    flex-direction: column; gap: 2px; min-height: 0; overflow: hidden auto; padding: 0.6rem 0.4rem 0.6rem 0.6rem;
+    border-right: 1px solid var(--kw-rule); scroll-snap-type: y proximity; scrollbar-width: auto;
   }
-  /* Every entry takes an equal share, so the list ends where the panel does. */
+  .tabs::-webkit-scrollbar { display: block; width: 6px; }
+  .tabs::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--kw-green); }
+  .tabs::-webkit-scrollbar-track { background: var(--kw-soft); border-radius: 3px; }
   .tab {
-    display: flex; flex: 1 1 0; align-items: center; min-height: 0; padding: 0 0.7rem; background: transparent;
-    font-size: 0.82rem; text-align: left;
+    flex: none; display: grid; grid-template-columns: auto 1fr; align-content: center; min-height: 3.4rem;
+    padding: 0 0.7rem; background: transparent; text-align: left; scroll-snap-align: start;
+  }
+  .tab small {
+    display: block; grid-column: 2; font: 500 0.72rem var(--ifm-font-family-monospace); opacity: 0.6;
   }
   .tab:hover { background: var(--kw-soft); }
   .tab[aria-selected='true'], .tab[aria-selected='true']:hover { background: var(--kw-green); color: var(--kw-deep); }
-  .code, .edit { min-height: 0; border-right: 1px solid var(--kw-rule); }
+  .code { min-height: 0; border-right: 1px solid var(--kw-rule); }
   /* The type shrinks a little on a short window, so that the longest sample still fits. */
   .code pre { font-size: clamp(0.7rem, calc((100vh - 16rem) / 45), 0.8rem); line-height: 1.5; scrollbar-width: none; }
   .code pre::-webkit-scrollbar { display: none; }
   .chat { min-height: 0; overflow: hidden; }
   .log { min-height: 0; overflow: hidden; }
 }
-.code[hidden], .edit[hidden], .chat[hidden] { display: none; }
 .terminal {
   flex: 1; margin: 0; padding: 1rem 1.1rem; background: transparent; color: inherit;
   font: 0.8rem/1.8 var(--ifm-font-family-monospace); white-space: pre-wrap;

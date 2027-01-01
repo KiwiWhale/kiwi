@@ -1,9 +1,10 @@
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import {type FormEvent, type ReactNode, useState} from 'react';
-import chat from './Demo.module.css';
-import Editor from './Editor';
+import Layout from '@theme/Layout';
+import {type FormEvent, type ReactNode, useEffect, useRef, useState} from 'react';
+import chat from '../components/Demo.module.css';
+import Editor from '../components/Editor';
 import {
   type Input,
   Problem,
@@ -18,14 +19,15 @@ import {
   readReminder,
   type Reply,
   type Scope
-} from './playground';
-import styles from './Playground.module.css';
+} from '../components/playground';
+import styles from './examples.module.css';
 
-export function words(korean: boolean) {
+function words(korean: boolean) {
   return korean
     ? {
+        title: '예제',
+        lead: '코드를 고치고 실행해 보세요. 채팅이 그대로 바뀝니다.',
         guide: '문서 보기',
-        preview: '채팅 미리보기',
         run: '실행',
         reset: '처음으로',
         edit: '코드 편집',
@@ -80,8 +82,9 @@ export function words(korean: boolean) {
         },
       }
     : {
+        title: 'Examples',
+        lead: 'Change the code and run it. The chat follows.',
         guide: 'Read the guide',
-        preview: 'Chat preview',
         run: 'Run',
         reset: 'Reset',
         edit: 'Edit the code',
@@ -590,31 +593,26 @@ suspend fun deliver(userId: String, text: String) {
 }`,
 });
 
-export type ExampleId = keyof ReturnType<typeof codes>;
-
-export const examples = [
-  {id: 'forms' as const, doc: 'components#forms', file: 'Reports.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
-  {id: 'pickers' as const, doc: 'components#forms', file: 'Moderation.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
-  {id: 'panels' as const, doc: 'panels', file: 'Board.kt', Scene: PanelScene, read: readPanel},
-  {id: 'buttons' as const, doc: 'components', file: 'Poll.kt', Scene: PollScene, read: readPoll},
-  {id: 'tasks' as const, doc: 'scheduling', file: 'Reminders.kt', Scene: ReminderScene, read: readReminder},
-  {id: 'confirm' as const, doc: 'guards', file: 'Wipe.kt', Scene: ConfirmScene, read: readConfirm},
-  {id: 'counter' as const, doc: 'store', file: 'Counter.kt', Scene: CounterScene, read: readCounter},
-  {id: 'choices' as const, doc: 'commands', file: 'Orders.kt', Scene: ChoicesScene, read: readChoices},
-  {id: 'cooldown' as const, doc: 'guards', file: 'Daily.kt', Scene: CooldownScene, read: readCooldown},
-  {id: 'embed' as const, doc: 'messages', file: 'Status.kt', Scene: EmbedScene, read: readEmbed},
+const examples = [
+  {id: 'forms', doc: 'components#forms', file: 'Reports.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'pickers', doc: 'components#forms', file: 'Moderation.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'panels', doc: 'panels', file: 'Board.kt', Scene: PanelScene, read: readPanel},
+  {id: 'buttons', doc: 'components', file: 'Poll.kt', Scene: PollScene, read: readPoll},
+  {id: 'tasks', doc: 'scheduling', file: 'Reminders.kt', Scene: ReminderScene, read: readReminder},
+  {id: 'confirm', doc: 'guards', file: 'Wipe.kt', Scene: ConfirmScene, read: readConfirm},
+  {id: 'counter', doc: 'store', file: 'Counter.kt', Scene: CounterScene, read: readCounter},
+  {id: 'choices', doc: 'commands', file: 'Orders.kt', Scene: ChoicesScene, read: readChoices},
+  {id: 'cooldown', doc: 'guards', file: 'Daily.kt', Scene: CooldownScene, read: readCooldown},
+  {id: 'embed', doc: 'messages', file: 'Status.kt', Scene: EmbedScene, read: readEmbed},
 ] as const;
 
-/** One editable example: its code and its chat, in the code and chat columns of the demo. */
-export function Example({id, korean, hidden}: {id: ExampleId; korean: boolean; hidden: boolean}): ReactNode {
-  const w = words(korean);
-  const example = examples.find((one) => one.id === id)!;
-  const original = codes(korean)[id];
+function Example({example, w, korean}: {example: (typeof examples)[number]; w: Words; korean: boolean}) {
+  const original = codes(korean)[example.id];
   const [code, setCode] = useState(original);
-  // What is on the right was made from the code as it was when Run was last pressed.
+  // What the chat shows: the code as it was last run, and a counter so that each run starts over.
   const [ran, setRan] = useState({code: original, times: 0});
   const [problem, setProblem] = useState('');
-  const [, text] = w.sections[id];
+  const [title, text] = w.sections[example.id];
 
   const run = (next: string) => {
     try {
@@ -623,32 +621,86 @@ export function Example({id, korean, hidden}: {id: ExampleId; korean: boolean; h
       setRan((old) => ({code: next, times: old.times + 1}));
     } catch (error) {
       if (!(error instanceof Problem)) throw error;
-      setProblem(w.problems[error.key] + error.detail);
+      setProblem(w.problems[error.key as keyof Words['problems']] + error.detail);
     }
   };
 
   return (
-    <>
-      <div className={chat.edit} hidden={hidden}>
-        <div className={styles.bar}>
-          <span>{example.file}</span>
-          <button type="button" className={styles.reset} onClick={() => { setCode(original); run(original); }}>
-            {w.reset}
-          </button>
-          <button type="button" className={styles.run} onClick={() => run(code)}>▶ {w.run}</button>
-        </div>
-        <p className={styles.about}>
+    <section id={example.id} className={styles.slide}>
+      <header className={styles.head}>
+        <h2>{title}</h2>
+        <p>
           {text} <Link to={`/docs/${example.doc}`}>{w.guide}</Link>
         </p>
-        <div className={styles.scroll}>
-          <Editor code={code} label={`${w.edit}: ${example.file}`} onChange={setCode} onRun={() => run(code)} />
+      </header>
+      {/* The other way round from the first page: what Discord shows first, then the code behind it. */}
+      <div className={styles.stage}>
+        <div className={styles.chat}>
+          <div className={chat.channel}># general</div>
+          <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
         </div>
-        {problem && <p className={styles.problem} role="alert">{problem}</p>}
+        <div className={styles.code}>
+          <div className={styles.bar}>
+            <span>{example.file}</span>
+            <button type="button" className={styles.reset} onClick={() => { setCode(original); run(original); }}>
+              {w.reset}
+            </button>
+            <button type="button" className={styles.run} onClick={() => run(code)}>▶ {w.run}</button>
+          </div>
+          <div className={styles.scroll}>
+            <Editor code={code} label={`${w.edit}: ${example.file}`} onChange={setCode} onRun={() => run(code)} />
+          </div>
+          {problem && <p className={styles.problem} role="alert">{problem}</p>}
+        </div>
       </div>
-      <section className={`${chat.chat} ${styles.live}`} aria-label={w.preview} hidden={hidden}>
-        <div className={chat.channel}># general</div>
-        <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
-      </section>
-    </>
+    </section>
+  );
+}
+
+export default function Examples(): ReactNode {
+  const korean = useDocusaurusContext().i18n.currentLocale === 'ko';
+  const w = words(korean);
+  const deck = useRef<HTMLElement>(null);
+  const [current, setCurrent] = useState(0);
+
+  const slideTo = (index: number, behavior: ScrollBehavior = 'smooth') => {
+    const box = deck.current;
+    if (box) box.scrollTo({top: index * box.clientHeight, behavior});
+  };
+
+  // A link such as /examples#buttons opens that one.
+  useEffect(() => {
+    const wanted = examples.findIndex((example) => example.id === window.location.hash.slice(1));
+    if (wanted > 0) {
+      setCurrent(wanted);
+      if (window.matchMedia('(min-width: 997px)').matches) slideTo(wanted, 'instant');
+      else document.getElementById(examples[wanted].id)?.scrollIntoView();
+    }
+  }, []);
+
+  return (
+    <Layout title={w.title} description={w.lead} noFooter>
+      <main
+        ref={deck}
+        className={styles.deck}
+        onScroll={(event) => setCurrent(Math.round(event.currentTarget.scrollTop / event.currentTarget.clientHeight))}>
+        <h1 className={styles.hidden}>{w.title}</h1>
+        {examples.map((example) => (
+          <Example key={example.id} example={example} w={w} korean={korean} />
+        ))}
+      </main>
+      <nav className={styles.dots} aria-label={w.title}>
+        {examples.map((example, i) => (
+          <button
+            key={example.id}
+            type="button"
+            className={styles.dot}
+            aria-current={current === i}
+            onClick={() => slideTo(i)}>
+            <span>{w.sections[example.id][0].split(':')[0]}</span>
+          </button>
+        ))}
+      </nav>
+    </Layout>
   );
 }

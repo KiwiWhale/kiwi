@@ -1,6 +1,6 @@
 export type DemoId =
-  | 'command' | 'autocomplete' | 'select' | 'modal' | 'event' | 'cron' | 'error' | 'language'
-  | 'ask' | 'role' | 'test';
+  | 'command' | 'autocomplete' | 'button' | 'select' | 'modal' | 'confirm' | 'event' | 'cron' | 'error' | 'language'
+  | 'form' | 'ask' | 'role' | 'test';
 
 export function words(korean: boolean) {
   return korean
@@ -138,6 +138,31 @@ class Fruits {
     ) = "☕ $kind x $cups"
 }`,
     },
+    button: {
+      file: 'Polls.kt',
+      code: `@Component
+class Polls(private val store: Store) {
+    @Command("poll", "${w.pollHelp}")
+    fun poll() = message {
+        content = "${w.question}"
+        row {
+            button("vote:${w.yes}", "${w.yes}", ButtonStyle.SUCCESS)
+            button("vote:${w.no}", "${w.no}", ButtonStyle.DANGER)
+        }
+    }
+
+    @Button("vote:{choice}")
+    suspend fun vote(context: ComponentContext, choice: String) {
+        val count = store.increment("votes:$choice")
+        context.reply("${w.voted}$choice ($count)", ephemeral = true)
+    }
+
+    @Command("results", "${t('투표 결과', 'Show the votes')}")
+    fun results() =
+        "${w.yes} \${store.getInt("votes:${w.yes}")}, " +
+            "${w.no} \${store.getInt("votes:${w.no}")}"
+}`,
+    },
     select: {
       file: 'Palette.kt',
       code: `@Component
@@ -187,6 +212,31 @@ class Reports(private val store: Store) {
     fun count() = "\${store.getInt("reports")}"
 }`,
     },
+    form: {
+      file: 'Bugs.kt',
+      code: `enum class Area { COMMAND, BUTTON, OTHER }
+
+data class Bug(
+    val title: String,
+    @Field("${w.steps}", long = true) val steps: String?,
+    val area: Area = Area.OTHER,
+)
+
+@Component
+class Bugs {
+    @Command("bug", "${w.bugHelp}")
+    suspend fun bug(context: CommandContext) {
+        val bug = context.form<Bug>("${w.bug}") ?: return
+        context.reply {
+            content = "${w.received}\${bug.title}"
+            embed {
+                field("${t('위치', 'Area')}", bug.area.name)
+                field("${w.steps}", bug.steps ?: "-")
+            }
+        }
+    }
+}`,
+    },
     ask: {
       file: 'Age.kt',
       code: `@Component
@@ -232,6 +282,30 @@ class Roles(private val client: DiscordClient) {
             client.addRole(guild, context.user.id, NEWS)
             "${w.roleAdded}"
         }
+    }
+}`,
+    },
+    confirm: {
+      file: 'Cleanup.kt',
+      code: `@Component
+class Cleanup(
+    private val client: DiscordClient,
+    private val store: Store,
+) {
+    @RequirePermission(Permission.MANAGE_MESSAGES)
+    @Command("clear", "${w.clearHelp}")
+    suspend fun clear(context: CommandContext, count: Int) {
+        if (!context.confirm("${w.clearAsk('${count}')}")) return
+        val deleted = client.purge(context.channelId!!, count)
+        context.reply("${w.cleared('${deleted}')}")
+    }
+
+    @RequirePermission(Permission.ADMINISTRATOR)
+    @Confirm("${t('점수를 모두 지울까요?', 'Reset every score?')}")
+    @Command("reset", "${t('점수를 초기화합니다', 'Reset the scores')}")
+    fun reset(): String {
+        store.keys("score:").forEach { store.remove(it) }
+        return "${t('초기화했습니다.', 'Scores are gone.')}"
     }
 }`,
     },

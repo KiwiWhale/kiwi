@@ -235,26 +235,5 @@
   },
   "mod.dashboard": {
     "message": "서버 관리자가 설정을 바꾸는 웹 화면."
-  },
-  "demo.choices": {
-    "message": "선택지와 범위"
-  },
-  "demo.counter": {
-    "message": "기억하는 버튼"
-  },
-  "demo.pickers": {
-    "message": "사람과 역할"
-  },
-  "demo.embed": {
-    "message": "임베드"
-  },
-  "demo.panels": {
-    "message": "패널"
-  },
-  "demo.tasks": {
-    "message": "예약 작업"
-  },
-  "demo.cooldown": {
-    "message": "쿨다운"
   }
 }

@@ -4,7 +4,6 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import CodeBlock from '@theme/CodeBlock';
 import {type FormEvent, type ReactNode, useEffect, useRef, useState} from 'react';
 import styles from './Demo.module.css';
-import {Example, type ExampleId, examples} from './Playground';
 import {type DemoId, samples, words} from './samples';
 
 type Entry = {
@@ -91,6 +90,45 @@ function CommandScene({ run }: SceneProps) {
           aria-label="count"
           onChange={(e) => setCount(Math.min(10, Math.max(1, Number(e.target.value) || 1)))}
         />
+        <button type="submit" className={styles.send}>{send()}</button>
+      </form>
+    </>
+  );
+}
+
+function ButtonScene({ words: w, run }: SceneProps) {
+  const poll: Omit<Entry, 'id'> = { from: 'bot', text: w.question, used: '/poll', poll: true };
+  const [log, add] = useLog([poll]);
+  const votes = useRef<Record<string, number>>({});
+
+  const vote = (choice: string) => {
+    votes.current[choice] = (votes.current[choice] ?? 0) + 1;
+    add({ from: 'bot', text: `${w.voted}${choice} (${votes.current[choice]})`, private: true });
+    run('@Button', 'context.reply');
+  };
+
+  return (
+    <>
+      <ol className={styles.log} aria-live="polite">
+        {log.map((entry) => (
+          <Message key={entry.id} entry={entry}>
+            {entry.poll && (
+              <div className={styles.row}>
+                <button type="button" className={styles.yes} onClick={() => vote(w.yes)}>{w.yes}</button>
+                <button type="button" className={styles.no} onClick={() => vote(w.no)}>{w.no}</button>
+              </div>
+            )}
+          </Message>
+        ))}
+      </ol>
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          add(poll);
+          run('@Command', 'ButtonStyle.DANGER');
+        }}>
+        <span className={styles.typed}>/poll</span>
         <button type="submit" className={styles.send}>{send()}</button>
       </form>
     </>
@@ -268,6 +306,42 @@ function SelectScene({ words: w, run }: SceneProps) {
   );
 }
 
+function ConfirmScene({ words: w, run }: SceneProps) {
+  const [answer, setAnswer] = useState<'asking' | 'yes' | 'no'>('asking');
+
+  const decide = (yes: boolean) => {
+    setAnswer(yes ? 'yes' : 'no');
+    if (yes) run('val deleted', 'context.reply');
+    else run('context.confirm', 'context.confirm');
+  };
+
+  return (
+    <>
+      <ol className={styles.log} aria-live="polite">
+        <Message entry={{ id: 0, from: 'bot', used: '/clear count: 20', text: w.clearAsk('20') }}>
+          {answer === 'asking' && (
+            <div className={styles.row}>
+              <button type="button" className={styles.no} onClick={() => decide(true)}>Confirm</button>
+              <button type="button" className={styles.plain} onClick={() => decide(false)}>Cancel</button>
+            </div>
+          )}
+        </Message>
+        {answer === 'yes' && <Message entry={{ id: 1, from: 'bot', text: w.cleared('20') }} />}
+      </ol>
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setAnswer('asking');
+          run('context.confirm', 'context.confirm');
+        }}>
+        <span className={styles.typed}>/clear count: 20</span>
+        <button type="submit" className={styles.send}>{send()}</button>
+      </form>
+    </>
+  );
+}
+
 const weekdays = () => [
   translate({ id: 'demo.mon', message: 'Monday' }),
   translate({ id: 'demo.tue', message: 'Tuesday' }),
@@ -368,6 +442,56 @@ function LanguageScene({ run }: SceneProps) {
           <option value="en">English</option>
           <option value="ko">한국어</option>
         </select>
+        <button type="submit" className={styles.send}>{send()}</button>
+      </form>
+    </>
+  );
+}
+
+function FormScene({ words: w, run }: SceneProps) {
+  const [open, setOpen] = useState(true);
+  const [title, setTitle] = useState('');
+  const [log, add] = useLog([]);
+
+  return (
+    <>
+      <ol className={styles.log} aria-live="polite">
+        {log.map((entry) => (
+          <Message key={entry.id} entry={entry} />
+        ))}
+      </ol>
+      {open && (
+        <form
+          className={styles.modal}
+          onSubmit={(event) => {
+            event.preventDefault();
+            add({ from: 'bot', text: w.received + (title.trim() || w.bugExample), used: '/bug' });
+            setOpen(false);
+            setTitle('');
+            run('context.form', 'context.reply');
+          }}>
+          <strong>{w.bug}</strong>
+          <label>
+            {w.field}
+            <input value={title} maxLength={60} placeholder={w.bugExample} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label>
+            {w.steps}
+            <input maxLength={100} />
+          </label>
+          <button type="submit" className={styles.send}>
+            {translate({ id: 'demo.submit', message: 'Submit' })}
+          </button>
+        </form>
+      )}
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setOpen(true);
+          run('data class', ')');
+        }}>
+        <span className={styles.typed}>/bug</span>
         <button type="submit" className={styles.send}>{send()}</button>
       </form>
     </>
@@ -477,12 +601,15 @@ function TestScene({ words: w, run }: SceneProps) {
 const scenes: Record<DemoId, (props: SceneProps) => ReactNode> = {
   command: CommandScene,
   autocomplete: AutocompleteScene,
+  button: ButtonScene,
   select: SelectScene,
   modal: ModalScene,
+  confirm: ConfirmScene,
   event: EventScene,
   cron: CronScene,
   error: ErrorScene,
   language: LanguageScene,
+  form: FormScene,
   ask: AskScene,
   role: RoleScene,
   test: TestScene,
@@ -490,13 +617,16 @@ const scenes: Record<DemoId, (props: SceneProps) => ReactNode> = {
 
 const initial: Record<DemoId, [string, string]> = {
   command: ['@Command', 'joinToString'],
+  button: ['@Command', 'ButtonStyle.DANGER'],
   modal: ['@Command', 'short('],
   event: ['@Subscribe', 'client.send'],
   autocomplete: ['@Autocomplete', 'fun suggest'],
   select: ['@Command', 'stringSelect'],
+  confirm: ['context.confirm', 'context.confirm'],
   cron: ['@Cron', 'client.send'],
   error: ['@ExceptionHandler', 'fun broke'],
   language: ['@Command', 'context.t('],
+  form: ['context.form', 'context.reply'],
   ask: ['context.ask', '?: return'],
   role: ['@Button', 'client.addRole'],
   test: ['click("counter:add")', 'assertEquals'],
@@ -511,25 +641,11 @@ function lines(code: string, [from, to]: [string, string]) {
 
 export default function Demo(): ReactNode {
   const korean = useDocusaurusContext().i18n.currentLocale === 'ko';
-  const [tab, setTab] = useState<DemoId | ExampleId>('command');
+  const [tab, setTab] = useState<DemoId>('command');
   const [active, setActive] = useState<[string, string]>(initial.command);
 
   const rail = useRef<HTMLDivElement>(null);
-  const editable = examples.some((one) => one.id === tab);
-  const { file, code } = samples(korean)[editable ? 'command' : (tab as DemoId)];
-
-  const pick = (id: DemoId | ExampleId) => {
-    setTab(id);
-    if (id in initial) setActive(initial[id as DemoId]);
-  };
-
-  // A link such as /#panels opens that example; /#examples just comes here.
-  useEffect(() => {
-    const wanted = window.location.hash.slice(1);
-    const known = wanted in initial || examples.some((one) => one.id === wanted);
-    if (known) pick(wanted as DemoId | ExampleId);
-    if (known || wanted === 'examples') document.getElementById('examples')?.scrollIntoView();
-  }, []);
+  const { file, code } = samples(korean)[tab];
 
   // On a narrow screen the examples are one scrolling row: keep the chosen one in view without moving the page.
   useEffect(() => {
@@ -539,33 +655,26 @@ export default function Demo(): ReactNode {
       row.scrollTo({ left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2, behavior: 'smooth' });
     }
   }, [tab]);
-  const Scene = editable ? null : scenes[tab as DemoId];
-  const tabs: [DemoId | ExampleId, string][] = [
+  const Scene = scenes[tab];
+  const tabs: [DemoId, string][] = [
     ['command', translate({ id: 'demo.command', message: 'Slash command' })],
     ['autocomplete', translate({ id: 'demo.autocomplete', message: 'Autocomplete' })],
-    ['choices', translate({ id: 'demo.choices', message: 'Choices' })],
-    ['buttons', translate({ id: 'demo.button', message: 'Buttons' })],
-    ['counter', translate({ id: 'demo.counter', message: 'Counter' })],
+    ['button', translate({ id: 'demo.button', message: 'Buttons' })],
     ['select', translate({ id: 'demo.select', message: 'Select menu' })],
     ['modal', translate({ id: 'demo.modal', message: 'Modal' })],
-    ['forms', translate({ id: 'demo.form', message: 'Forms' })],
-    ['pickers', translate({ id: 'demo.pickers', message: 'People and roles' })],
+    ['form', translate({ id: 'demo.form', message: 'Forms' })],
     ['ask', translate({ id: 'demo.ask', message: 'Ask and wait' })],
     ['role', translate({ id: 'demo.role', message: 'Role button' })],
     ['confirm', translate({ id: 'demo.confirm', message: 'Confirm' })],
-    ['embed', translate({ id: 'demo.embed', message: 'Embeds' })],
-    ['panels', translate({ id: 'demo.panels', message: 'Panels' })],
     ['event', translate({ id: 'demo.event', message: 'Event' })],
     ['cron', translate({ id: 'demo.cron', message: 'Schedule' })],
-    ['tasks', translate({ id: 'demo.tasks', message: 'Tasks' })],
-    ['cooldown', translate({ id: 'demo.cooldown', message: 'Cooldowns' })],
     ['error', translate({ id: 'demo.error', message: 'Errors' })],
     ['language', translate({ id: 'demo.language', message: 'Languages' })],
     ['test', translate({ id: 'demo.test', message: 'Tests' })],
   ];
 
   return (
-    <div id="examples" className={styles.demo}>
+    <div className={styles.demo}>
       <div
         ref={rail}
         className={styles.tabs}
@@ -578,13 +687,15 @@ export default function Demo(): ReactNode {
             role="tab"
             aria-selected={tab === id}
             className={styles.tab}
-            onClick={() => pick(id)}>
+            onClick={() => {
+              setTab(id);
+              setActive(initial[id]);
+            }}>
             {label}
+            <small>{samples(korean)[id].file}</small>
           </button>
         ))}
       </div>
-      {!editable && (
-        <>
       <div className={styles.code}>
         <CodeBlock language="kotlin" title={file} metastring={lines(code, active)}>
           {code}
@@ -605,20 +716,12 @@ export default function Demo(): ReactNode {
               })}
             </p>
           )}
-          {Scene && (
           <Scene
             key={tab}
             words={words(korean)}
             run={(from, to) => setActive([from, to])}
           />
-          )}
         </section>
-        </>
-      )}
-      {/* All stay mounted, so what was typed into one is still there on the way back. */}
-      {examples.map((one) => (
-        <Example key={one.id} id={one.id} korean={korean} hidden={tab !== one.id} />
-      ))}
     </div>
   );
 }
