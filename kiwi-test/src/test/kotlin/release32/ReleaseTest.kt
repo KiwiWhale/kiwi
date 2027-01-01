@@ -81,7 +81,7 @@ class ReleaseTest {
 
     @Test
     fun `a component gets a scope that ends with the application`() {
-        var job: kotlinx.coroutines.Job? = null
+        var job: Job? = null
         kiwiTest<ReleaseBot> {
             job = component<Things>().scope.launch { delay(60_000.milliseconds) }
         }

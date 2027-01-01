@@ -74,7 +74,7 @@ class WebDashboard internal constructor(
                     route(it)
                 } catch (e: Exception) {
                     log.error("The dashboard could not answer ${it.requestURI.path}", e)
-                    runCatching { it.answer(500, message("Something went wrong. The bot's log says what.")) }
+                    val _ = runCatching { it.answer(500, message("Something went wrong. The bot's log says what.")) }
                 }
             }
         }

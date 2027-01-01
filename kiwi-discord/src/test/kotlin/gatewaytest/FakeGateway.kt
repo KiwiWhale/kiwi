@@ -13,6 +13,7 @@ import java.security.MessageDigest
 import java.util.*
 import java.util.zip.Deflater
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Just enough of a WebSocket server to play Discord's side of the gateway. */
 class FakeGateway : AutoCloseable {
@@ -22,7 +23,7 @@ class FakeGateway : AutoCloseable {
         private val output: OutputStream = socket.getOutputStream()
         private val deflater = Deflater()
 
-        suspend fun receive(): String = withTimeout(5_000) { received.receive() }
+        suspend fun receive(): String = withTimeout(5_000.milliseconds) { received.receive() }
 
         @Synchronized
         fun send(text: String) {
@@ -58,7 +59,7 @@ class FakeGateway : AutoCloseable {
         }
 
         internal fun read() {
-            runCatching {
+            val _ = runCatching {
                 while (true) {
                     val opcode = input.readUnsignedByte() and 0x0F
                     val second = input.readUnsignedByte()
@@ -73,7 +74,7 @@ class FakeGateway : AutoCloseable {
                     if (opcode == 0x2 && etf) received.trySend(Etf.decode(payload).toString())
                 }
             }
-            runCatching { socket.close() }
+            val _ = runCatching { socket.close() }
         }
     }
 
@@ -112,7 +113,7 @@ class FakeGateway : AutoCloseable {
         return connection
     }
 
-    suspend fun accept(): Connection = withTimeout(5_000) { connections.receive() }
+    suspend fun accept(): Connection = withTimeout(5_000.milliseconds) { connections.receive() }
 
     override fun close() = server.close()
 }

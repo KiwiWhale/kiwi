@@ -105,7 +105,7 @@ class Lavalink internal constructor(
         val old = System.currentTimeMillis() - saved.savedAt > 30 * 60_000L
         val listeners = bot.cache.voiceMembers(saved.channelId).any { !it.user.bot }
         if (old || !listeners) {
-            val _ = store.remove(key(guildId))
+            store.remove(key(guildId))
             return
         }
         quietly("Restoring the music of $guildId") {
