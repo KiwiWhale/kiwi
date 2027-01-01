@@ -1,7 +1,7 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
-import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.KiwiException
+import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.discord.form.enumTitle
 import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.discord.message.ButtonStyle

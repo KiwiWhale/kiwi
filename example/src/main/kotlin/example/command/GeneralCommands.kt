@@ -3,11 +3,7 @@ package example.command
 import example.service.GameConfig
 import example.service.Greeter
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Autocomplete
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.Cooldown
-import io.github.kiwiwhale.kiwi.discord.annotation.Lock
-import io.github.kiwiwhale.kiwi.discord.annotation.Option
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.entity.User
 import io.github.kiwiwhale.kiwi.discord.message.Colors

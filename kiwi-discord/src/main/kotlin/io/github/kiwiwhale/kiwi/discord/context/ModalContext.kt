@@ -3,8 +3,8 @@ package io.github.kiwiwhale.kiwi.discord.context
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.entity.*
-import io.github.kiwiwhale.kiwi.discord.message.Color
 import io.github.kiwiwhale.kiwi.discord.internal.string
+import io.github.kiwiwhale.kiwi.discord.message.Color
 import io.github.kiwiwhale.kiwi.discord.message.MessageBuilder
 import io.github.kiwiwhale.kiwi.discord.message.message
 

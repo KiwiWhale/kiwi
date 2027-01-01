@@ -10,10 +10,11 @@ import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.test.TestUser
 import io.github.kiwiwhale.kiwi.test.kiwiTest
 import io.github.kiwiwhale.kiwi.test.kiwiTimeTest
-import kotlinx.coroutines.*
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 @KiwiApplication
 class AskBot

@@ -1,7 +1,6 @@
 package io.github.kiwiwhale.kiwi.test
 
 import io.github.kiwiwhale.kiwi.Application
-import io.github.kiwiwhale.kiwi.discord.message.Color
 import io.github.kiwiwhale.kiwi.discord.bot.Discord
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 import io.github.kiwiwhale.kiwi.discord.channel.TypedChannel
@@ -9,6 +8,7 @@ import io.github.kiwiwhale.kiwi.discord.entity.Channel
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.entity.Role
 import io.github.kiwiwhale.kiwi.discord.event.DiscordEvent
+import io.github.kiwiwhale.kiwi.discord.message.Color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*

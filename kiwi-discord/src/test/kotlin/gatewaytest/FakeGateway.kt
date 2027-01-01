@@ -2,8 +2,8 @@ package gatewaytest
 
 import io.github.kiwiwhale.kiwi.discord.gateway.Etf
 import kotlinx.coroutines.channels.Channel
-import kotlinx.serialization.json.Json
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.OutputStream

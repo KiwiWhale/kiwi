@@ -1,11 +1,11 @@
 package io.github.kiwiwhale.kiwi.discord.context
 
-import io.github.kiwiwhale.kiwi.discord.message.splitMessage
 import io.github.kiwiwhale.kiwi.discord.bot.BotMessages
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
 import io.github.kiwiwhale.kiwi.discord.message.Embed
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.message
+import io.github.kiwiwhale.kiwi.discord.message.splitMessage
 import io.github.kiwiwhale.kiwi.i18n.Translations
 
 /** What a handler returned, as the message to answer with. */

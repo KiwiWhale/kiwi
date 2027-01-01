@@ -1,7 +1,5 @@
 package io.github.kiwiwhale.kiwi.discord.bot
 
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
@@ -14,9 +12,11 @@ import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
 import io.github.kiwiwhale.kiwi.discord.guard.Gatekeeper
 import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.discord.internal.obj
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
 /** Runs `@TextCommand` functions for the messages that start with the prefix. */

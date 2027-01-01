@@ -3,10 +3,10 @@ package lavalinktest
 import io.github.kiwiwhale.kiwi.check.annotation.Test
 import io.github.kiwiwhale.kiwi.check.assertEquals
 import io.github.kiwiwhale.kiwi.check.assertTrue
+import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
 import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
 import io.github.kiwiwhale.kiwi.lavalink.model.parseLoadResult
-import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
 import io.github.kiwiwhale.kiwi.lavalink.player.Saved
 import kotlinx.coroutines.runBlocking
