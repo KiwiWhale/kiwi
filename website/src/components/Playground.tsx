@@ -1,10 +1,9 @@
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import Layout from '@theme/Layout';
-import {type FormEvent, type ReactNode, useEffect, useState} from 'react';
-import chat from '../components/Demo.module.css';
-import Editor from '../components/Editor';
+import {type FormEvent, type ReactNode, useState} from 'react';
+import chat from './Demo.module.css';
+import Editor from './Editor';
 import {
   type Input,
   Problem,
@@ -19,16 +18,14 @@ import {
   readReminder,
   type Reply,
   type Scope
-} from '../components/playground';
-import styles from './examples.module.css';
+} from './playground';
+import styles from './Playground.module.css';
 
-function words(korean: boolean) {
+export function words(korean: boolean) {
   return korean
     ? {
-        title: '예제',
-        lead: '코드를 고치고 실행해 보세요. 오른쪽 채팅이 그대로 바뀝니다.',
-        note: '브라우저에서 Kotlin을 컴파일하지는 않고, 선언을 읽어서 화면을 만듭니다. @Placeholder와 @Default는 2.1.0부터 쓸 수 있습니다.',
         guide: '문서 보기',
+        preview: '채팅 미리보기',
         run: '실행',
         reset: '처음으로',
         edit: '코드 편집',
@@ -83,10 +80,8 @@ function words(korean: boolean) {
         },
       }
     : {
-        title: 'Examples',
-        lead: 'Change the code and run it. The chat on the right follows.',
-        note: 'Kotlin is not compiled in your browser: the page reads the declarations and draws them. @Placeholder and @Default arrive in 2.1.0.',
         guide: 'Read the guide',
+        preview: 'Chat preview',
         run: 'Run',
         reset: 'Reset',
         edit: 'Edit the code',
@@ -595,26 +590,31 @@ suspend fun deliver(userId: String, text: String) {
 }`,
 });
 
-const examples = [
-  {id: 'forms', doc: 'components#forms', file: 'Reports.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
-  {id: 'pickers', doc: 'components#forms', file: 'Moderation.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
-  {id: 'panels', doc: 'panels', file: 'Board.kt', Scene: PanelScene, read: readPanel},
-  {id: 'buttons', doc: 'components', file: 'Poll.kt', Scene: PollScene, read: readPoll},
-  {id: 'tasks', doc: 'scheduling', file: 'Reminders.kt', Scene: ReminderScene, read: readReminder},
-  {id: 'confirm', doc: 'guards', file: 'Wipe.kt', Scene: ConfirmScene, read: readConfirm},
-  {id: 'counter', doc: 'store', file: 'Counter.kt', Scene: CounterScene, read: readCounter},
-  {id: 'choices', doc: 'commands', file: 'Orders.kt', Scene: ChoicesScene, read: readChoices},
-  {id: 'cooldown', doc: 'guards', file: 'Daily.kt', Scene: CooldownScene, read: readCooldown},
-  {id: 'embed', doc: 'messages', file: 'Status.kt', Scene: EmbedScene, read: readEmbed},
+export type ExampleId = keyof ReturnType<typeof codes>;
+
+export const examples = [
+  {id: 'forms' as const, doc: 'components#forms', file: 'Reports.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'pickers' as const, doc: 'components#forms', file: 'Moderation.kt', Scene: FormScene, read: (c: string, k: boolean, w: Words) => readForm(c, k, userOf(w))},
+  {id: 'panels' as const, doc: 'panels', file: 'Board.kt', Scene: PanelScene, read: readPanel},
+  {id: 'buttons' as const, doc: 'components', file: 'Poll.kt', Scene: PollScene, read: readPoll},
+  {id: 'tasks' as const, doc: 'scheduling', file: 'Reminders.kt', Scene: ReminderScene, read: readReminder},
+  {id: 'confirm' as const, doc: 'guards', file: 'Wipe.kt', Scene: ConfirmScene, read: readConfirm},
+  {id: 'counter' as const, doc: 'store', file: 'Counter.kt', Scene: CounterScene, read: readCounter},
+  {id: 'choices' as const, doc: 'commands', file: 'Orders.kt', Scene: ChoicesScene, read: readChoices},
+  {id: 'cooldown' as const, doc: 'guards', file: 'Daily.kt', Scene: CooldownScene, read: readCooldown},
+  {id: 'embed' as const, doc: 'messages', file: 'Status.kt', Scene: EmbedScene, read: readEmbed},
 ] as const;
 
-function Example({example, w, korean, hidden}: {example: (typeof examples)[number]; w: Words; korean: boolean; hidden: boolean}) {
-  const original = codes(korean)[example.id];
+/** One editable example: its code and its chat, in the code and chat columns of the demo. */
+export function Example({id, korean, hidden}: {id: ExampleId; korean: boolean; hidden: boolean}): ReactNode {
+  const w = words(korean);
+  const example = examples.find((one) => one.id === id)!;
+  const original = codes(korean)[id];
   const [code, setCode] = useState(original);
-  // What the chat shows: the code as it was last run, and a counter so that each run starts over.
+  // What is on the right was made from the code as it was when Run was last pressed.
   const [ran, setRan] = useState({code: original, times: 0});
   const [problem, setProblem] = useState('');
-  const [title, text] = w.sections[example.id];
+  const [, text] = w.sections[id];
 
   const run = (next: string) => {
     try {
@@ -623,13 +623,13 @@ function Example({example, w, korean, hidden}: {example: (typeof examples)[numbe
       setRan((old) => ({code: next, times: old.times + 1}));
     } catch (error) {
       if (!(error instanceof Problem)) throw error;
-      setProblem(w.problems[error.key as keyof Words['problems']] + error.detail);
+      setProblem(w.problems[error.key] + error.detail);
     }
   };
 
   return (
-    <section className={styles.pair} role="tabpanel" aria-label={title} hidden={hidden}>
-      <div className={styles.code}>
+    <>
+      <div className={chat.edit} hidden={hidden}>
         <div className={styles.bar}>
           <span>{example.file}</span>
           <button type="button" className={styles.reset} onClick={() => { setCode(original); run(original); }}>
@@ -645,56 +645,10 @@ function Example({example, w, korean, hidden}: {example: (typeof examples)[numbe
         </div>
         {problem && <p className={styles.problem} role="alert">{problem}</p>}
       </div>
-      <div className={styles.chat}>
+      <section className={`${chat.chat} ${styles.live}`} aria-label={w.preview} hidden={hidden}>
         <div className={chat.channel}># general</div>
         <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
-      </div>
-    </section>
-  );
-}
-
-export default function Examples(): ReactNode {
-  const korean = useDocusaurusContext().i18n.currentLocale === 'ko';
-  const w = words(korean);
-  const [current, setCurrent] = useState<string>(examples[0].id);
-
-  // A link such as /examples#buttons opens that one.
-  useEffect(() => {
-    const wanted = window.location.hash.slice(1);
-    if (examples.some((example) => example.id === wanted)) setCurrent(wanted);
-  }, []);
-
-  const pick = (id: string) => {
-    setCurrent(id);
-    window.history.replaceState(window.history.state, '', `#${id}`);
-  };
-
-  return (
-    <Layout title={w.title} description={w.lead}>
-      <main className={`container ${styles.page}`}>
-        <h1>{w.title}</h1>
-        <p className={styles.lead}>{w.lead}</p>
-        <p className={styles.small}>{w.note}</p>
-        <div className={styles.panel}>
-          <div className={styles.picker} role="tablist">
-            {examples.map((example) => (
-              <button
-                key={example.id}
-                type="button"
-                role="tab"
-                aria-selected={current === example.id}
-                className={styles.pick}
-                onClick={() => pick(example.id)}>
-                {w.sections[example.id][0].split(':')[0]}
-              </button>
-            ))}
-          </div>
-          {/* All stay mounted, so what was typed into one is still there on the way back. */}
-          {examples.map((example) => (
-            <Example key={example.id} example={example} w={w} korean={korean} hidden={current !== example.id} />
-          ))}
-        </div>
-      </main>
-    </Layout>
+      </section>
+    </>
   );
 }

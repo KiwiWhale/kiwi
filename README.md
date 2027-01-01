@@ -346,7 +346,7 @@ The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Documentation
 
-[Getting started](https://kiwiwhale.github.io/kiwi/docs/getting-started) · [Philosophy](https://kiwiwhale.github.io/kiwi/docs/why#philosophy) · [Commands](https://kiwiwhale.github.io/kiwi/docs/commands) · [Forms](https://kiwiwhale.github.io/kiwi/docs/components#forms) · [Variables](https://kiwiwhale.github.io/kiwi/docs/messages#variables) · [Panels](https://kiwiwhale.github.io/kiwi/docs/panels) · [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) · [Examples](https://kiwiwhale.github.io/kiwi/examples) · [API](https://kiwiwhale.github.io/kiwi/api/)
+[Getting started](https://kiwiwhale.github.io/kiwi/docs/getting-started) · [Philosophy](https://kiwiwhale.github.io/kiwi/docs/why#philosophy) · [Commands](https://kiwiwhale.github.io/kiwi/docs/commands) · [Forms](https://kiwiwhale.github.io/kiwi/docs/components#forms) · [Variables](https://kiwiwhale.github.io/kiwi/docs/messages#variables) · [Panels](https://kiwiwhale.github.io/kiwi/docs/panels) · [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) · [Examples](https://kiwiwhale.github.io/kiwi/#examples) · [API](https://kiwiwhale.github.io/kiwi/api/)
 
 ## Contributing
 

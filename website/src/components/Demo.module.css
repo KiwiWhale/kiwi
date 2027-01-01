@@ -27,6 +27,7 @@
 /* Wrapped rather than cut off: nothing should hide behind a sideways scroll on a phone. */
 .code pre code { box-sizing: border-box; width: 100%; min-width: 0; padding: 0.8rem 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
+.edit { grid-area: code; display: flex; flex-direction: column; min-width: 0; }
 .chat { grid-area: chat; display: flex; flex-direction: column; min-width: 0; min-height: 260px; background: var(--kw-chat); }
 .channel { padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--kw-line); font-weight: 800; }
 .log { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 1rem; margin: 0; padding: 1rem 1.1rem; list-style: none; }
@@ -96,23 +97,28 @@
 /* Wide screens: the examples are a channel list again, with code and chat side by side, sized to the window. */
 @media (min-width: 997px) {
   .demo {
-    grid-template-columns: 11.5rem minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
-    grid-template-rows: clamp(34rem, calc(100vh - 12rem), 41rem);
+    scroll-margin-top: 4.5rem; grid-template-columns: 11.5rem minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
+    grid-template-rows: clamp(36rem, calc(100vh - 6rem), 41rem);
   }
   .tabs {
-    flex-direction: column; gap: 0.1rem; overflow: hidden auto; padding: 0.7rem 0.6rem;
+    flex-direction: column; gap: 1px; min-height: 0; overflow: hidden; padding: 0.6rem;
     border-right: 1px solid var(--kw-rule);
   }
-  .tab { padding: 0.4rem 0.7rem; background: transparent; text-align: left; }
+  /* Every entry takes an equal share, so the list ends where the panel does. */
+  .tab {
+    display: flex; flex: 1 1 0; align-items: center; min-height: 0; padding: 0 0.7rem; background: transparent;
+    font-size: 0.82rem; text-align: left;
+  }
   .tab:hover { background: var(--kw-soft); }
   .tab[aria-selected='true'], .tab[aria-selected='true']:hover { background: var(--kw-green); color: var(--kw-deep); }
-  .code { min-height: 0; border-right: 1px solid var(--kw-rule); }
+  .code, .edit { min-height: 0; border-right: 1px solid var(--kw-rule); }
   /* The type shrinks a little on a short window, so that the longest sample still fits. */
   .code pre { font-size: clamp(0.7rem, calc((100vh - 16rem) / 45), 0.8rem); line-height: 1.5; scrollbar-width: none; }
   .code pre::-webkit-scrollbar { display: none; }
   .chat { min-height: 0; overflow: hidden; }
   .log { min-height: 0; overflow: hidden; }
 }
+.code[hidden], .edit[hidden], .chat[hidden] { display: none; }
 .terminal {
   flex: 1; margin: 0; padding: 1rem 1.1rem; background: transparent; color: inherit;
   font: 0.8rem/1.8 var(--ifm-font-family-monospace); white-space: pre-wrap;

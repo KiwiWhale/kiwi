@@ -346,7 +346,7 @@ IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 �
 
 ## 문서
 
-[시작하기](https://kiwiwhale.github.io/kiwi/ko/docs/getting-started) · [철학](https://kiwiwhale.github.io/kiwi/ko/docs/why#philosophy) · [명령어](https://kiwiwhale.github.io/kiwi/ko/docs/commands) · [폼](https://kiwiwhale.github.io/kiwi/ko/docs/components#forms) · [변수](https://kiwiwhale.github.io/kiwi/ko/docs/messages#variables) · [패널](https://kiwiwhale.github.io/kiwi/ko/docs/panels) · [테스트](https://kiwiwhale.github.io/kiwi/ko/docs/testing) · [예제](https://kiwiwhale.github.io/kiwi/ko/examples) · [API](https://kiwiwhale.github.io/kiwi/api/)
+[시작하기](https://kiwiwhale.github.io/kiwi/ko/docs/getting-started) · [철학](https://kiwiwhale.github.io/kiwi/ko/docs/why#philosophy) · [명령어](https://kiwiwhale.github.io/kiwi/ko/docs/commands) · [폼](https://kiwiwhale.github.io/kiwi/ko/docs/components#forms) · [변수](https://kiwiwhale.github.io/kiwi/ko/docs/messages#variables) · [패널](https://kiwiwhale.github.io/kiwi/ko/docs/panels) · [테스트](https://kiwiwhale.github.io/kiwi/ko/docs/testing) · [예제](https://kiwiwhale.github.io/kiwi/ko/#examples) · [API](https://kiwiwhale.github.io/kiwi/api/)
 
 ## 기여
 
