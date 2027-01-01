@@ -237,23 +237,61 @@ class VoiceConnection internal constructor(
     fun record(userId: String, path: Path): Recording {
         if (deaf) throw KiwiException("Join with deaf = false to record")
         path.toAbsolutePath().parent?.let(Files::createDirectories)
-        val writer = OggOpusWriter(BufferedOutputStream(Files.newOutputStream(path)))
+        val track = Track(path)
         val task = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            var expected: Int? = null
-            writer.use { writer ->
-                frames.asSharedFlow().filter { it.userId == userId }.collect { frame ->
-                    var gap = expected?.let { frame.timestamp - it } ?: 0
-                    // Longer than an hour means the clock restarted, not that someone was quiet.
-                    while (gap >= 960 && gap < 48_000 * 3600) {
-                        writer.write(SILENCE)
-                        gap -= 960
-                    }
-                    writer.write(frame.opus)
-                    expected = frame.timestamp + opusSamples(frame.opus)
-                }
+            try {
+                frames.asSharedFlow().filter { it.userId == userId }.collect(track::write)
+            } finally {
+                track.close()
             }
         }
         return Recording(task)
+    }
+
+    /**
+     * Records everyone who speaks, each into `<user id>.ogg` in [directory], until stopped. Every file
+     * starts at the moment this was called, so they line up when mixed. The same rules as [record] apply.
+     */
+    fun recordAll(directory: Path): Recording {
+        if (deaf) throw KiwiException("Join with deaf = false to record")
+        Files.createDirectories(directory)
+        val began = System.nanoTime()
+        val tracks = HashMap<String, Track>()
+        val task = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                frames.asSharedFlow().collect { frame ->
+                    tracks.getOrPut(frame.userId) {
+                        Track(directory.resolve("${frame.userId}.ogg")).also {
+                            // One frame of silence for every 20 ms before their first word.
+                            it.pad((System.nanoTime() - began) / 20_000_000)
+                        }
+                    }.write(frame)
+                }
+            } finally {
+                tracks.values.forEach { it.close() }
+            }
+        }
+        return Recording(task)
+    }
+
+    private class Track(path: Path) : AutoCloseable {
+        private val writer = OggOpusWriter(BufferedOutputStream(Files.newOutputStream(path)))
+        private var expected: Int? = null
+
+        fun pad(frames: Long) = repeat(frames.toInt()) { writer.write(SILENCE) }
+
+        fun write(frame: VoiceFrame) {
+            var gap = expected?.let { frame.timestamp - it } ?: 0
+            // Longer than an hour means the clock restarted, not that someone was quiet.
+            while (gap >= 960 && gap < 48_000 * 3600) {
+                writer.write(SILENCE)
+                gap -= 960
+            }
+            writer.write(frame.opus)
+            expected = frame.timestamp + opusSamples(frame.opus)
+        }
+
+        override fun close() = writer.close()
     }
 
     suspend fun leave() = owner.leave(guildId)

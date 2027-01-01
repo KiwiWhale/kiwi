@@ -68,6 +68,7 @@ public final class io/github/kiwiwhale/kiwi/voice/connection/VoiceConnection {
 	public final fun pause ()V
 	public final fun play (Lio/github/kiwiwhale/kiwi/voice/audio/AudioSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun record (Ljava/lang/String;Ljava/nio/file/Path;)Lio/github/kiwiwhale/kiwi/voice/connection/Recording;
+	public final fun recordAll (Ljava/nio/file/Path;)Lio/github/kiwiwhale/kiwi/voice/connection/Recording;
 	public final fun resume ()V
 	public final fun skip ()V
 	public final fun stop ()V
