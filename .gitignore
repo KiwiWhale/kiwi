@@ -13,6 +13,7 @@ kiwi-*.properties
 website/node_modules/
 website/build/
 website/.docusaurus/
+website/static/api/
 /lib/
 /sounds/
 

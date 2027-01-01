@@ -1,4 +1,5 @@
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import org.jetbrains.dokka.gradle.DokkaExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
@@ -8,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.maven.publish) apply false
     alias(libs.plugins.shadow) apply false
+    alias(libs.plugins.dokka)
 }
 
 allprojects {
@@ -71,6 +73,18 @@ subprojects {
     }
 
     if (name != "example") {
+        apply(plugin = "org.jetbrains.dokka")
+
+        extensions.configure<DokkaExtension> {
+            dokkaSourceSets.configureEach {
+                sourceLink {
+                    localDirectory.set(projectDir.resolve("src"))
+                    remoteUrl("https://github.com/KiwiWhale/kiwi/tree/main/${project.name}/src")
+                    remoteLineSuffix.set("#L")
+                }
+            }
+        }
+
         // `check` compares the public API with api/*.api. After adding to it: ./gradlew updateKotlinAbi
         extensions.configure<KotlinJvmProjectExtension> {
             @OptIn(ExperimentalAbiValidation::class)
@@ -115,4 +129,13 @@ subprojects {
             }
         }
     }
+}
+
+// `./gradlew dokkaGenerate` writes the API reference of every module to build/dokka/html.
+dokka {
+    moduleName.set("kiwi")
+}
+
+dependencies {
+    subprojects.filter { it.name != "example" }.forEach { add("dokka", project(it.path)) }
 }

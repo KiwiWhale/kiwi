@@ -3,7 +3,7 @@ name: Deploy docs
 on:
   push:
     branches: [main]
-    paths: [website/**, .github/workflows/docs.yml]
+    paths: [website/**, '**/src/main/**', build.gradle.kts, gradle/libs.versions.toml, .github/workflows/docs.yml]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The API reference. kiwi-voice is only included on Java 22 or newer.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          chmod +x gradlew
+          ./gradlew dokkaGenerate
+          cp -r build/dokka/html website/static/api
       - uses: actions/setup-node@v7
         with:
           node-version: 22
