@@ -4,7 +4,7 @@ plugins {
     id("com.gradleup.shadow") version "9.6.1"
 }
 
-val kiwi = "3.2.0"
+val kiwi = "3.3.0"
 
 dependencies {
     implementation("io.github.kiwiwhale.kiwi:kiwi-discord:$kiwi")
