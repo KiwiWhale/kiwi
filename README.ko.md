@@ -302,7 +302,7 @@ IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 �
 | **실수 찾기** | 거절되는 명령어 이름, 답 없는 버튼, 빠진 번역, 잘못된 일정을 빠른 수정과 함께 |
 | **덜 쓰기** | 설정·번역 키 자동완성, 파일·라이브 템플릿, 메뉴에서 새 봇 |
 
-[안내](https://kiwiwhale.github.io/kiwi/ko/docs/intellij) · [소스](kiwi-intellij)
+[안내](https://kiwiwhale.github.io/kiwi/ko/docs/devtools#intellij) · [소스](kiwi-intellij)
 
 ## 비교
 
@@ -346,7 +346,7 @@ IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 �
 
 ## 문서
 
-[시작하기](https://kiwiwhale.github.io/kiwi/ko/docs/getting-started) · [철학](https://kiwiwhale.github.io/kiwi/ko/docs/philosophy) · [명령어](https://kiwiwhale.github.io/kiwi/ko/docs/commands) · [폼](https://kiwiwhale.github.io/kiwi/ko/docs/forms) · [변수](https://kiwiwhale.github.io/kiwi/ko/docs/variables) · [패널](https://kiwiwhale.github.io/kiwi/ko/docs/panels) · [테스트](https://kiwiwhale.github.io/kiwi/ko/docs/testing) · [예제](https://kiwiwhale.github.io/kiwi/ko/examples)
+[시작하기](https://kiwiwhale.github.io/kiwi/ko/docs/getting-started) · [철학](https://kiwiwhale.github.io/kiwi/ko/docs/why#philosophy) · [명령어](https://kiwiwhale.github.io/kiwi/ko/docs/commands) · [폼](https://kiwiwhale.github.io/kiwi/ko/docs/components#forms) · [변수](https://kiwiwhale.github.io/kiwi/ko/docs/messages#variables) · [패널](https://kiwiwhale.github.io/kiwi/ko/docs/panels) · [테스트](https://kiwiwhale.github.io/kiwi/ko/docs/testing) · [예제](https://kiwiwhale.github.io/kiwi/ko/examples) · [API](https://kiwiwhale.github.io/kiwi/api/)
 
 ## 기여
 

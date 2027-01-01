@@ -302,7 +302,7 @@ In the IDE: **Settings → Plugins → Marketplace**, search for `Kiwi Bot Frame
 | **Catch mistakes** | refused command names, unanswered buttons, missing translations, broken schedules, with quick fixes |
 | **Write less** | completion for settings and translation keys, file and live templates, a new bot from the menu |
 
-[Guide](https://kiwiwhale.github.io/kiwi/docs/intellij) · [Source](kiwi-intellij)
+[Guide](https://kiwiwhale.github.io/kiwi/docs/devtools#intellij) · [Source](kiwi-intellij)
 
 ## Compare
 
@@ -346,7 +346,7 @@ The [`example`](example) bot uses all of it: `./gradlew :example:run`.
 
 ## Documentation
 
-[Getting started](https://kiwiwhale.github.io/kiwi/docs/getting-started) · [Philosophy](https://kiwiwhale.github.io/kiwi/docs/philosophy) · [Commands](https://kiwiwhale.github.io/kiwi/docs/commands) · [Forms](https://kiwiwhale.github.io/kiwi/docs/forms) · [Variables](https://kiwiwhale.github.io/kiwi/docs/variables) · [Panels](https://kiwiwhale.github.io/kiwi/docs/panels) · [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) · [Examples](https://kiwiwhale.github.io/kiwi/examples)
+[Getting started](https://kiwiwhale.github.io/kiwi/docs/getting-started) · [Philosophy](https://kiwiwhale.github.io/kiwi/docs/why#philosophy) · [Commands](https://kiwiwhale.github.io/kiwi/docs/commands) · [Forms](https://kiwiwhale.github.io/kiwi/docs/components#forms) · [Variables](https://kiwiwhale.github.io/kiwi/docs/messages#variables) · [Panels](https://kiwiwhale.github.io/kiwi/docs/panels) · [Testing](https://kiwiwhale.github.io/kiwi/docs/testing) · [Examples](https://kiwiwhale.github.io/kiwi/examples) · [API](https://kiwiwhale.github.io/kiwi/api/)
 
 ## Contributing
 

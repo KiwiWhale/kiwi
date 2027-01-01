@@ -15,6 +15,9 @@ Code that worked with 3.2 works unchanged.
 - `VoiceConnection.recordAll`
 - `splitMessage`
 - A guide for people coming from JDA
+- API reference generated with Dokka
+- Recipes: welcome messages, tickets, levels, daily rewards, giveaways and role buttons
+- Docs: a first-bot tutorial and a module overview; related pages are merged, and old addresses redirect
 
 ### Changed
 
