@@ -99,9 +99,11 @@ function CommandScene({ run }: SceneProps) {
 function ButtonScene({ words: w, run }: SceneProps) {
   const poll: Omit<Entry, 'id'> = { from: 'bot', text: w.question, used: '/poll', poll: true };
   const [log, add] = useLog([poll]);
+  const votes = useRef<Record<string, number>>({});
 
   const vote = (choice: string) => {
-    add({ from: 'bot', text: w.voted + choice, private: true });
+    votes.current[choice] = (votes.current[choice] ?? 0) + 1;
+    add({ from: 'bot', text: `${w.voted}${choice} (${votes.current[choice]})`, private: true });
     run('@Button', 'context.reply');
   };
 
@@ -218,7 +220,7 @@ function EventScene({ run }: SceneProps) {
 
 function AutocompleteScene({ words: w, run }: SceneProps) {
   const [draft, setDraft] = useState('');
-  const [log, add] = useLog([]);
+  const [log, add] = useLog([{ from: 'bot', text: `🍽️ ${w.fruits[2]}`, used: `/fruit name: ${w.fruits[2]}` }]);
   const matches = w.fruits.filter((fruit) => fruit.startsWith(draft.trim().toLowerCase()));
 
   const pick = (fruit: string) => {
@@ -378,7 +380,7 @@ function CronScene({ words: w, run }: SceneProps) {
 
 function ErrorScene({ words: w, run }: SceneProps) {
   const [coins, setCoins] = useState(10);
-  const [log, add] = useLog([]);
+  const [log, add] = useLog([{ from: 'bot', text: w.need('30'), used: '/buy', private: true }]);
 
   const buy = (event: FormEvent) => {
     event.preventDefault();
@@ -415,7 +417,7 @@ function LanguageScene({ run }: SceneProps) {
   const korean = useDocusaurusContext().i18n.currentLocale === 'ko';
   const greetings = { en: 'Hello, mina!', ko: 'mina님, 안녕하세요!' };
   const [language, setLanguage] = useState<keyof typeof greetings>(korean ? 'ko' : 'en');
-  const [log, add] = useLog([]);
+  const [log, add] = useLog([{ from: 'bot', text: greetings[korean ? 'ko' : 'en'], used: '/greet' }]);
 
   return (
     <>
@@ -572,12 +574,13 @@ function RoleScene({ words: w, run }: SceneProps) {
 }
 
 function TestScene({ words: w, run }: SceneProps) {
+  const korean = useDocusaurusContext().i18n.currentLocale === 'ko';
   const [runs, setRuns] = useState(0);
 
   return (
     <>
       <pre className={styles.terminal} aria-live="polite">
-        {runs === 0 ? '$ ./gradlew test' : `$ ./gradlew test\n✓ CounterTest > ${w.testName}\n\n1 passed`}
+        {runs === 0 ? '$ ./gradlew test' : `$ ./gradlew test\n✓ CounterTest > ${w.testName}\n✓ CounterTest > ${korean ? 'ping에 답한다' : 'answers ping'}\n✓ CounterTest > ${korean ? '하루에 한 번만' : 'pays once a day'}\n\n3 passed`}
       </pre>
       <form
         className={styles.composer}
@@ -692,12 +695,12 @@ export default function Demo(): ReactNode {
           </button>
         ))}
       </div>
-        <div className={styles.code}>
-          <CodeBlock language="kotlin" title={file} metastring={lines(code, active)}>
-            {code}
-          </CodeBlock>
-        </div>
-        <section className={styles.chat} aria-label={translate({ id: 'demo.chat', message: 'Chat preview' })}>
+      <div className={styles.code}>
+        <CodeBlock language="kotlin" title={file} metastring={lines(code, active)}>
+          {code}
+        </CodeBlock>
+      </div>
+      <section className={styles.chat} aria-label={translate({ id: 'demo.chat', message: 'Chat preview' })}>
           <div className={styles.channel}># general</div>
           {tab === 'ask' && (
             <p className={styles.note}>

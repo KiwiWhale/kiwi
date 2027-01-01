@@ -92,6 +92,7 @@ export function words(korean: boolean) {
 
 export function samples(korean: boolean): Record<DemoId, { file: string; code: string }> {
   const w = words(korean);
+  const t = (ko: string, en: string) => (korean ? ko : en);
   return {
     command: {
       file: 'Dice.kt',
@@ -101,12 +102,46 @@ class Dice {
     fun roll(
         @Range(min = 1, max = 10) count: Int = 1,
     ) = List(count) { (1..6).random() }.joinToString()
+
+    @Command("flip", "${t('동전을 던집니다', 'Flip a coin')}")
+    fun flip() = listOf("${t('앞', 'heads')}", "${t('뒤', 'tails')}").random()
+
+    @Command("choose", "${t('둘 중 하나를 고릅니다', 'Pick one of two')}")
+    fun choose(first: String, second: String) =
+        listOf(first, second).random()
+
+    @Ephemeral
+    @Command("lucky", "${t('나만 보는 행운의 숫자', 'A number only you see')}")
+    fun lucky() = "🍀 \${(1..100).random()}"
+}`,
+    },
+    autocomplete: {
+      file: 'Fruits.kt',
+      code: `@Component
+class Fruits {
+    private val all = listOf(
+        ${w.fruits.slice(0, 3).map((fruit) => `"${fruit}"`).join(', ')},
+        ${w.fruits.slice(3).map((fruit) => `"${fruit}"`).join(', ')},
+    )
+
+    @Command("fruit", "${w.fruitHelp}")
+    fun fruit(name: String) = "🍽️ $name"
+
+    @Autocomplete("fruit", "name")
+    fun suggest(input: String) =
+        all.filter { it.startsWith(input) }
+
+    @Command("drink", "${t('음료를 고릅니다', 'Order a drink')}")
+    fun drink(
+        @Choices("latte", "tea", "juice") kind: String,
+        @Range(min = 1, max = 5) cups: Int = 1,
+    ) = "☕ $kind x $cups"
 }`,
     },
     button: {
       file: 'Polls.kt',
       code: `@Component
-class Polls {
+class Polls(private val store: Store) {
     @Command("poll", "${w.pollHelp}")
     fun poll() = message {
         content = "${w.question}"
@@ -118,51 +153,14 @@ class Polls {
 
     @Button("vote:{choice}")
     suspend fun vote(context: ComponentContext, choice: String) {
-        context.reply("${w.voted}$choice", ephemeral = true)
+        val count = store.increment("votes:$choice")
+        context.reply("${w.voted}$choice ($count)", ephemeral = true)
     }
-}`,
-    },
-    modal: {
-      file: 'Reports.kt',
-      code: `@Component
-class Reports {
-    @Command("report", "${w.reportHelp}")
-    suspend fun report(context: CommandContext) =
-        context.showModal("report", "${w.report}") {
-            short("title", "${w.field}")
-        }
 
-    @Modal("report")
-    fun submitted(title: String) = "${w.received}$title"
-}`,
-    },
-    event: {
-      file: 'Welcome.kt',
-      code: `fun main() = kiwi<MyBot> {
-    intents += Intent.MESSAGE_CONTENT
-}
-
-@Component
-class Welcome(private val client: DiscordClient) {
-    @Subscribe
-    suspend fun onMessage(event: MessageCreate) {
-        if (event.message.content == "!kiwi") {
-            client.send(event.message.channelId, "🥝")
-        }
-    }
-}`,
-    },
-    autocomplete: {
-      file: 'Fruits.kt',
-      code: `@Component
-class Fruits {
-    private val all = listOf(${w.fruits.map((fruit) => `"${fruit}"`).join(', ')})
-
-    @Command("fruit", "${w.fruitHelp}")
-    fun fruit(name: String) = "🍽️ $name"
-
-    @Autocomplete("fruit", "name")
-    fun suggest(input: String) = all.filter { it.startsWith(input) }
+    @Command("results", "${t('투표 결과', 'Show the votes')}")
+    fun results() =
+        "${w.yes} \${store.getInt("votes:${w.yes}")}, " +
+            "${w.no} \${store.getInt("votes:${w.no}")}"
 }`,
     },
     select: {
@@ -181,66 +179,47 @@ class Palette {
     @Select("color")
     suspend fun chosen(context: ComponentContext, values: List<String>) =
         context.update { content = "${w.chose}\${values.first()}" }
+
+    @Command("pick", "${t('사람을 고릅니다', 'Pick a person')}")
+    fun pick() = message {
+        content = "${t('누구를 칭찬할까요?', 'Who did great today?')}"
+        userSelect("praise")
+    }
+
+    @Select("praise")
+    fun praise(values: List<String>) = "👏 <@\${values.first()}>"
 }`,
     },
-    confirm: {
-      file: 'Cleanup.kt',
+    modal: {
+      file: 'Reports.kt',
       code: `@Component
-class Cleanup(private val client: DiscordClient) {
-    @RequirePermission(Permission.MANAGE_MESSAGES)
-    @Command("clear", "${w.clearHelp}")
-    suspend fun clear(context: CommandContext, count: Int) {
-        if (!context.confirm("${w.clearAsk('${count}')}")) return
-        val deleted = client.purge(context.channelId!!, count)
-        context.reply("${w.cleared('${deleted}')}")
-    }
-}`,
-    },
-    cron: {
-      file: 'Morning.kt',
-      code: `@Component
-class Morning(private val client: DiscordClient) {
-    @Cron("0 9 * * MON-FRI", zone = "Asia/Seoul")
-    suspend fun greet() {
-        client.send("123456789012345678", "${w.morning}")
-    }
-}`,
-    },
-    error: {
-      file: 'Shop.kt',
-      code: `class NotEnoughCoins(val price: Int) : RuntimeException()
+class Reports(private val store: Store) {
+    @Command("report", "${w.reportHelp}")
+    suspend fun report(context: CommandContext) =
+        context.showModal("report", "${w.report}") {
+            short("title", "${w.field}")
+            paragraph("detail", "${t('내용', 'Details')}", required = false)
+        }
 
-@Component
-class Shop(private val store: Store) {
-    @Command("buy", "${w.buyHelp}")
-    fun buy(context: CommandContext): String {
-        val key = "coins.\${context.user.id}"
-        if (store.getInt(key) < 30) throw NotEnoughCoins(30)
-        store.increment(key, -30)
-        return "${w.bought}"
+    @Modal("report")
+    fun submitted(title: String, detail: String?): String {
+        val number = store.increment("reports")
+        store["report:$number"] = "$title \${detail.orEmpty()}"
+        return "${w.received}$title"
     }
 
-    @ExceptionHandler
-    fun broke(error: NotEnoughCoins) = "${w.need('${error.price}')}"
-}`,
-    },
-    language: {
-      file: 'Greeting.kt',
-      code: `// lang/en.properties   greet=Hello, {name}!
-// lang/ko.properties   greet={name}님, 안녕하세요!
-
-@Component
-class Greeting {
-    @Command("greet", "${w.greetHelp}")
-    fun greet(context: CommandContext) =
-        context.t("greet", "name" to context.user.username)
+    @Command("reports", "${t('받은 신고 수', 'Count the reports')}")
+    fun count() = "\${store.getInt("reports")}"
 }`,
     },
     form: {
       file: 'Bugs.kt',
-      code: `data class Bug(
+      code: `enum class Area { COMMAND, BUTTON, OTHER }
+
+data class Bug(
     val title: String,
     @Field("${w.steps}", long = true) val steps: String?,
+    val area: Area = Area.OTHER,
 )
 
 @Component
@@ -248,20 +227,35 @@ class Bugs {
     @Command("bug", "${w.bugHelp}")
     suspend fun bug(context: CommandContext) {
         val bug = context.form<Bug>("${w.bug}") ?: return
-        context.reply("${w.received}\${bug.title}")
+        context.reply {
+            content = "${w.received}\${bug.title}"
+            embed {
+                field("${t('위치', 'Area')}", bug.area.name)
+                field("${w.steps}", bug.steps ?: "-")
+            }
+        }
     }
 }`,
     },
     ask: {
       file: 'Age.kt',
       code: `@Component
-class Age {
+class Age(private val store: Store) {
     @Command("age", "${w.ageHelp}")
     suspend fun age(context: CommandContext) {
         val age = context.ask("${w.ageAsk}", retry = "${w.ageRetry}") {
             it.toIntOrNull()
         } ?: return
-        context.reply("${w.ageDone('$age')}")
+        store["age:\${context.user.id}"] = age
+        context.reply("${w.ageDone('${age}')}")
+    }
+
+    @Command("nickname", "${t('별명을 정합니다', 'Set a nickname')}")
+    suspend fun nickname(context: CommandContext) {
+        val name = context.ask("${t('뭐라고 부를까?', 'What should I call you?')}")
+            ?: return
+        store["name:\${context.user.id}"] = name
+        context.reply("👋 $name")
     }
 }`,
     },
@@ -291,6 +285,127 @@ class Roles(private val client: DiscordClient) {
     }
 }`,
     },
+    confirm: {
+      file: 'Cleanup.kt',
+      code: `@Component
+class Cleanup(
+    private val client: DiscordClient,
+    private val store: Store,
+) {
+    @RequirePermission(Permission.MANAGE_MESSAGES)
+    @Command("clear", "${w.clearHelp}")
+    suspend fun clear(context: CommandContext, count: Int) {
+        if (!context.confirm("${w.clearAsk('${count}')}")) return
+        val deleted = client.purge(context.channelId!!, count)
+        context.reply("${w.cleared('${deleted}')}")
+    }
+
+    @RequirePermission(Permission.ADMINISTRATOR)
+    @Confirm("${t('점수를 모두 지울까요?', 'Reset every score?')}")
+    @Command("reset", "${t('점수를 초기화합니다', 'Reset the scores')}")
+    fun reset(): String {
+        store.keys("score:").forEach { store.remove(it) }
+        return "${t('초기화했습니다.', 'Scores are gone.')}"
+    }
+}`,
+    },
+    event: {
+      file: 'Welcome.kt',
+      code: `fun main() = kiwi<MyBot> {
+    intents += Intent.MESSAGE_CONTENT
+}
+
+const val LOBBY = "123456789012345678"
+
+@Component
+class Welcome(private val client: DiscordClient) {
+    @Subscribe
+    suspend fun onMessage(event: MessageCreate) {
+        if (event.message.content == "!kiwi") {
+            client.send(event.message.channelId, "🥝")
+        }
+    }
+
+    @Subscribe
+    suspend fun joined(event: MemberJoin) {
+        client.send(LOBBY, "👋 <@\${event.member.user.id}>")
+    }
+
+    @Subscribe
+    fun ready(event: Ready) = println(event.user.username)
+}`,
+    },
+    cron: {
+      file: 'Morning.kt',
+      code: `@Component
+class Morning(
+    private val client: DiscordClient,
+    private val tasks: Tasks,
+) {
+    @Cron("0 9 * * MON-FRI", zone = "Asia/Seoul")
+    suspend fun greet() {
+        client.send("123456789012345678", "${w.morning}")
+    }
+
+    @Command("remind", "${t('나중에 알려 줍니다', 'Remind me later')}")
+    fun remind(context: CommandContext, minutes: Int): String {
+        tasks.after(minutes.minutes, ::wake, context.user.id)
+        return "⏳ $minutes"
+    }
+
+    @Task
+    suspend fun wake(userId: String) {
+        client.directMessage(userId, "⏰")
+    }
+}`,
+    },
+    error: {
+      file: 'Shop.kt',
+      code: `class NotEnoughCoins(val price: Int) : RuntimeException()
+
+@Component
+class Shop(private val store: Store) {
+    @Command("buy", "${w.buyHelp}")
+    fun buy(context: CommandContext): String {
+        val key = "coins.\${context.user.id}"
+        if (store.getInt(key) < 30) throw NotEnoughCoins(30)
+        store.increment(key, -30)
+        return "${w.bought}"
+    }
+
+    @Cooldown(60)
+    @Command("work", "${t('코인을 법니다', 'Earn coins')}")
+    fun work(context: CommandContext): String {
+        val coins = store.increment("coins.\${context.user.id}", 10)
+        return "🪙 $coins"
+    }
+
+    @ExceptionHandler
+    fun broke(error: NotEnoughCoins) = "${w.need('${error.price}')}"
+}`,
+    },
+    language: {
+      file: 'Greeting.kt',
+      code: `// src/main/resources/lang/en.properties
+//   greet=Hello, {name}!
+//   coins=You have {count} coins.
+// src/main/resources/lang/ko.properties
+//   greet={name}님, 안녕하세요!
+//   coins=코인 {count}개를 가지고 있어요.
+
+@Component
+class Greeting(private val store: Store) {
+    @Command("greet", "${w.greetHelp}")
+    fun greet(context: CommandContext) =
+        context.t("greet", "name" to context.user.username)
+
+    @Command("coins", "${t('내 코인', 'Your coins')}")
+    fun coins(context: CommandContext): String {
+        val count = store.getInt("coins.\${context.user.id}")
+        return context.t("coins", "count" to count)
+    }
+}`,
+    },
     test: {
       file: 'CounterTest.kt',
       code: `class CounterTest {
@@ -299,6 +414,18 @@ class Roles(private val client: DiscordClient) {
         click("counter:add")
         val reply = click("counter:add")
         assertEquals("${w.pressed('2')}", reply.content)
+    }
+
+    @Test
+    fun \`${t('ping에 답한다', 'answers ping')}\`() = kiwiTest<MyBot> {
+        assertEquals("pong", slash("ping").content)
+    }
+
+    @Test
+    fun \`${t('하루에 한 번만', 'pays once a day')}\`() = kiwiTimeTest<MyBot> {
+        slash("daily")
+        advance(1.days)
+        assertContains(slash("daily").content!!, "200")
     }
 }`,
     },

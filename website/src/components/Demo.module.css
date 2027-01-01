@@ -22,8 +22,8 @@
 
 .code { grid-area: code; display: flex; flex-direction: column; min-width: 0; }
 .code > div { display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; }
-.code > div > div:last-child { flex: 1; min-height: 0; overflow: auto; }
-.code pre { font-size: 0.68rem; line-height: 1.65; }
+.code > div > div:last-child { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.code pre { flex: 1; min-height: 0; margin: 0; overflow: hidden auto; font-size: 0.68rem; line-height: 1.65; }
 /* Wrapped rather than cut off: nothing should hide behind a sideways scroll on a phone. */
 .code pre code { box-sizing: border-box; width: 100%; min-width: 0; padding: 0.8rem 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -93,21 +93,21 @@
 .modal .send { align-self: flex-end; }
 .note { margin: 0; padding: 0.45rem 1.1rem; border-bottom: 1px solid var(--kw-line); color: var(--kw-muted); font-size: 0.78rem; }
 
-/* Wide screens: the examples become a channel list, with code and chat side by side. */
+/* Wide screens: an even grid of examples, and under it code and chat sized to the window, the same for every one. */
 @media (min-width: 997px) {
   .demo {
-    grid-template-columns: 11.5rem minmax(0, 1.55fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
-    grid-template-rows: 27.5rem;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-areas: 'tabs tabs' 'code chat';
+    grid-template-rows: auto clamp(34rem, calc(100vh - 12rem), 41rem);
   }
-  .tabs { flex-direction: column; gap: 0.1rem; overflow: hidden auto; padding: 0.7rem 0.6rem; border-right: 1px solid #2b5159; }
-  .tab { padding: 0.45rem 0.7rem; background: transparent; text-align: left; font-size: 0.88rem; }
-  .tab:hover { background: rgba(244, 251, 228, 0.07); }
-  .tab[aria-selected='true'], .tab[aria-selected='true']:hover { background: var(--kw-green); }
-  .code pre { font-size: 0.78rem; }
+  .tabs {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; padding: 0.7rem;
+    border-bottom: 1px solid #2b5159;
+  }
+  .tab { overflow: hidden; padding-inline: 0.4rem; text-overflow: ellipsis; }
+  .code { min-height: 0; border-right: 1px solid #2b5159; }
+  /* The type shrinks a little on a short window, so that the longest sample still fits. */
+  .code pre { font-size: clamp(0.7rem, calc((100vh - 16rem) / 45), 0.8rem); line-height: 1.5; scrollbar-width: none; }
+  .code pre::-webkit-scrollbar { display: none; }
   .chat { min-height: 0; overflow: hidden; }
   .log { min-height: 0; overflow: hidden; }
-}
-.terminal {
-  flex: 1; margin: 0; padding: 1rem 1.1rem; background: transparent; color: inherit;
-  font: 0.8rem/1.8 var(--ifm-font-family-monospace); white-space: pre-wrap;
 }

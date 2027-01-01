@@ -2,7 +2,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import {type FormEvent, type ReactNode, useState} from 'react';
+import {type FormEvent, type ReactNode, useEffect, useState} from 'react';
 import chat from '../components/Demo.module.css';
 import Editor from '../components/Editor';
 import {
@@ -608,7 +608,7 @@ const examples = [
   {id: 'embed', doc: 'messages', file: 'Status.kt', Scene: EmbedScene, read: readEmbed},
 ] as const;
 
-function Example({example, w, korean}: {example: (typeof examples)[number]; w: Words; korean: boolean}) {
+function Example({example, w, korean, hidden}: {example: (typeof examples)[number]; w: Words; korean: boolean; hidden: boolean}) {
   const original = codes(korean)[example.id];
   const [code, setCode] = useState(original);
   // What the chat shows: the code as it was last run, and a counter so that each run starts over.
@@ -628,27 +628,26 @@ function Example({example, w, korean}: {example: (typeof examples)[number]; w: W
   };
 
   return (
-    <section id={example.id} className={styles.section}>
-      <h2>{title}</h2>
-      <p>
-        {text} <Link to={`/docs/${example.doc}`}>{w.guide}</Link>
-      </p>
-      <div className={styles.pair}>
-        <div className={styles.code}>
-          <div className={styles.bar}>
-            <span>{example.file}</span>
-            <button type="button" className={styles.reset} onClick={() => { setCode(original); run(original); }}>
-              {w.reset}
-            </button>
-            <button type="button" className={styles.run} onClick={() => run(code)}>▶ {w.run}</button>
-          </div>
+    <section className={styles.pair} role="tabpanel" aria-label={title} hidden={hidden}>
+      <div className={styles.code}>
+        <div className={styles.bar}>
+          <span>{example.file}</span>
+          <button type="button" className={styles.reset} onClick={() => { setCode(original); run(original); }}>
+            {w.reset}
+          </button>
+          <button type="button" className={styles.run} onClick={() => run(code)}>▶ {w.run}</button>
+        </div>
+        <p className={styles.about}>
+          {text} <Link to={`/docs/${example.doc}`}>{w.guide}</Link>
+        </p>
+        <div className={styles.scroll}>
           <Editor code={code} label={`${w.edit}: ${example.file}`} onChange={setCode} onRun={() => run(code)} />
-          {problem && <p className={styles.problem} role="alert">{problem}</p>}
         </div>
-        <div className={styles.chat}>
-          <div className={chat.channel}># general</div>
-          <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
-        </div>
+        {problem && <p className={styles.problem} role="alert">{problem}</p>}
+      </div>
+      <div className={styles.chat}>
+        <div className={chat.channel}># general</div>
+        <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
       </div>
     </section>
   );
@@ -657,6 +656,18 @@ function Example({example, w, korean}: {example: (typeof examples)[number]; w: W
 export default function Examples(): ReactNode {
   const korean = useDocusaurusContext().i18n.currentLocale === 'ko';
   const w = words(korean);
+  const [current, setCurrent] = useState<string>(examples[0].id);
+
+  // A link such as /examples#buttons opens that one.
+  useEffect(() => {
+    const wanted = window.location.hash.slice(1);
+    if (examples.some((example) => example.id === wanted)) setCurrent(wanted);
+  }, []);
+
+  const pick = (id: string) => {
+    setCurrent(id);
+    window.history.replaceState(window.history.state, '', `#${id}`);
+  };
 
   return (
     <Layout title={w.title} description={w.lead}>
@@ -664,14 +675,25 @@ export default function Examples(): ReactNode {
         <h1>{w.title}</h1>
         <p className={styles.lead}>{w.lead}</p>
         <p className={styles.small}>{w.note}</p>
-        <nav className={styles.index}>
+        <div className={styles.panel}>
+          <div className={styles.picker} role="tablist">
+            {examples.map((example) => (
+              <button
+                key={example.id}
+                type="button"
+                role="tab"
+                aria-selected={current === example.id}
+                className={styles.pick}
+                onClick={() => pick(example.id)}>
+                {w.sections[example.id][0].split(':')[0]}
+              </button>
+            ))}
+          </div>
+          {/* All stay mounted, so what was typed into one is still there on the way back. */}
           {examples.map((example) => (
-            <a key={example.id} href={`#${example.id}`}>{w.sections[example.id][0]}</a>
+            <Example key={example.id} example={example} w={w} korean={korean} hidden={current !== example.id} />
           ))}
-        </nav>
-        {examples.map((example) => (
-          <Example key={example.id} example={example} w={w} korean={korean} />
-        ))}
+        </div>
       </main>
     </Layout>
   );
