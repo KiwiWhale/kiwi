@@ -67,6 +67,17 @@ class TranslationKeyInspection : LocalInspectionTool() {
     }
 }
 
+class DashboardInspection : LocalInspectionTool() {
+    override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor = object : KtVisitorVoid() {
+        override fun visitClass(klass: KtClass) {
+            if (klass.kiwiAnnotation(setOf("Dashboard")) == null) return
+            klass.primaryConstructorParameters.filterNot { it.hasDefaultValue() }.forEach {
+                holder.registerProblem(it.nameIdentifier ?: it, "A @Dashboard setting needs a default value")
+            }
+        }
+    }
+}
+
 class ButtonIdInspection : LocalInspectionTool() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor = object : KtVisitorVoid() {
         override fun visitCallExpression(expression: KtCallExpression) {

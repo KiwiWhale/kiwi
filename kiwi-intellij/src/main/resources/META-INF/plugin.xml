@@ -53,12 +53,11 @@
         </ul>
     ]]></description>
     <change-notes><![CDATA[
-        <p>For kiwi 3.2.0.</p>
+        <p>For kiwi 3.3.0.</p>
         <ul>
-            <li>Pictures, completion and warnings for emojis in resources/emojis</li>
-            <li>Checks for @Timeout, @Panel intervals and @Autocomplete targets</li>
-            <li>The new settings in completion, and the kflow template</li>
-            <li>Works on IntelliJ IDEA 2025.1 and newer</li>
+            <li>Completion says what each setting is for</li>
+            <li>The new settings: discord.etf, kiwi.leases and the dashboard</li>
+            <li>A warning for a @Dashboard setting without a default value</li>
         </ul>
     ]]></change-notes>
 
@@ -94,6 +93,9 @@
         <localInspection language="kotlin" shortName="KiwiTranslationKey" displayName="Missing translation key"
                          groupName="Kiwi" enabledByDefault="true" level="WARNING"
                          implementationClass="io.github.kiwiwhale.kiwi.intellij.TranslationKeyInspection"/>
+        <localInspection language="kotlin" shortName="KiwiDashboard" displayName="@Dashboard setting without a default"
+                         groupName="Kiwi" enabledByDefault="true" level="WARNING"
+                         implementationClass="io.github.kiwiwhale.kiwi.intellij.DashboardInspection"/>
         <localInspection language="kotlin" shortName="KiwiButtonId" displayName="Button without a handler"
                          groupName="Kiwi" enabledByDefault="true" level="WEAK WARNING"
                          implementationClass="io.github.kiwiwhale.kiwi.intellij.ButtonIdInspection"/>

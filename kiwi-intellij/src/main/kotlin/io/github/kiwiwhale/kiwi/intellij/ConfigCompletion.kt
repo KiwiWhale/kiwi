@@ -8,6 +8,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.util.ui.JBUI
 import org.jetbrains.kotlin.psi.*
 
+private val BY_NAME = KIWI_KEY_HELP.mapKeys { environmentName(it.key) }
+
 /** Keys in `kiwi*.properties`, `.env` and `configuration["..."]`, with those of your `@Config` classes. */
 class ConfigCompletion : CompletionContributor() {
     override fun fillCompletionVariants(parameters: CompletionParameters, result: CompletionResultSet) {
@@ -50,7 +52,7 @@ class ConfigCompletion : CompletionContributor() {
     private fun add(result: CompletionResultSet, keys: List<String>, suffix: String) {
         keys.forEach { key ->
             result.addElement(
-                LookupElementBuilder.create(key).withIcon(Icons.slice).withTypeText("kiwi")
+                LookupElementBuilder.create(key).withIcon(Icons.slice).withTypeText(KIWI_KEY_HELP[key] ?: BY_NAME[key] ?: "kiwi")
                     .withInsertHandler { context, _ ->
                         if (suffix.isNotEmpty()) {
                             context.document.insertString(context.tailOffset, suffix)

@@ -31,16 +31,48 @@ fun idMatches(pattern: String, id: String): Boolean =
 fun environmentName(key: String): String =
     key.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").replace('.', '_').replace('-', '_').uppercase()
 
-/** The keys kiwi and its modules read. */
-val KIWI_KEYS: List<String> = listOf(
-    "discord.token", "discord.devGuild", "discord.prefix", "discord.owners", "discord.errorChannel",
-    "discord.workers", "discord.shards", "discord.shardIds", "discord.leaveWhenAlone", "discord.aloneAfter",
-    "kiwi.profile", "kiwi.language", "kiwi.banner", "kiwi.debug", "kiwi.devtools", "kiwi.instance", "kiwi.store",
-    "kiwi.metrics.port", "kiwi.metrics.host",
-    "kiwi.lavalink.url", "kiwi.lavalink.password", "kiwi.lavalink.restore", "kiwi.voice.libdave",
-    "database.url", "database.type", "database.host", "database.port", "database.name", "database.user",
-    "database.password", "database.poolSize", "database.createTables",
+/** The keys kiwi and its modules read, each with what it is for. */
+val KIWI_KEY_HELP: Map<String, String> = linkedMapOf(
+    "discord.token" to "Bot token. Keep it out of git",
+    "discord.devGuild" to "Server that gets commands at once",
+    "discord.prefix" to "What chat commands start with",
+    "discord.owners" to "User ids for @OwnerOnly",
+    "discord.errorChannel" to "Channel that gets logged errors",
+    "discord.workers" to "Tokens of extra voice bots",
+    "discord.shards" to "Total shards, 0 asks Discord",
+    "discord.shardIds" to "Shards of this process",
+    "discord.leaveWhenAlone" to "Leave an empty voice channel",
+    "discord.aloneAfter" to "How long alone before that",
+    "discord.etf" to "Binary gateway encoding",
+    "kiwi.profile" to "Which @Profile classes run",
+    "kiwi.language" to "Default language",
+    "kiwi.banner" to "Show the banner at startup",
+    "kiwi.debug" to "Log more",
+    "kiwi.devtools" to "Restart on changes",
+    "kiwi.instance" to "Name of this process for @Task",
+    "kiwi.store" to "Store file, or database",
+    "kiwi.leases" to "database keeps cooldowns",
+    "kiwi.metrics.port" to "Serves /health and /metrics",
+    "kiwi.metrics.host" to "Where metrics listen",
+    "kiwi.dashboard.port" to "Serves the web dashboard",
+    "kiwi.dashboard.host" to "Where the dashboard listens",
+    "kiwi.dashboard.url" to "Public address of the dashboard",
+    "kiwi.lavalink.url" to "Lavalink server",
+    "kiwi.lavalink.password" to "Lavalink password",
+    "kiwi.lavalink.restore" to "Play on after a restart",
+    "kiwi.voice.libdave" to "Path of the libdave library",
+    "database.url" to "JDBC address",
+    "database.type" to "Database kind",
+    "database.host" to "Database host",
+    "database.port" to "Database port",
+    "database.name" to "Database name",
+    "database.user" to "Database user",
+    "database.password" to "Database password",
+    "database.poolSize" to "Most connections",
+    "database.createTables" to "Create missing tables",
 )
+
+val KIWI_KEYS: List<String> = KIWI_KEY_HELP.keys.toList()
 
 /** Why `@Every` would not start with [text], or null when it is fine. */
 fun intervalProblem(text: String, allowZero: Boolean = false): String? {
