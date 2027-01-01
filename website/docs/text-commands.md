@@ -1,6 +1,7 @@
-# Text commands
+# Chat commands
 
-Commands that people type as a chat message, such as `!ping`.
+Commands typed as an ordinary message, such as `!ping`. Slash commands are usually the better choice; use these for
+quick admin tools or when you are moving an older bot over.
 
 ```kotlin
 @Component

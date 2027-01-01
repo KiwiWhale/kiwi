@@ -1,6 +1,7 @@
-# Annotations
+# All annotations
 
-Annotations are in the `annotation` package of their module, such as `io.github.kiwiwhale.kiwi.discord.annotation`.
+Every annotation in one table, for looking something up. Annotations are in the `annotation` package of their
+module, such as `io.github.kiwiwhale.kiwi.discord.annotation`.
 
 ## Application
 
@@ -54,6 +55,9 @@ Annotations are in the `annotation` package of their module, such as `io.github.
 | `@RequireBotPermission(...)` | The bot needs these permissions |
 | `@RequireRole("Mod")` | The user needs one of these roles |
 | `@Guard(Check::class)` | Put on your own annotation to make it a rule |
+| `@SameVoice` | The user must be in a voice channel, the bot's one if it is in one |
+| `@Timeout("10s")` | Cancels a handler that runs longer |
+| `@Lock` | One run at a time for each user |
 | `@GuildOnly` | Not usable in direct messages |
 | `@OwnerOnly` | Only the users in `discord.owners` |
 | `@Cooldown(seconds)` | Per user |

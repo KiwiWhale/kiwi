@@ -1,6 +1,7 @@
 # 번역
 
-사용자의 디스코드 앱 언어로 답합니다. `src/main/resources/lang/`에 언어마다 파일을 하나씩 두세요.
+봇 하나로 여러 언어를 씁니다. 디스코드 앱 언어에 따라 한국어 사용자에게는 한국어, 영어 사용자에게는 영어로
+답합니다. 글은 파일에 쓰고 코드에서는 키로 부릅니다. `src/main/resources/lang/`에 언어마다 파일을 하나씩 두세요.
 
 ```properties title="lang/en.properties"
 greet=Hello, {name}!

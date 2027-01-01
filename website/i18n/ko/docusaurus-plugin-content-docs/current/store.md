@@ -1,5 +1,8 @@
 # 데이터 저장
 
+`Store`는 봇을 껐다 켜도 남아야 하는 작은 값을 보관합니다. 포인트, 누가 고른 채널, 횟수 같은 것입니다. 키와 값뿐이라
+설정할 것이 없습니다. 검색하고 조인해야 하는 데이터는 [데이터베이스](exposed)를 쓰세요.
+
 ```kotlin
 @Component
 class Points(private val store: Store) {
@@ -12,6 +15,21 @@ class Points(private val store: Store) {
 `data/store.properties`에 저장되며 `kiwi.store`로 바꿀 수 있습니다. 이 폴더는 git에 올리지 말고 백업하세요.
 
 값이 바뀔 때마다 파일 전체를 다시 쓰고, 한 프로세스만 사용해야 합니다. 테스트에서는 메모리 저장소를 씁니다.
+
+## 객체 저장하기
+
+`save`와 `load`는 data class를 키 하나에 통째로 보관합니다.
+
+```kotlin
+data class Party(val channelId: String, val members: List<String> = emptyList())
+
+store.save("party.$guildId", Party(channelId, listOf(userId)))
+val party = store.load<Party>("party.$guildId")   // 저장한 적이 없으면 null
+```
+
+`io.github.kiwiwhale.kiwi.store`에서 import합니다. 속성은 글자, 숫자, 참/거짓, `Duration`, enum과 이들의 목록을 쓸 수
+있습니다. 나중에 추가한 속성은 예전 데이터를 읽을 때 기본값이 됩니다. 서버마다 다른 설정이라면
+[서버별 설정](settings)이 알아서 해 줍니다.
 
 ## 데이터베이스에 저장하기
 

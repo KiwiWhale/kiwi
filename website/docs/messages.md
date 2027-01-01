@@ -1,4 +1,7 @@
-# Messages, embeds and Markdown
+# Messages and embeds
+
+How to build what the bot says: text, embeds, files, colors and private messages. A handler can simply return a
+`String`; use `message { }` when you want more than text.
 
 ```kotlin
 val card = message {
@@ -77,3 +80,14 @@ embed {
     color = Colors.hex("#12343B")   // or 0x12343B, Colors.rgb(18, 52, 59), Colors.KIWI
 }
 ```
+
+## Temporary messages
+
+`deleteAfter` deletes a message later without holding up the handler.
+
+```kotlin
+client.send(channelId, message { content = "Added to the queue" }).deleteAfter(6.seconds)
+```
+
+Inside a handler nothing else is needed. In your own coroutine, pass the client: `deleteAfter(6.seconds, client)`.
+A message that is still waiting when the bot stops stays.

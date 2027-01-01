@@ -1,9 +1,9 @@
-# 개발 모드
+# 고치면 다시 시작
 
-`kiwi-devtools`는 코드가 바뀌면 봇을 다시 시작합니다.
+끄고 다시 켜는 일을 없애 줍니다. `kiwi-devtools`를 넣으면 코드를 빌드할 때마다 봇이 알아서 다시 시작합니다.
 
 ```kotlin title="build.gradle.kts"
-runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.1.0")
+runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.2.0")
 ```
 
 봇을 켠 뒤 빌드하세요. IDE에서 ⌘F9 또는 Ctrl+F9를 누르거나, 다른 터미널에 `./gradlew -t classes`를 켜 두면 됩니다.

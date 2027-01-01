@@ -1,14 +1,7 @@
-# Music
+# Music players
 
-There are two players. Use one of them in a server.
-
-| | `kiwi-voice` | `kiwi-lavalink` |
-|---|---|---|
-| Who sends the audio | the bot | a [Lavalink](https://lavalink.dev) server |
-| Needs | Java 22+, libdave, ffmpeg | a running Lavalink 4 server |
-| Sources | files and direct addresses | whatever the server and its plugins support |
-
-Both have a queue, skip, pause, seek, volume, a loop mode (`OFF`, `TRACK`, `QUEUE`) and events.
+A queue with skip, pause, seek, volume and loop, ready to use. Two players do the same job in different ways; use
+one of them in a server.
 
 ## Built-in player
 
@@ -28,7 +21,7 @@ player.loop = LoopMode.QUEUE
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.2.0")
 }
 ```
 
@@ -56,3 +49,25 @@ player.events.collect { event ->
 ```
 
 Collecting never ends by itself, so launch it in its own coroutine.
+
+## Playing on after a restart
+
+With Lavalink, the queue and the position can survive a restart or an update of the bot.
+
+```properties
+kiwi.lavalink.restore=true
+```
+
+kiwi saves what is playing every ten seconds and when the bot stops. After the start it joins again and goes on,
+if that was less than 30 minutes ago and people are still in the channel. At most 100 waiting tracks are kept.
+
+```kotlin
+// Before the music starts again: listen to the player here.
+@EventListener
+fun restored(event: PlayerRestored) {
+    watch(event.player, textChannel = event.player.note)
+}
+```
+
+`player.note` is a text of your own that is saved with the queue, such as the id of the channel to report to.
+Leaving with `lavalink.leave` forgets the queue.

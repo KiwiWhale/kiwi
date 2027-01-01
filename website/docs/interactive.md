@@ -1,5 +1,10 @@
 # Asking and waiting
 
+Sometimes a command has to ask something before it can go on: "are you sure?", "which one?", "next page". With
+coroutines you ask in the middle of the function and the answer is the return value.
+
+## Confirm and pages
+
 ```kotlin
 @Command("reset", "Reset your data")
 suspend fun reset(context: CommandContext) {
@@ -50,4 +55,14 @@ val answer = bot.awaitMessage(channelId, userId) ?: return "Too slow."
 val reaction = bot.awaitReaction(messageId)
 
 bot.events<MessageCreate>().filter { it.message.channelId == channelId }.take(3).collect { }
+```
+
+## Pages that open from a public message
+
+`updateOrReply` answers a click on a public message privately, and then turns the pages in place.
+
+```kotlin
+@Button("help:{page}")
+suspend fun help(context: ComponentContext, page: Int) =
+    context.updateOrReply(helpPage(page))   // helpPage returns a message with ephemeral = true
 ```

@@ -1,6 +1,7 @@
 # Translations
 
-Answer each user in the language of their Discord app. Put one file per language in `src/main/resources/lang/`.
+One bot, every language: Korean users see Korean, English users see English, decided by the language of their
+Discord app. You write the texts in files and ask for them by key.
 
 ```properties title="lang/en.properties"
 greet=Hello, {name}!

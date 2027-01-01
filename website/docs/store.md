@@ -1,5 +1,8 @@
 # Saving data
 
+`Store` keeps small things that must survive a restart: points, a channel someone picked, a counter. It is a key
+and a value, with nothing to set up. For rows you search and join, use a [database](exposed) instead.
+
 ```kotlin
 @Component
 class Points(private val store: Store) {
@@ -12,6 +15,21 @@ class Points(private val store: Store) {
 It is saved to `data/store.properties`; change that with `kiwi.store`. Keep the folder out of git and back it up.
 
 Every change rewrites the file and only one process may use it. Tests use a store in memory.
+
+## Saving an object
+
+`save` and `load` keep a data class under one key.
+
+```kotlin
+data class Party(val channelId: String, val members: List<String> = emptyList())
+
+store.save("party.$guildId", Party(channelId, listOf(userId)))
+val party = store.load<Party>("party.$guildId")   // null when nothing was saved
+```
+
+Import them from `io.github.kiwiwhale.kiwi.store`. Properties can be text, numbers, booleans, durations, enums and
+lists of these. A property you add later gets its default when old data is read. For values per server with
+defaults, [server settings](settings) does this for you.
 
 ## In a database
 

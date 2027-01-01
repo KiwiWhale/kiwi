@@ -1,14 +1,7 @@
-# 음악
+# 음악 플레이어
 
-플레이어는 두 가지입니다. 한 서버에서는 하나만 쓰세요.
-
-| | `kiwi-voice` | `kiwi-lavalink` |
-|---|---|---|
-| 오디오를 보내는 주체 | 봇 | [Lavalink](https://lavalink.dev) 서버 |
-| 필요한 것 | Java 22+, libdave, ffmpeg | 실행 중인 Lavalink 4 서버 |
-| 음원 | 파일과 직접 주소 | 서버와 플러그인이 지원하는 것 |
-
-둘 다 대기열, 건너뛰기, 일시정지, 탐색, 음량, 반복(`OFF`, `TRACK`, `QUEUE`), 이벤트를 지원합니다.
+대기열, 건너뛰기, 일시정지, 탐색, 볼륨, 반복이 갖춰진 플레이어입니다. 같은 일을 다른 방식으로 하는 두 가지가 있고, 한
+서버에서는 하나만 씁니다.
 
 ## 내장 플레이어
 
@@ -28,7 +21,7 @@ player.loop = LoopMode.QUEUE
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.2.0")
 }
 ```
 
@@ -56,3 +49,25 @@ player.events.collect { event ->
 ```
 
 `collect`는 스스로 끝나지 않으므로 별도 코루틴에서 실행하세요.
+
+## 재시작한 뒤 이어서 재생
+
+Lavalink를 쓰면 봇을 다시 켜거나 업데이트해도 대기열과 재생 위치가 남습니다.
+
+```properties
+kiwi.lavalink.restore=true
+```
+
+10초마다, 그리고 봇이 꺼질 때 재생 중인 것을 저장합니다. 다시 켜면 30분이 지나지 않았고 채널에 사람이 남아 있을 때
+들어가서 이어 틉니다. 기다리는 곡은 100개까지 보관합니다.
+
+```kotlin
+// 음악이 다시 시작되기 전에 불립니다. 여기서 플레이어 이벤트를 받기 시작하세요.
+@EventListener
+fun restored(event: PlayerRestored) {
+    watch(event.player, textChannel = event.player.note)
+}
+```
+
+`player.note`는 대기열과 함께 저장되는 자유 글자입니다. 알림을 보낼 채널 id 같은 것을 담습니다. `lavalink.leave`로 나가면
+대기열은 잊습니다.

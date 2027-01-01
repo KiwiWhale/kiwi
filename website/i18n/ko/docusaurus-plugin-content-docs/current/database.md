@@ -1,10 +1,15 @@
-# 데이터베이스
+# SQL 데이터베이스
 
-`kiwi-data`는 JDBC를 코루틴에서 쓰기 편하게 감싼 작은 모듈입니다. 사용하는 DB의 드라이버와 함께 추가합니다.
+코루틴에서 SQL을 직접 실행합니다. `kiwi-data`는 JDBC를 얇게 감싼 모듈이며 트랜잭션과 마이그레이션을 지원합니다. 테이블을
+Kotlin 객체로 다루고 싶다면 [Exposed](exposed)를 보세요.
+
+## 준비
+
+모듈과 사용하는 DB의 드라이버를 추가합니다.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.2.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

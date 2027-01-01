@@ -1,5 +1,10 @@
 # Buttons, menus and modals
 
+The things under a message that people can press, and the pop-up windows with inputs. Each has an id you choose;
+the function annotated with that id is called when it is used.
+
+## A first example
+
 ```kotlin
 @Component
 class Polls {

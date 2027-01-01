@@ -1,6 +1,7 @@
 # 에러 처리
 
-명령어마다 `try`로 감싸는 대신, 핸들러에서 던지고 한곳에서 답합니다.
+실패했을 때 사용자에게 무엇이 보이고, 내가 어떻게 알게 되는지 설명합니다. 명령어마다 `try`로 감싸는 대신, 핸들러에서
+던지고 한곳에서 답합니다.
 
 ```kotlin
 class NotEnoughCoins(val price: Long) : RuntimeException()

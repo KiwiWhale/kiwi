@@ -1,7 +1,7 @@
-# Cache and permissions
+# What the bot already knows
 
-`bot.cache` holds what the gateway has reported: servers, channels, threads, roles, members, emojis, stickers,
-voice states and presences. Reading it never calls Discord.
+Discord tells the bot about servers, channels, roles and members as it connects. kiwi keeps that in memory, so
+looking it up is instant and costs no request. This page also covers checking permissions.
 
 ```kotlin
 @Component

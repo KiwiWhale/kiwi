@@ -1,8 +1,8 @@
 # Worker bots
 
-A bot account can be in only one voice channel per server. Worker bots lift that limit: one jar, several bot
-accounts. The main bot takes the commands, and each worker joins one voice channel. Code, settings and the
-database are shared.
+A bot account can be in only one voice channel per server. Worker bots lift that limit, so several channels can
+have music at once: one jar, several bot accounts. The main bot takes the commands, and each worker joins one voice
+channel. Code, settings and the database are shared.
 
 ## Setup
 

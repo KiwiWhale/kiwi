@@ -1,5 +1,10 @@
 # Application and injection
 
+How your classes get created and handed to each other. Read this when one component needs another, when you want to
+put an interface between them, or when you need an object of a library that you can't annotate.
+
+The short version: mark a class `@Component`, and write what it needs in its constructor.
+
 ```kotlin
 interface Greeter {
     fun greet(name: String): String

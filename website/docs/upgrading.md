@@ -2,6 +2,13 @@
 
 Within 3.x the public API only grows, and the build checks it: a newer 3.x version does not break bot code.
 
+## New in 3.2
+
+No code changes are needed. New: [emojis from resources](emojis), `Flow` replies, `@Timeout`, `@Lock` and
+`quietly` ([coroutines](coroutines)), `@SameVoice` and `VoiceEmpty` ([voice](voice)),
+[live messages](panels#live-messages), `deleteAfter`, `updateOrReply`, `store.save` / `load`, an injected
+`CoroutineScope`, `editBanner` and [resuming music](music) after a restart.
+
 ## To 3.0
 
 Bot code written for 2.x compiles unchanged: set the version to `3.0.0` and rebuild.

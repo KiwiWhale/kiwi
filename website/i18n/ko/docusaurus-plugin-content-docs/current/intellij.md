@@ -1,6 +1,7 @@
 # IntelliJ 플러그인
 
-Kiwi for IntelliJ는 IDE가 kiwi의 어노테이션을 이해하게 합니다. IntelliJ IDEA 2026.3 이상이 필요합니다.
+IntelliJ IDEA가 kiwi를 이해하게 해 줍니다. 여백에서 테스트를 실행하고, 버튼에서 처리하는 코드로 이동하고, 입력하는 동안
+실수를 알려 줍니다. 선택 사항이며 IntelliJ IDEA 2026.3 이상이 필요합니다.
 
 ## 설치
 

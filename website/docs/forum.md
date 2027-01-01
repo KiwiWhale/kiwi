@@ -1,4 +1,7 @@
-# Forums
+# Forum channels
+
+Run code when someone opens a post in a forum, and read or change posts and tags. Useful for help desks, bug
+reports and workshops.
 
 ## New posts
 

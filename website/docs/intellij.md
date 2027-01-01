@@ -1,6 +1,7 @@
 # IntelliJ plugin
 
-Kiwi for IntelliJ teaches the IDE what kiwi's annotations mean. It needs IntelliJ IDEA 2026.3 or newer.
+Makes IntelliJ IDEA understand kiwi: run a test from the margin, jump from a button to the code that handles it,
+and see mistakes while typing. Optional, and needs IntelliJ IDEA 2026.3 or newer.
 
 ## Install
 

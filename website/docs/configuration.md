@@ -1,5 +1,8 @@
 # Configuration
 
+Where the token and your own options come from. Nothing is hard coded: put values in a file or in environment
+variables and ask for them as a data class.
+
 Values are read from environment variables, then `./.env`, then `./kiwi.properties`, then `kiwi.properties` on the
 classpath. Keep tokens in `.env` and everything else in `kiwi.properties`:
 
@@ -28,6 +31,7 @@ Lists are comma separated. A missing required value stops startup.
 | `discord.devGuild` | Register commands to this server only |
 | `discord.owners` | Owner ids, comma separated |
 | `discord.workers` | Tokens of [worker bots](workers), comma separated |
+| `discord.leaveWhenAlone`, `discord.aloneAfter` | Leave a voice channel once only bots are left, and after how long |
 | `discord.prefix` | What text commands start with, `!` by default |
 | `discord.shards`, `discord.shardIds` | [Split shards](scaling) over processes |
 | `kiwi.store` | Path of the store file, or `database` |

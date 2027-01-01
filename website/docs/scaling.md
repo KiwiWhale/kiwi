@@ -1,4 +1,7 @@
-# Processes and monitoring
+# Large bots and monitoring
+
+Two things you need once a bot grows: running it as several processes, and knowing from outside whether it is
+healthy. Small bots can skip the first part.
 
 ## Splitting shards over processes
 

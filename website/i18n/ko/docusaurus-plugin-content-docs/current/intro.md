@@ -47,3 +47,15 @@ kiwi는 Spring에서 영감을 받았지만 Spring이 아니며, Spring의 모�
 - **숨은 계층 없음.** 프록시나 바이트코드 생성 없이 `kotlin-reflect`로 연결합니다.
 - **자체 디스코드 계층.** 게이트웨이와 REST를 JDK HTTP 클라이언트와 코루틴으로 구현했습니다.
 - **필요할 때 모듈 추가.** `kiwi-data`는 데이터베이스, `kiwi-voice`는 음성을 담당합니다.
+
+## 어디부터 읽을까
+
+| 하고 싶은 것 | 읽을 곳 |
+|---|---|
+| 첫 봇 실행하기 | [시작하기](getting-started) |
+| 보이는 코드 이해하기 | [kiwi가 동작하는 방식](concepts) |
+| 명령어, 버튼, 폼 만들기 | [명령어](commands), [버튼](components), [폼](forms) |
+| 무슨 일이 생길 때 반응하기 | [이벤트](events) |
+| 데이터 남기기 | [데이터 저장](store), [Exposed](exposed) |
+| 소리 틀기 | [음성](voice), [음악](music) |
+| 디스코드 없이 테스트하기 | [테스트](testing) |

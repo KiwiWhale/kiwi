@@ -1,6 +1,7 @@
-# 어노테이션
+# 어노테이션 전체 목록
 
-어노테이션은 모듈의 `annotation` 패키지에 있습니다. 예: `io.github.kiwiwhale.kiwi.discord.annotation`.
+찾아볼 때 쓰는 전체 표입니다. 어노테이션은 모듈의 `annotation` 패키지에 있습니다. 예:
+`io.github.kiwiwhale.kiwi.discord.annotation`.
 
 ## 애플리케이션
 
@@ -54,6 +55,9 @@
 | `@RequireBotPermission(...)` | 봇에게 이 권한이 필요합니다 |
 | `@RequireRole("Mod")` | 사용자에게 이 역할 중 하나가 있어야 함 |
 | `@Guard(Check::class)` | 직접 만든 어노테이션에 붙여 검사 규칙으로 만듦 |
+| `@SameVoice` | 음성 채널에 있어야 합니다. 봇이 있으면 같은 채널 |
+| `@Timeout("10s")` | 더 오래 걸리면 핸들러를 취소합니다 |
+| `@Lock` | 사용자마다 한 번에 하나만 |
 | `@GuildOnly` | DM에서는 쓸 수 없습니다 |
 | `@OwnerOnly` | `discord.owners`의 사용자만 |
 | `@Cooldown(seconds)` | 사용자별 쿨다운 |

@@ -1,11 +1,14 @@
-# Exposed
+# Exposed 데이터베이스
 
-`kiwi-exposed`는 [Exposed](https://github.com/JetBrains/Exposed)를 HikariCP 커넥션 풀과 함께 연결합니다. DSL과 DAO를 모두 쓸 수 있습니다.
-사용하는 데이터베이스의 드라이버와 함께 추가합니다.
+SQLite, PostgreSQL, MySQL, MariaDB, H2에 데이터를 저장하고, 테이블은 Kotlin 객체로 씁니다.
+[Exposed](https://github.com/JetBrains/Exposed)는 JetBrains의 DB 라이브러리이고, `kiwi-exposed`는 연결과 테이블 생성을
+맡고 서버·멤버용 테이블을 미리 제공합니다. DSL과 DAO를 모두 쓸 수 있습니다.
+
+모듈을 사용하는 DB의 드라이버와 함께 추가합니다.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.2.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

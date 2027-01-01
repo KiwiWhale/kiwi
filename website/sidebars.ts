@@ -1,26 +1,24 @@
 import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 
-const category = (label: string, items: string[]) => ({
+const category = (label: string, items: string[], collapsed = true) => ({
   type: 'category' as const,
   label,
-  collapsed: false,
+  collapsed,
   items,
 });
 
 const sidebars: SidebarsConfig = {
   docs: [
-    'intro',
-    'philosophy',
-    'why',
-    'getting-started',
-    category('Commands', ['commands', 'text-commands', 'components', 'interactive', 'guards', 'errors', 'translations']),
-    category('Forms', ['forms', 'variables']),
-    category('State', ['panels', 'scheduling', 'store', 'settings']),
-    category('Discord', ['objects', 'messages', 'events', 'forum', 'actions', 'cache', 'search']),
-    category('Application', ['application', 'configuration', 'plugins', 'scaling']),
-    category('Modules', ['database', 'exposed', 'voice', 'music', 'workers']),
-    category('Tools', ['testing', 'devtools', 'intellij']),
-    category('Reference', ['annotations', 'upgrading', 'troubleshooting', 'limitations']),
+    category('Start here', ['intro', 'getting-started', 'concepts', 'configuration'], false),
+    category('Commands and buttons', ['commands', 'components', 'forms', 'interactive', 'text-commands'], false),
+    category('Replies and messages', ['messages', 'emojis', 'panels', 'translations', 'variables']),
+    category('Rules and errors', ['guards', 'errors']),
+    category('Events and server', ['events', 'actions', 'objects', 'forum', 'cache', 'search']),
+    category('Saving data', ['store', 'settings', 'exposed', 'database']),
+    category('Voice and music', ['voice', 'music', 'workers']),
+    category('Code and background work', ['coroutines', 'application', 'scheduling', 'plugins']),
+    category('Test and run', ['testing', 'devtools', 'intellij', 'scaling', 'troubleshooting']),
+    category('Reference', ['annotations', 'upgrading', 'limitations', 'why', 'philosophy']),
   ],
 };
 

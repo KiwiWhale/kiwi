@@ -1,11 +1,14 @@
-# Exposed
+# Database with Exposed
 
-`kiwi-exposed` connects [Exposed](https://github.com/JetBrains/Exposed) with a HikariCP pool. Both the DSL and the DAO work.
-Add it with the driver of your database.
+Keep data in SQLite, PostgreSQL, MySQL, MariaDB or H2, with tables written as Kotlin objects.
+[Exposed](https://github.com/JetBrains/Exposed) is JetBrains' database library; `kiwi-exposed` connects it, creates
+the tables and gives you ready-made ones for servers and members. Both the DSL and the DAO work.
+
+Add the module with the driver of your database.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.2.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

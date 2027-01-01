@@ -1,6 +1,7 @@
-# Variables
+# Variables in texts
 
-`{name}`-style values that your texts can use. Register your own with `@Variable`.
+Write `{coins}` in a text and have the number of the person reading it filled in. Handy for texts that are not
+built in code: form hints, lang files, and messages an admin wrote.
 
 ```kotlin
 @Component

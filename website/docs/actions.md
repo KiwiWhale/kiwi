@@ -1,6 +1,7 @@
-# Managing the server
+# Managing a server
 
-Inject `DiscordClient` into any component.
+Everything a command does to a server goes through `DiscordClient`: timeouts, roles, channels, messages. Ask for it
+in any constructor. If you already hold the message or member, you can also [act on it directly](objects).
 
 ```kotlin
 @Component
@@ -43,7 +44,7 @@ Anything else goes through `request`.
 | AutoMod | `autoModRules` `createKeywordRule` `setRuleEnabled` `deleteRule` |
 | Invites, stages | `invites` `invite` `createInvite` `deleteInvite` `stage` `startStage` `setStageTopic` `endStage` |
 | Webhooks | `createWebhook` `webhooks` `send` `edit` `delete` `deleteWebhook` |
-| Bot, paid features | `me` `editMe` `application` `myGuildIds` `skus` `entitlements` `consumeEntitlement` `createTestEntitlement` `deleteTestEntitlement` |
+| Bot, paid features | `me` `editMe` `editBanner` `application` `myGuildIds` `skus` `entitlements` `consumeEntitlement` `createTestEntitlement` `deleteTestEntitlement` |
 | Soundboard | `defaultSounds` `sounds` `createSound` `editSound` `deleteSound` `playSound` |
 | Setup | `templates` `template` `createTemplate` `syncTemplate` `deleteTemplate` `welcomeScreen` `editWelcomeScreen` `widget` `editWidget` `onboarding` `editOnboarding` `guildPreview` |
 | Voice channels, linked roles | `voiceRegions` `setVoiceStatus` `setStageSpeaker` `roleConnectionMetadata` `setRoleConnectionMetadata` |

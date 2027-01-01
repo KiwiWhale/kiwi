@@ -1,5 +1,7 @@
 # Troubleshooting
 
+Find the message your bot printed below.
+
 ## `Missing configuration 'discord.token'`
 
 Put `discord.token` in `kiwi.properties` in the working directory, or set the `DISCORD_TOKEN` environment variable.

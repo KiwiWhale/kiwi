@@ -1,7 +1,8 @@
 # 음성
 
-`kiwi-voice`는 음성 채널 참가, 재생, 녹음을 담당합니다. 디스코드 음성은 종단 간 암호화되며, kiwi는 이를 위해
-디스코드 공식 라이브러리 [libdave](https://github.com/discord/libdave)를 사용합니다.
+음성 채널에 들어가 소리를 재생하고 녹음합니다. 소리는 봇이 직접 보냅니다. 유튜브 같은 사이트에서 틀려면 보통
+[Lavalink](music)가 더 쉽습니다. 디스코드 음성은 종단 간 암호화되며, kiwi는 이를 위해 디스코드의
+[libdave](https://github.com/discord/libdave)를 씁니다.
 
 한 서버의 여러 채널에서 동시에 재생하려면 [워커 봇](workers)을 보세요.
 
@@ -11,7 +12,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.2.0")
 }
 
 application {
@@ -102,3 +103,19 @@ class Recorder(private val voice: Voice) {
 ```
 
 녹음하기 전에 상대에게 알리고 동의를 받으세요.
+
+## 봇만 남았을 때
+
+```properties
+discord.leaveWhenAlone=true
+discord.aloneAfter=30s
+```
+
+채널에 봇만 남은 채로 그 시간이 지나면 나갑니다. 다른 일을 하고 싶다면 이벤트를 받으세요.
+
+```kotlin
+@Subscribe
+suspend fun alone(event: VoiceEmpty) {
+    player(event.guildId).pause()
+}
+```

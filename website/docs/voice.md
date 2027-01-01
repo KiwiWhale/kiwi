@@ -1,7 +1,8 @@
 # Voice
 
-`kiwi-voice` joins voice channels, plays audio and records. Voice is end-to-end encrypted on Discord, and kiwi uses
-Discord's own [libdave](https://github.com/discord/libdave) for that.
+Join voice channels, play audio and record, with the bot sending the sound itself. To stream from YouTube and other
+sites, [Lavalink](music) is usually easier. Discord voice is end-to-end encrypted, and kiwi uses Discord's own
+[libdave](https://github.com/discord/libdave) for that.
 
 To play in several channels of one server at once, see [worker bots](workers).
 
@@ -11,7 +12,7 @@ To play in several channels of one server at once, see [worker bots](workers).
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.2.0")
 }
 
 application {
@@ -102,3 +103,19 @@ class Recorder(private val voice: Voice) {
 ```
 
 Tell people before you record them and get their agreement.
+
+## When the bot is left alone
+
+```properties
+discord.leaveWhenAlone=true
+discord.aloneAfter=30s
+```
+
+Once only bots are in the channel for that long, the bot leaves. To do something else instead, subscribe:
+
+```kotlin
+@Subscribe
+suspend fun alone(event: VoiceEmpty) {
+    player(event.guildId).pause()
+}
+```

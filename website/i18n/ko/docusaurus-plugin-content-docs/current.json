@@ -1,26 +1,32 @@
 {
-  "sidebar.docs.category.Discord": {
-    "message": "디스코드"
+  "sidebar.docs.category.Start here": {
+    "message": "여기서 시작"
   },
-  "sidebar.docs.category.Modules": {
-    "message": "모듈"
+  "sidebar.docs.category.Commands and buttons": {
+    "message": "명령어와 버튼"
   },
-  "sidebar.docs.category.Tools": {
-    "message": "도구"
+  "sidebar.docs.category.Replies and messages": {
+    "message": "답장과 메시지"
+  },
+  "sidebar.docs.category.Rules and errors": {
+    "message": "권한과 에러"
+  },
+  "sidebar.docs.category.Events and server": {
+    "message": "이벤트와 서버"
+  },
+  "sidebar.docs.category.Saving data": {
+    "message": "데이터 저장"
+  },
+  "sidebar.docs.category.Voice and music": {
+    "message": "음성과 음악"
+  },
+  "sidebar.docs.category.Code and background work": {
+    "message": "코드 구성과 백그라운드"
+  },
+  "sidebar.docs.category.Test and run": {
+    "message": "테스트와 운영"
   },
   "sidebar.docs.category.Reference": {
     "message": "레퍼런스"
-  },
-  "sidebar.docs.category.Commands": {
-    "message": "명령어"
-  },
-  "sidebar.docs.category.Forms": {
-    "message": "폼"
-  },
-  "sidebar.docs.category.State": {
-    "message": "상태 유지"
-  },
-  "sidebar.docs.category.Application": {
-    "message": "애플리케이션"
   }
 }

@@ -1,6 +1,9 @@
-# Commands
+# Slash commands
 
-## Annotations
+What people type after `/`. Write a function, annotate it with `@Command`, and its parameters become the options
+Discord shows, with their types checked by Discord.
+
+## With annotations
 
 ```kotlin
 enum class Size { SMALL, LARGE }
@@ -111,3 +114,7 @@ class Weather {
 Commands are sent to Discord only when they differ from the last run, which kiwi remembers in its store. For
 `discord.devGuild` it also asks Discord whether they are still there, since removing the bot deletes them. Set
 `registerOnlyChanges = false` to send them every time, for example after another program changed them.
+
+## A reply that changes
+
+Return a `Flow` to edit the reply as work goes on. See [Coroutines](coroutines#reply-with-a-flow).

@@ -1,5 +1,7 @@
 # 문제 해결
 
+봇이 출력한 메시지를 아래에서 찾으세요.
+
 ## `Missing configuration 'discord.token'`
 
 작업 디렉터리의 `kiwi.properties`에 `discord.token`을 넣거나 `DISCORD_TOKEN` 환경 변수를 설정하세요.

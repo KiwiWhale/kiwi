@@ -1,5 +1,8 @@
 # Working with objects
 
+A message can reply to itself, a member can be kicked, a channel can be sent to. You don't have to pass ids and a
+client around when you already hold the thing.
+
 ## Act on what you have
 
 Messages, channels, members and users can be used directly. kiwi knows which bot the coroutine belongs to.

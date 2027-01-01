@@ -1,10 +1,15 @@
-# Database
+# Database with SQL
 
-`kiwi-data` is a small coroutine-friendly layer over JDBC. Add it with the driver of your database.
+Run your own SQL from coroutines. `kiwi-data` is a thin layer over JDBC with transactions and migrations. If you
+prefer tables as Kotlin objects, see [Exposed](exposed).
+
+## Setup
+
+Add the module and the driver of your database.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.1.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.2.0")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

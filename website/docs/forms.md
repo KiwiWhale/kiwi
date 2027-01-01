@@ -1,6 +1,7 @@
 # Forms
 
-A class is the form. Each constructor property becomes an input of a modal, and you get the object back.
+Ask for several values at once in a pop-up window. You describe what you want as a data class; kiwi draws the
+inputs, checks what was typed and hands you the object. No ids, no parsing.
 
 ```kotlin
 enum class Reason { SPAM, ABUSE, OTHER }

@@ -1,6 +1,7 @@
 # Error handling
 
-Throw from a handler and answer in one place, instead of wrapping every command in `try`.
+What the user sees when something fails, and how you find out about it. Throw from any handler and answer in one
+place, instead of wrapping every command in `try`.
 
 ```kotlin
 class NotEnoughCoins(val price: Long) : RuntimeException()

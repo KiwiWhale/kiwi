@@ -1,4 +1,7 @@
-# 메시지, 임베드, 마크다운
+# 메시지와 임베드
+
+봇이 보내는 것을 만드는 방법입니다. 글, 임베드, 파일, 색, 개인 메시지를 다룹니다. 핸들러는 `String`만 돌려줘도 되고,
+글 이상이 필요할 때 `message { }`를 씁니다.
 
 ```kotlin
 val card = message {
@@ -77,3 +80,14 @@ embed {
     color = Colors.hex("#12343B")   // 0x12343B, Colors.rgb(18, 52, 59), Colors.KIWI도 됩니다
 }
 ```
+
+## 잠깐 보이고 사라지는 메시지
+
+`deleteAfter`는 핸들러를 붙잡지 않고 나중에 메시지를 지웁니다.
+
+```kotlin
+client.send(channelId, message { content = "대기열에 추가했습니다" }).deleteAfter(6.seconds)
+```
+
+핸들러 안에서는 이대로 씁니다. 직접 만든 코루틴에서는 `deleteAfter(6.seconds, client)`처럼 client를 넘기세요. 지우기
+전에 봇이 꺼지면 메시지는 남습니다.

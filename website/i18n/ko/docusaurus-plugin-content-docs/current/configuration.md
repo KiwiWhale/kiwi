@@ -1,7 +1,9 @@
 # 설정
 
-값은 환경 변수, `./.env`, `./kiwi.properties`, 클래스패스의 `kiwi.properties` 순서로 읽습니다. 토큰은 `.env`에,
-나머지는 `kiwi.properties`에 두세요. `game.maxSides`는 `GAME_MAX_SIDES`가 됩니다.
+토큰과 봇의 옵션을 어디서 읽는지 설명합니다. 코드에 적지 않고 파일이나 환경 변수에 두고, data class로 받아 씁니다.
+
+값은 환경 변수, `./.env`, `./kiwi.properties`, 클래스패스의 `kiwi.properties` 순서로 읽습니다. 토큰은 `.env`에, 나머지는
+`kiwi.properties`에 두세요.
 
 ```bash title=".env"
 DISCORD_TOKEN=YOUR_TOKEN
@@ -27,6 +29,7 @@ class Dice(private val config: GameConfig)
 | `discord.devGuild` | 이 서버에만 명령어 등록 |
 | `discord.owners` | 쉼표로 구분한 소유자 id |
 | `discord.workers` | [워커 봇](workers) 토큰, 쉼표로 구분 |
+| `discord.leaveWhenAlone`, `discord.aloneAfter` | 음성 채널에 봇만 남으면 나가기, 그때까지의 시간 |
 | `discord.prefix` | 텍스트 명령어의 접두사, 기본값 `!` |
 | `discord.shards`, `discord.shardIds` | 샤드를 여러 프로세스에 [나누기](scaling) |
 | `kiwi.store` | 저장 파일 경로, 또는 `database` |

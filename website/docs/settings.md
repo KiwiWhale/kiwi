@@ -1,6 +1,7 @@
 # Server settings
 
-Values that differ from server to server. Describe them with a data class whose properties all have defaults.
+Values that differ from server to server: a welcome text, a log channel, a switch for a feature. Describe them as
+a data class with a default for every property, and kiwi loads and saves the copy of the server you are in.
 
 ```kotlin
 data class WelcomeSettings(val message: String = "Welcome!", val channel: String? = null)

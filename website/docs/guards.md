@@ -1,4 +1,7 @@
-# Permissions, cooldowns and errors
+# Who may run it
+
+Rules in front of a handler: which permission is needed, how often it may be used, whether it needs a server or a
+voice channel. Add an annotation; kiwi checks it before your function runs and tells the user why not.
 
 ```kotlin
 @Component
@@ -92,3 +95,19 @@ fun wipe() = "Gone."
 
 The other checks run first. Only the caller can answer, and the function runs only if they agree; after a minute with
 no answer it does not. It works on slash, user and message commands.
+
+## Same voice channel
+
+```kotlin
+@SameVoice
+@Command("skip", "Skip this song")
+fun skip(context: CommandContext) = player(context).skip()
+```
+
+The caller has to be in a voice channel, and in the bot's one if the bot is in one. Change the text with
+`messages.voiceChannel` or `kiwi.voiceChannel`.
+
+## Time limit and one at a time
+
+`@Timeout("10s")` stops a handler that takes too long, and `@Lock` refuses a second run while the first is going.
+See [Coroutines](coroutines#stop-what-takes-too-long). Their texts are `messages.timeout` and `messages.busy`.

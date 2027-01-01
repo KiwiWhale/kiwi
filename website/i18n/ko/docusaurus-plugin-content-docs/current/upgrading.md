@@ -2,6 +2,13 @@
 
 3.x 안에서는 공개 API를 추가만 하고 빌드가 이를 검사합니다. 더 높은 3.x 버전으로 올려도 봇 코드는 깨지지 않습니다.
 
+## 3.2에서 새로워진 것
+
+코드를 고칠 필요는 없습니다. 추가된 것: [resources 이모지](emojis), `Flow` 답변, `@Timeout`, `@Lock`,
+`quietly`([코루틴](coroutines)), `@SameVoice`와 `VoiceEmpty`([음성](voice)), [라이브 메시지](panels),
+`deleteAfter`, `updateOrReply`, `store.save` / `load`, `CoroutineScope` 주입, `editBanner`, 재시작 뒤
+[음악 이어 재생](music).
+
 ## 3.0으로
 
 2.x용으로 쓴 봇 코드는 그대로 컴파일됩니다. 버전을 `3.0.0`으로 바꾸고 다시 빌드하세요.

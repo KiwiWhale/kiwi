@@ -1,4 +1,7 @@
-# Search and history
+# Reading old messages
+
+Two ways to get at what was said before your bot looked: **search** finds messages across a server by text, author
+or attachment; **history** walks back through one channel.
 
 ## Message search
 

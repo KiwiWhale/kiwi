@@ -1,6 +1,7 @@
 # Testing
 
-`kiwiTest` starts your application with a fake Discord. No token or network is needed.
+Check your bot without Discord. `kiwiTest` starts the real application with a fake Discord, you act as a user
+(`slash`, `click`, `submit`), and you check what the bot answered. No token or network is needed.
 
 Tests run on `kiwi-check`, kiwi's own test library, which comes with `kiwi-test`. It needs no other test framework.
 

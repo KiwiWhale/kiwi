@@ -1,6 +1,7 @@
 # 서버별 설정
 
-서버마다 다른 값입니다. 모든 속성에 기본값이 있는 data class로 만듭니다.
+서버마다 다른 값입니다. 환영 문구, 로그 채널, 기능 켜고 끄기 같은 것입니다. 모든 속성에 기본값이 있는 data class로
+만들면, 지금 서버의 값을 kiwi가 읽고 저장합니다.
 
 ```kotlin
 data class WelcomeSettings(val message: String = "환영해요!", val channel: String? = null)

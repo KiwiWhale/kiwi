@@ -1,5 +1,10 @@
 # 묻고 기다리기
 
+명령어가 더 진행하려면 먼저 물어봐야 할 때가 있습니다. "정말 할까요?", "어느 걸로?", "다음 쪽". 코루틴이라 함수
+중간에서 묻고, 대답을 반환값으로 받습니다.
+
+## 확인과 페이지 넘기기
+
 ```kotlin
 @Command("reset", "데이터 초기화")
 suspend fun reset(context: CommandContext) {
@@ -51,4 +56,14 @@ val answer = bot.awaitMessage(channelId, userId) ?: return "시간이 지났습�
 val reaction = bot.awaitReaction(messageId)
 
 bot.events<MessageCreate>().filter { it.message.channelId == channelId }.take(3).collect { }
+```
+
+## 공개 메시지에서 여는 페이지
+
+`updateOrReply`는 공개 메시지의 버튼에는 본인에게만 보이는 답장을 하고, 그다음부터는 그 자리에서 넘깁니다.
+
+```kotlin
+@Button("help:{page}")
+suspend fun help(context: ComponentContext, page: Int) =
+    context.updateOrReply(helpPage(page))   // helpPage는 ephemeral = true인 메시지를 돌려줍니다
 ```

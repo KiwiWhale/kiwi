@@ -47,3 +47,15 @@ kiwi is inspired by Spring but is not Spring, and does not support every Spring 
 - **No hidden layers.** No proxies or bytecode generation. Wiring uses `kotlin-reflect`.
 - **Own Discord layer.** Gateway and REST are written on the JDK HTTP client and coroutines.
 - **Modules when you need them.** `kiwi-data` adds a database, `kiwi-voice` adds voice.
+
+## Where to go next
+
+| I want to | Read |
+|---|---|
+| Run my first bot | [Getting started](getting-started) |
+| Understand the code I see | [How kiwi works](concepts) |
+| Make commands, buttons, forms | [Commands](commands), [Buttons](components), [Forms](forms) |
+| React when something happens | [Events](events) |
+| Keep data | [Saving data](store), [Exposed](exposed) |
+| Play audio | [Voice](voice), [Music](music) |
+| Test without Discord | [Testing](testing) |

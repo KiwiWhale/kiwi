@@ -1,4 +1,16 @@
-# Scheduling
+# Scheduled work
+
+Run code without anyone typing a command. There are three kinds:
+
+| You want | Use |
+|---|---|
+| "every 10 minutes" | `@Every` |
+| "at 9 on weekdays" | `@Cron` |
+| "in 3 hours, once, even if the bot restarts" | `@Task` |
+
+## Every
+
+Put `@Every` on a function of a component. Nothing else is needed to switch it on.
 
 ```kotlin
 fun main() = kiwi<MyBot>()
