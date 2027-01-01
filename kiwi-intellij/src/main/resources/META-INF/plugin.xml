@@ -29,13 +29,14 @@
             <li>Commands and buttons declared twice</li>
             <li>Buttons that nothing answers</li>
             <li>Missing translations</li>
-            <li>Broken schedules and unknown time zones</li>
+            <li>Broken schedules, timeouts and unknown time zones</li>
+            <li>Autocomplete that points at no command or option, and emojis without an image</li>
             <li>Quick fixes for the common ones</li>
         </ul>
 
         <h3>Write less</h3>
         <ul>
-            <li>Completion for settings and translation keys</li>
+            <li>Completion for settings, translation keys and emojis, with a picture of each emoji</li>
             <li>Translations shown as their text, right in the code</li>
             <li>Short templates for commands, buttons, events and tests</li>
             <li>New files and whole new bots from the menu</li>
@@ -51,12 +52,12 @@
         </ul>
     ]]></description>
     <change-notes><![CDATA[
-        <p>First release.</p>
+        <p>For kiwi 3.2.0.</p>
         <ul>
-            <li>Run and debug single tests</li>
-            <li>Navigation between the parts of a bot, and the Kiwi tool window</li>
-            <li>Checks with quick fixes, completion and translation folding</li>
-            <li>Run Bot, new files and new bots</li>
+            <li>Completion, warnings and gutter pictures for emojis in resources/emojis</li>
+            <li>Checks for @Timeout, @Panel intervals and @Autocomplete targets</li>
+            <li>The new settings in completion, and the kflow template</li>
+            <li>Works on IntelliJ IDEA 2025.1 and newer</li>
         </ul>
     ]]></change-notes>
 
@@ -67,7 +68,7 @@
     <depends>org.jetbrains.kotlin</depends>
 
     <extensions defaultExtensionNs="org.jetbrains.kotlin">
-        <supportsKotlinPluginMode supportsK1="false" supportsK2="true"/>
+        <supportsKotlinPluginMode supportsK1="true" supportsK2="true"/>
     </extensions>
 
     <extensions defaultExtensionNs="com.intellij">
@@ -96,9 +97,16 @@
                          groupName="Kiwi" enabledByDefault="true" level="WEAK WARNING"
                          implementationClass="io.github.kiwiwhale.kiwi.intellij.ButtonIdInspection"/>
 
-        <localInspection language="kotlin" shortName="KiwiSchedule" displayName="Schedule that kiwi refuses"
+        <localInspection language="kotlin" shortName="KiwiSchedule" displayName="Time that kiwi refuses"
                          groupName="Kiwi" enabledByDefault="true" level="ERROR"
                          implementationClass="io.github.kiwiwhale.kiwi.intellij.ScheduleInspection"/>
+
+        <localInspection language="kotlin" shortName="KiwiAutocomplete" displayName="Autocomplete for nothing"
+                         groupName="Kiwi" enabledByDefault="true" level="ERROR"
+                         implementationClass="io.github.kiwiwhale.kiwi.intellij.AutocompleteInspection"/>
+        <localInspection language="kotlin" shortName="KiwiEmoji" displayName="Emoji without an image"
+                         groupName="Kiwi" enabledByDefault="true" level="WEAK WARNING"
+                         implementationClass="io.github.kiwiwhale.kiwi.intellij.EmojiInspection"/>
 
         <lang.foldingBuilder language="kotlin" implementationClass="io.github.kiwiwhale.kiwi.intellij.TranslationFolding"/>
         <toolWindow id="Kiwi" anchor="right" icon="/icons/toolWindow.svg"

@@ -292,7 +292,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 ## IDE 플러그인
 
-JetBrains Marketplace의 [**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework)입니다. IntelliJ IDEA 2026.3 이상에서 씁니다.
+JetBrains Marketplace의 [**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework)입니다. IntelliJ IDEA 2025.1 이상에서 씁니다.
 IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 검색해 설치합니다.
 
 | | |

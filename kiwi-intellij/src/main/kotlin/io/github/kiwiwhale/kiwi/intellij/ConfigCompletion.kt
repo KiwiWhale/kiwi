@@ -31,6 +31,14 @@ class ConfigCompletion : CompletionContributor() {
                     }
                     return
                 }
+                val emoji = Regex("(?i)emojis?(?:\\.of\\(|\\[)\"([^\"]*)$").find(before)
+                if (emoji != null) {
+                    val found = result.withPrefixMatcher(emoji.groupValues[1])
+                    emojiFiles(project).forEach { (name, image) ->
+                        found.addElement(LookupElementBuilder.create(name).withIcon(emojiIcon(image) ?: Icons.slice))
+                    }
+                    return
+                }
                 val typed = Regex("(?:configuration|settings)(?:\\.require\\(|\\[)\"([^\"]*)$").find(before) ?: return
                 add(result.withPrefixMatcher(typed.groupValues[1]), keys(project), "")
             }

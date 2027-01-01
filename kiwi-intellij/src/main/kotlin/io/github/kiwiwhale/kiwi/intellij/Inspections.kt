@@ -100,19 +100,78 @@ class ButtonIdInspection : LocalInspectionTool() {
 class ScheduleInspection : LocalInspectionTool() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor = object : KtVisitorVoid() {
         override fun visitNamedFunction(function: KtNamedFunction) {
+            function.kiwiAnnotation(setOf("Timeout"))?.let { check(it, "value", 0, ::timeoutProblem) }
+            function.kiwiAnnotation(setOf("Panel"))?.let { check(it, "every", 1, ::panelProblem) }
             val found = function.kiwiAnnotation(setOf("Every", "Cron")) ?: return
-            fun check(name: String, position: Int, problem: (String) -> String?) {
-                val argument = found.argument(name, position) ?: return
-                argument.literal()?.let(problem)?.let { holder.registerProblem(argument, it) }
-            }
             if (found.kiwiName == "Every") {
-                check("interval", 0) { intervalProblem(it) }
-                check("initialDelay", 1) { intervalProblem(it, allowZero = true) }
+                check(found, "interval", 0) { intervalProblem(it) }
+                check(found, "initialDelay", 1) { intervalProblem(it, allowZero = true) }
             } else {
-                check("value", 0, ::cronProblem)
-                check("zone", 1) { zone ->
+                check(found, "value", 0, ::cronProblem)
+                check(found, "zone", 1) { zone ->
                     if (zone.isEmpty() || runCatching { ZoneId.of(zone) }.isSuccess) null else "Unknown time zone '$zone'"
                 }
+            }
+        }
+
+        private fun check(entry: KtAnnotationEntry, name: String, position: Int, problem: (String) -> String?) {
+            val argument = entry.argument(name, position) ?: return
+            argument.literal()?.let(problem)?.let { holder.registerProblem(argument, it) }
+        }
+    }
+}
+
+class AutocompleteInspection : LocalInspectionTool() {
+    override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor = object : KtVisitorVoid() {
+        override fun visitNamedFunction(function: KtNamedFunction) {
+            val found = function.kiwiAnnotation(setOf("Autocomplete")) ?: return
+            val target = found.argument("command", 0) ?: return
+            val command = target.literal() ?: return
+            val project = function.project
+            val commands = allOf<KtNamedFunction>(project).mapNotNull { other ->
+                other.kiwiAnnotation(setOf("Command"))?.let { it.argument("name", 0).literal() to other }
+            }
+            val slash = allOf<KtCallExpression>(project).filter { it.callee == "slash" }
+                .map { it.valueArguments.firstOrNull()?.getArgumentExpression().literal() }
+            val handler = commands.firstOrNull { it.first == command }?.second
+            if (handler == null) {
+                // A name that is not a plain string could be this one.
+                if (command !in slash && null !in slash && commands.none { it.first == null }) {
+                    holder.registerProblem(target, "No command is named '$command'")
+                }
+                return
+            }
+            val option = found.argument("option", 1) ?: return
+            val wanted = option.literal() ?: return
+            val names = handler.valueParameters
+                .filter { it.typeReference.simpleName()?.endsWith("Context") != true }
+                .map { parameter ->
+                    val meta = parameter.kiwiAnnotation(setOf("Option"))
+                    val named = meta?.argument("name", 1)
+                    // Null when the name cannot be read here.
+                    val written = if (named == null) "" else named.literal()
+                    if (written == "") parameter.name?.let(::optionName) else written
+                }
+            if (null !in names && wanted !in names) {
+                holder.registerProblem(option, "/$command has no option '$wanted'")
+            }
+        }
+    }
+}
+
+class EmojiInspection : LocalInspectionTool() {
+    override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor = object : KtVisitorVoid() {
+        override fun visitCallExpression(expression: KtCallExpression) = check(expression.emojiName())
+
+        override fun visitArrayAccessExpression(expression: KtArrayAccessExpression) = check(expression.emojiName())
+
+        private fun check(found: KtExpression?) {
+            val argument = found ?: return
+            val name = argument.literal() ?: return
+            val known = emojiFiles(argument.project)
+            // Without the folder the emojis may all come from the developer portal.
+            if (known.isNotEmpty() && name !in known) {
+                holder.registerProblem(argument, "No image in resources/emojis is named '$name'")
             }
         }
     }

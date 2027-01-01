@@ -1,7 +1,7 @@
 # IntelliJ plugin
 
 Makes IntelliJ IDEA understand kiwi: run a test from the margin, jump from a button to the code that handles it,
-and see mistakes while typing. Optional, and needs IntelliJ IDEA 2026.3 or newer.
+and see mistakes while typing. Optional, and needs IntelliJ IDEA 2025.1 or newer.
 
 ## Install
 

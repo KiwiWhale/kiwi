@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.intellij
 
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 // Nothing here needs the IDE. It mirrors the checks kiwi makes when the bot starts.
 
@@ -33,10 +34,10 @@ fun environmentName(key: String): String =
 /** The keys kiwi and its modules read. */
 val KIWI_KEYS: List<String> = listOf(
     "discord.token", "discord.devGuild", "discord.prefix", "discord.owners", "discord.errorChannel",
-    "discord.workers", "discord.shards", "discord.shardIds",
+    "discord.workers", "discord.shards", "discord.shardIds", "discord.leaveWhenAlone", "discord.aloneAfter",
     "kiwi.profile", "kiwi.language", "kiwi.banner", "kiwi.debug", "kiwi.devtools", "kiwi.instance", "kiwi.store",
     "kiwi.metrics.port", "kiwi.metrics.host",
-    "kiwi.lavalink.url", "kiwi.lavalink.password", "kiwi.voice.libdave",
+    "kiwi.lavalink.url", "kiwi.lavalink.password", "kiwi.lavalink.restore", "kiwi.voice.libdave",
     "database.url", "database.type", "database.host", "database.port", "database.name", "database.user",
     "database.password", "database.poolSize", "database.createTables",
 )
@@ -46,6 +47,20 @@ fun intervalProblem(text: String, allowZero: Boolean = false): String? {
     val duration = Duration.parseOrNull(text) ?: return "Not a duration, such as 30s, 5m or 1h"
     return if (duration.isPositive() || allowZero && duration == Duration.ZERO) null else "The interval must be positive"
 }
+
+/** Why `@Timeout` would not start with [text], or null when it is fine. */
+fun timeoutProblem(text: String): String? =
+    if (Duration.parseOrNull(text)?.isPositive() == true) null else "Write a time, such as 10s or 2m"
+
+/** Why `@Panel(every = ...)` would not start with [text]. Empty draws the panel once. */
+fun panelProblem(text: String): String? {
+    if (text.isEmpty()) return null
+    val every = Duration.parseOrNull(text) ?: return "Not a duration, such as 30s or 5m"
+    return if (every >= 5.seconds) null else "A panel is redrawn every 5s at most"
+}
+
+/** The option name kiwi gives a parameter: `userName` is `user_name`. */
+fun optionName(parameter: String): String = parameter.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").lowercase()
 
 private val MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(' ')
 private val WEEKDAYS = "SUN MON TUE WED THU FRI SAT".split(' ')

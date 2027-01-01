@@ -12,6 +12,12 @@
     <variable name="DESCRIPTION" expression="" defaultValue="" alwaysStopAt="true"/>
     <context><option name="KIWI_KOTLIN" value="true"/></context>
   </template>
+  <template name="kflow" value='@io.github.kiwiwhale.kiwi.discord.annotation.Command("$NAME$", "$DESCRIPTION$")&#10;fun $NAME$(): kotlinx.coroutines.flow.Flow&lt;String&gt; = kotlinx.coroutines.flow.flow {&#10;    emit("$FIRST$")&#10;    $END$&#10;}' description="A slash command whose reply updates" toReformat="true" toShortenFQNames="true">
+    <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>
+    <variable name="DESCRIPTION" expression="" defaultValue="" alwaysStopAt="true"/>
+    <variable name="FIRST" expression="" defaultValue="&quot;Working…&quot;" alwaysStopAt="true"/>
+    <context><option name="KIWI_KOTLIN" value="true"/></context>
+  </template>
   <template name="kbtn" value='@io.github.kiwiwhale.kiwi.discord.annotation.Button("$ID$")&#10;fun $NAME$(context: io.github.kiwiwhale.kiwi.discord.context.ComponentContext) = "$END$"' description="A button" toReformat="true" toShortenFQNames="true">
     <variable name="ID" expression="" defaultValue="" alwaysStopAt="true"/>
     <variable name="NAME" expression="" defaultValue="" alwaysStopAt="true"/>

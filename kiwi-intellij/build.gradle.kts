@@ -1,4 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     kotlin("jvm") version "2.5.0"
@@ -6,7 +8,7 @@ plugins {
 }
 
 group = "io.github.kiwiwhale.kiwi"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
@@ -15,7 +17,8 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdea("2026.3")
+        // The oldest version supported, so that nothing newer is used by accident.
+        intellijIdeaCommunity("2025.1")
         bundledPlugin("com.intellij.java")
         bundledPlugin("com.intellij.gradle")
         bundledPlugin("com.intellij.properties")
@@ -26,7 +29,18 @@ dependencies {
 kotlin {
     jvmToolchain(25)
     // Without this the compiler repeats the platform's default methods in every implementation.
-    compilerOptions { jvmDefault = JvmDefaultMode.NO_COMPATIBILITY }
+    compilerOptions {
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+        // IntelliJ 2025.1 runs on Java 21 and brings Kotlin 2.1: verifyPlugin checks that nothing newer is used.
+        jvmTarget = JvmTarget.JVM_21
+        apiVersion = KotlinVersion.KOTLIN_2_2
+        freeCompilerArgs.add("-Xjdk-release=21")
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 intellijPlatform {
@@ -34,7 +48,7 @@ intellijPlatform {
     buildSearchableOptions = false
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "263"
+            sinceBuild = "251"
             untilBuild = provider { null }
         }
     }
@@ -48,7 +62,7 @@ intellijPlatform {
         token = providers.environmentVariable("PUBLISH_TOKEN")
     }
     pluginVerification {
-        ides { current() }
+        ides { recommended() }
     }
 }
 
@@ -69,4 +83,9 @@ tasks.buildPlugin {
 
 tasks.processResources {
     from(template)
+}
+
+// Set on the tasks: the toolchain's 25 wins over the block above.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions.jvmTarget = JvmTarget.JVM_21
 }

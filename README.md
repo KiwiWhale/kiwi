@@ -292,7 +292,7 @@ suspend fun radio(context: CommandContext, query: String): String {
 
 ## IDE plugin
 
-[**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) on the JetBrains Marketplace, for IntelliJ IDEA 2026.3 or newer.
+[**Kiwi Bot Framework**](https://plugins.jetbrains.com/plugin/37965-kiwi-bot-framework) on the JetBrains Marketplace, for IntelliJ IDEA 2025.1 or newer.
 In the IDE: **Settings → Plugins → Marketplace**, search for `Kiwi Bot Framework` and install.
 
 | | |

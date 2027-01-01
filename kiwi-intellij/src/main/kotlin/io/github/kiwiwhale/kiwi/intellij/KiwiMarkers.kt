@@ -7,6 +7,7 @@ import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.NotNullLazyValue
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiManager
 import javax.swing.Icon
 import org.jetbrains.kotlin.psi.*
 
@@ -27,6 +28,13 @@ class KiwiMarkers : RelatedItemLineMarkerProvider() {
             )
         }
         val project = element.project
+        val call = (element.parent as? KtNameReferenceExpression)?.parent as? KtCallExpression
+        val emoji = call?.emojiName().literal()
+        if (emoji != null) {
+            val file = emojiFiles(project)[emoji] ?: return
+            mark(emojiIcon(file) ?: Icons.slice, "Emoji $emoji") { listOfNotNull(PsiManager.getInstance(project).findFile(file)) }
+            return
+        }
         annotationAt(element)?.let { (declaration, entry) ->
             if (declaration is KtClass && declaration.kiwiAnnotation(COMPONENTS) == entry) {
                 val icon = if (declaration.kiwiAnnotation(COMPONENTS)?.kiwiName == "KiwiApplication") Icons.bird else Icons.slice
