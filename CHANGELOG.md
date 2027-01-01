@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.3.0
+
+Code that worked with 3.2 works unchanged.
+
+### Added
+
+- `kiwiTimeTest` and `advance`: test schedules, tasks, cooldowns and timeouts without waiting
+- `context.ask(question)`, also with a parser and retries
+- Voice messages: `message { voiceMessage(ogg) }`
+- `kiwi-dashboard`: server managers edit `@Dashboard` settings in a browser
+- `kiwi.leases=database`: cooldowns and `@Lock` that survive restarts and are shared between processes
+- `discord.etf` for the gateway
+- `VoiceConnection.recordAll`
+- `splitMessage`
+- A guide for people coming from JDA
+
+### Changed
+
+- A returned text or `Flow` longer than 2000 characters is sent as several messages instead of failing
+
 ## 3.2.0 (2027-01-01)
 
 Less code for the things every bot ends up writing, and more of what coroutines make possible. Code that worked

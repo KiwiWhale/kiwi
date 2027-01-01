@@ -74,3 +74,7 @@ class Shop(private val metrics: Metrics) {
     fun watch() = metrics.check("stock") { true }
 }
 ```
+
+## ETF
+
+`discord.etf=true`로 두면 게이트웨이와 JSON 대신 Erlang 바이너리 형식으로 통신합니다. 크기가 더 작고, 그 밖에는 달라지는 것이 없습니다.

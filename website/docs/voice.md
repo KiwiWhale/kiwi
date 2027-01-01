@@ -12,7 +12,7 @@ To play in several channels of one server at once, see [worker bots](workers).
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.2.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.3.0")
 }
 
 application {
@@ -119,3 +119,5 @@ suspend fun alone(event: VoiceEmpty) {
     player(event.guildId).pause()
 }
 ```
+
+`recordAll(directory)` records everyone who speaks, one `<user id>.ogg` each, all starting at the same moment.

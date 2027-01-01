@@ -3,7 +3,7 @@
 Stop pressing stop and run. With `kiwi-devtools`, building your code restarts the bot by itself.
 
 ```kotlin title="build.gradle.kts"
-runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.2.0")
+runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.3.0")
 ```
 
 Start the bot, then build: in the IDE with ⌘F9 or Ctrl+F9, or by leaving `./gradlew -t classes` running in another

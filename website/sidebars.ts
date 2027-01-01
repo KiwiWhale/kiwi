@@ -14,11 +14,11 @@ const sidebars: SidebarsConfig = {
     category('Replies and messages', ['messages', 'emojis', 'panels', 'translations', 'variables']),
     category('Rules and errors', ['guards', 'errors']),
     category('Events and server', ['events', 'actions', 'objects', 'forum', 'cache', 'search']),
-    category('Saving data', ['store', 'settings', 'exposed', 'database']),
+    category('Saving data', ['store', 'settings', 'dashboard', 'exposed', 'database']),
     category('Voice and music', ['voice', 'music', 'workers']),
     category('Code and background work', ['coroutines', 'application', 'scheduling', 'plugins']),
     category('Test and run', ['testing', 'devtools', 'intellij', 'scaling', 'troubleshooting']),
-    category('Reference', ['annotations', 'upgrading', 'limitations', 'why', 'philosophy']),
+    category('Reference', ['annotations', 'from-jda', 'upgrading', 'limitations', 'why', 'philosophy']),
   ],
 };
 

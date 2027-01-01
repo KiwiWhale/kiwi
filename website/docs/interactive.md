@@ -66,3 +66,16 @@ bot.events<MessageCreate>().filter { it.message.channelId == channelId }.take(3)
 suspend fun help(context: ComponentContext, page: Int) =
     context.updateOrReply(helpPage(page))   // helpPage returns a message with ephemeral = true
 ```
+
+## Asking in the chat
+
+```kotlin
+@Command("age", "Tell me your age")
+suspend fun age(context: CommandContext) {
+    val age = context.ask("How old are you?", retry = "A number, please.") { it.toIntOrNull() } ?: return
+    context.reply("$age, noted.")
+}
+```
+
+`ask` waits for this user's next message in the channel, and gives null after a minute. In a server it needs
+`Intent.GUILD_MESSAGES` and `Intent.MESSAGE_CONTENT`. The second is privileged: switch it on in the Developer Portal.

@@ -110,3 +110,8 @@ fun skip(context: CommandContext) = player(context).skip()
 
 `@Timeout("10s")`은 너무 오래 걸리는 핸들러를 멈추고, `@Lock`은 첫 실행이 끝나기 전의 두 번째 실행을 거절합니다.
 [코루틴](coroutines)을 참고하세요. 안내 문구는 `messages.timeout`, `messages.busy`입니다.
+
+## 재시작해도 쿨다운 유지
+
+쿨다운과 `@Lock`은 메모리에 있습니다. `kiwi-data`와 `database.url`이 있으면 `kiwi.leases=database`로 DB에 둘 수
+있습니다. 재시작해도 남고, 봇의 모든 프로세스가 함께 셉니다.

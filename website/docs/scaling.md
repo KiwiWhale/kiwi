@@ -73,3 +73,7 @@ class Shop(private val metrics: Metrics) {
     fun watch() = metrics.check("stock") { true }
 }
 ```
+
+## ETF
+
+`discord.etf=true` talks to the gateway in Erlang's binary format, which is smaller than JSON. Nothing else changes.

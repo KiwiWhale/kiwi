@@ -107,3 +107,18 @@ with `say(text, TestUser(id = userId, guildId = null))`.
 
 A passing test prints nothing. When one fails, what was logged during it is printed. `kiwiTest<MyBot>(showLogs = true)`
 always prints.
+
+## Moving time
+
+`kiwiTimeTest` starts the bot with a clock that stands still. `advance` moves it, and whatever falls due runs:
+`@Every`, `@Cron`, `@Task`, cooldowns, `@Timeout` and questions that wait for an answer.
+
+```kotlin
+@Test
+fun oncePerHour() = kiwiTimeTest<MyBot> {
+    val user = TestUser()
+    slash("daily", user = user)
+    advance(1.hours)
+    assertEquals("Here you go!", slash("daily", user = user).content)
+}
+```

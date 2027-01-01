@@ -91,3 +91,18 @@ client.send(channelId, message { content = "Added to the queue" }).deleteAfter(6
 
 Inside a handler nothing else is needed. In your own coroutine, pass the client: `deleteAfter(6.seconds, client)`.
 A message that is still waiting when the bot stops stays.
+
+## Voice messages
+
+```kotlin
+@Command("hello", "Say hello out loud")
+fun hello() = message { voiceMessage(Path.of("sounds/hello.ogg")) }
+```
+
+The file has to be Ogg Opus. The waveform is estimated from it, or pass your own. A voice message can't carry
+anything else and can't be edited.
+
+## Long texts
+
+A returned text or `Flow` longer than 2000 characters goes on in further messages, cut at a line or word. A code
+block that is cut is closed and opened again. `splitMessage(text)` does the same for messages you send yourself.

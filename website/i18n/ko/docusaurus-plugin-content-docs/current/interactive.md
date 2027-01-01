@@ -67,3 +67,16 @@ bot.events<MessageCreate>().filter { it.message.channelId == channelId }.take(3)
 suspend fun help(context: ComponentContext, page: Int) =
     context.updateOrReply(helpPage(page))   // helpPage는 ephemeral = true인 메시지를 돌려줍니다
 ```
+
+## 채팅으로 묻기
+
+```kotlin
+@Command("age", "Tell me your age")
+suspend fun age(context: CommandContext) {
+    val age = context.ask("How old are you?", retry = "A number, please.") { it.toIntOrNull() } ?: return
+    context.reply("$age, noted.")
+}
+```
+
+`ask`는 그 사용자가 같은 채널에 보내는 다음 메시지를 기다리고, 1분이 지나면 null을 돌려줍니다. 서버에서는
+`Intent.GUILD_MESSAGES`와 `Intent.MESSAGE_CONTENT`가 필요합니다. 뒤의 것은 특권 인텐트라 개발자 포털에서 켜야 합니다.

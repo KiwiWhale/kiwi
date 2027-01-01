@@ -59,8 +59,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.2.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.2.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.0")
 }
 
 // kiwi's own test runner: ./gradlew test, or ./gradlew test -Pfilter=ping
@@ -337,6 +337,7 @@ Checked on 27 December 2026: kiwi 3.0.0, [Kord](https://github.com/kordlib/kord)
 | [`kiwi-exposed`](kiwi-exposed) | Exposed DSL and DAO with HikariCP |
 | [`kiwi-voice`](kiwi-voice) | voice playback and recording, Java 22+ |
 | [`kiwi-lavalink`](kiwi-lavalink) | music through a Lavalink server |
+| [`kiwi-dashboard`](kiwi-dashboard) | per-server settings in a web page |
 | [`kiwi-test`](kiwi-test) | tests against a fake Discord |
 | [`kiwi-check`](kiwi-check) | kiwi's own test library: `@Test`, test blocks and a runner |
 | [`kiwi-devtools`](kiwi-devtools) | restarts the bot after a build while developing |

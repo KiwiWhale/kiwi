@@ -111,3 +111,8 @@ The caller has to be in a voice channel, and in the bot's one if the bot is in o
 
 `@Timeout("10s")` stops a handler that takes too long, and `@Lock` refuses a second run while the first is going.
 See [Coroutines](coroutines#stop-what-takes-too-long). Their texts are `messages.timeout` and `messages.busy`.
+
+## Keeping cooldowns across restarts
+
+Cooldowns and `@Lock` live in memory. With `kiwi-data` and `database.url`, set `kiwi.leases=database` to keep them
+in the database, where they survive restarts and count across every process of the bot.

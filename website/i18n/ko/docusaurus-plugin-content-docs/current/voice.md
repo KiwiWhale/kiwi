@@ -12,7 +12,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.2.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.3.0")
 }
 
 application {
@@ -119,3 +119,5 @@ suspend fun alone(event: VoiceEmpty) {
     player(event.guildId).pause()
 }
 ```
+
+`recordAll(directory)`는 말하는 사람 모두를 `<사용자 ID>.ogg`로 따로 녹음하며, 모든 파일이 같은 시점에서 시작합니다.

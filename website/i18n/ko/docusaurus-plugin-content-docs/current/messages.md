@@ -91,3 +91,18 @@ client.send(channelId, message { content = "대기열에 추가했습니다" }).
 
 핸들러 안에서는 이대로 씁니다. 직접 만든 코루틴에서는 `deleteAfter(6.seconds, client)`처럼 client를 넘기세요. 지우기
 전에 봇이 꺼지면 메시지는 남습니다.
+
+## 음성 메시지
+
+```kotlin
+@Command("hello", "Say hello out loud")
+fun hello() = message { voiceMessage(Path.of("sounds/hello.ogg")) }
+```
+
+파일은 Ogg Opus여야 합니다. 파형은 파일에서 추정하며 직접 넘길 수도 있습니다. 음성 메시지에는 다른 내용을
+함께 담을 수 없고, 수정할 수 없습니다.
+
+## 긴 글
+
+반환한 문자열이나 `Flow`가 2000자를 넘으면 줄이나 단어 경계에서 잘라 다음 메시지로 이어집니다. 코드 블록이
+잘리면 닫았다가 다시 엽니다. 직접 보내는 메시지에는 `splitMessage(text)`를 쓰면 됩니다.

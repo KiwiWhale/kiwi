@@ -107,3 +107,18 @@ DM 답을 기다리는 핸들러는 `async`로 실행하고, `awaitDirectMessage
 
 통과한 테스트는 아무것도 출력하지 않습니다. 실패하면 그동안의 로그를 보여 줍니다. 항상 보려면
 `kiwiTest<MyBot>(showLogs = true)`로 켭니다.
+
+## 시간 앞당기기
+
+`kiwiTimeTest`는 시계가 멈춘 상태로 봇을 시작합니다. `advance`로 시간을 옮기면 그사이에 예정된 것이 실행됩니다.
+`@Every`, `@Cron`, `@Task`, 쿨다운, `@Timeout`, 답을 기다리는 질문까지 포함됩니다.
+
+```kotlin
+@Test
+fun oncePerHour() = kiwiTimeTest<MyBot> {
+    val user = TestUser()
+    slash("daily", user = user)
+    advance(1.hours)
+    assertEquals("Here you go!", slash("daily", user = user).content)
+}
+```

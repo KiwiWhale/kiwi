@@ -59,8 +59,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.2.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.2.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.0")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.0")
 }
 
 // kiwi 자체 테스트 실행기: ./gradlew test, 골라서는 ./gradlew test -Pfilter=ping
@@ -337,6 +337,7 @@ IDE의 **Settings → Plugins → Marketplace**에서 `Kiwi Bot Framework`를 �
 | [`kiwi-exposed`](kiwi-exposed) | HikariCP와 Exposed DSL·DAO |
 | [`kiwi-voice`](kiwi-voice) | 음성 재생과 녹음, Java 22 이상 |
 | [`kiwi-lavalink`](kiwi-lavalink) | Lavalink 서버를 통한 음악 |
+| [`kiwi-dashboard`](kiwi-dashboard) | 웹에서 서버별 설정 |
 | [`kiwi-test`](kiwi-test) | 가짜 디스코드로 테스트 |
 | [`kiwi-check`](kiwi-check) | kiwi 자체 테스트 라이브러리: `@Test`, 테스트 블록, 실행기 |
 | [`kiwi-devtools`](kiwi-devtools) | 개발 중 빌드하면 봇을 다시 시작 |
