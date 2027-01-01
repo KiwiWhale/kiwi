@@ -28,6 +28,8 @@ import io.github.kiwiwhale.kiwi.discord.http.RestClient
 import io.github.kiwiwhale.kiwi.discord.internal.int
 import io.github.kiwiwhale.kiwi.discord.internal.string
 import io.github.kiwiwhale.kiwi.discord.internal.stringOrNull
+import io.github.kiwiwhale.kiwi.discord.emoji.Emojis
+import io.github.kiwiwhale.kiwi.discord.message.LiveMessages
 import io.github.kiwiwhale.kiwi.discord.panel.Panels
 import io.github.kiwiwhale.kiwi.discord.variable.Variables
 import io.github.kiwiwhale.kiwi.log.Log
@@ -66,6 +68,12 @@ class DiscordBot internal constructor(
     private val recovery = Recovery(replies)
     val panels = Panels(client, cache)
 
+    /** The emojis of `resources/emojis` and any the application already has. */
+    val emojis = Emojis()
+
+    /** Messages that are kept up to date, one for each key. */
+    val liveMessages = LiveMessages(client) { application.container.get<Store>() }
+
     /** The `@Variable` and `@Options` functions. */
     val variables = Variables(cache)
     private val errors = config.errorChannel?.takeIf { workerNumber == 0 }?.let { ErrorReports(client, it, token) }
@@ -84,6 +92,14 @@ class DiscordBot internal constructor(
 
     private val jobs = SupervisorJob(application.scope.coroutineContext[Job])
     private val work = CoroutineScope(application.scope.coroutineContext + jobs + CurrentClient(client))
+
+    private val voiceWatch = VoiceWatch(cache, work, config.aloneAfter) { event ->
+        publish(event)
+        if (config.leaveWhenAlone) updateVoiceState(event.guildId, null)
+    }
+
+    @Volatile
+    private var watchesVoice = false
 
     @Volatile
     private var applicationId = ""
@@ -213,6 +229,8 @@ class DiscordBot internal constructor(
         if (workerNumber == 0) runningClients += client
         if (config.helpCommand) registry.addHelp()
         hub.types.forEach { config.intents.addAll(intentsFor(it)) }
+        watchesVoice = config.leaveWhenAlone || VoiceEmpty::class in hub.types
+        if (config.leaveWhenAlone || registry.usesSameVoice) config.intents.add(Intent.GUILD_VOICE_STATES)
         if (registry.textCommands.isNotEmpty()) {
             config.intents.addAll(listOf(Intent.GUILD_MESSAGES, Intent.DIRECT_MESSAGES, Intent.MESSAGE_CONTENT))
         }
@@ -234,6 +252,8 @@ class DiscordBot internal constructor(
             missingSwitches(applicationId, flags, config.intents)?.let { throw KiwiException(it) }
         }
         client.applicationId = applicationId
+        client.later = work
+        if (workerNumber == 0) emojis.sync(client, application.root.java.classLoader, upload = shards.primary)
         interactions.applicationId = applicationId
         // Printed first: registering to a server fails until the bot has been invited to it.
         val who = if (workerNumber == 0) "the bot" else "worker $workerNumber"
@@ -343,6 +363,7 @@ class DiscordBot internal constructor(
         publish(RawEvent(name, data))
         tracked.join?.let { publish(it) }
         parseEvent(name, data, tracked.previous)?.let { event ->
+            if (watchesVoice && event is VoiceStateUpdate) event.guildId?.let(voiceWatch::check)
             if (event is MessageCreate && event.message.guildId == null && event.message.author?.bot == false) {
                 client.directReplies.offerAll(event.message)
             }

@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.command
 
+import kotlinx.coroutines.flow.Flow
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.config.boxValue
 import io.github.kiwiwhale.kiwi.config.convertValue
@@ -39,6 +40,9 @@ internal fun Handler.guards(): Guards {
         roles = annotations.filterIsInstance<RequireRole>().firstOrNull()?.value?.toSet().orEmpty(),
         custom = annotations.filter { it.annotationClass.hasAnnotation<Guard>() },
         confirm = annotations.filterIsInstance<Confirm>().firstOrNull(),
+        sameVoice = annotations.any { it is SameVoice },
+        timeout = annotations.filterIsInstance<Timeout>().firstOrNull()?.let { timeoutOf(it.value) },
+        lock = annotations.filterIsInstance<Lock>().firstOrNull()?.name,
     )
 }
 
@@ -53,8 +57,11 @@ internal fun Handler.rejectInvokerOnly() {
     }
 }
 
-internal fun Handler.checkReturnType() {
-    val type = function.returnType.classifier
+/** With [streams], a `Flow` of the other kinds is allowed too. */
+internal fun Handler.checkReturnType(streams: Boolean = true) {
+    val returned = function.returnType
+    val type = if (streams && returned.classifier == Flow::class) returned.arguments.single().type?.classifier
+    else returned.classifier
     if (type !in setOf(Unit::class, String::class, OutgoingMessage::class, Embed::class)) {
         throw KiwiException("$name must return Unit, String, OutgoingMessage or Embed")
     }
@@ -198,3 +205,6 @@ internal fun menuCommand(handler: Handler, name: String, type: Int): CommandDefi
         })
     }
 }
+
+private fun timeoutOf(value: String): Duration = Duration.parseOrNull(value)?.takeIf { it.isPositive() }
+    ?: throw KiwiException("@Timeout(\"$value\"): write a time such as 10s or 2m")

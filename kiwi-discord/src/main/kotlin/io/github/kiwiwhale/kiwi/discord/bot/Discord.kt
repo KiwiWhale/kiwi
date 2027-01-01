@@ -9,6 +9,7 @@ import io.github.kiwiwhale.kiwi.discord.http.JdkTransport
 import io.github.kiwiwhale.kiwi.discord.settings.GuildSettings
 import io.github.kiwiwhale.kiwi.plugin.Plugin
 import io.github.kiwiwhale.kiwi.store.Store
+import kotlin.time.Duration
 
 /** Replaces the network. Provided by the test module. */
 class DiscordBackend(val transport: HttpTransport, val connectGateway: Boolean)
@@ -36,6 +37,8 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
             }
             settings["discord.owners"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
                 ?.let(owners::addAll)
+            settings["discord.leaveWhenAlone"]?.let { leaveWhenAlone = it.toBoolean() }
+            settings["discord.aloneAfter"]?.ifBlank { null }?.let { aloneAfter = Duration.parse(it) }
             configure()
         }
         if (config.shardIds.isNotEmpty()) {
@@ -74,6 +77,8 @@ object Discord : Plugin<DiscordConfig, DiscordBot> {
         bot.client.variables = bot.variables
         bot.client.store = application.container.get<Store>()
         val guildSettings = GuildSettings(application.container.get<Store>())
+        application.provide(bot.emojis)
+        application.provide(bot.liveMessages)
         bot.client.guildSettings = guildSettings
         application.provide(guildSettings)
         return bot

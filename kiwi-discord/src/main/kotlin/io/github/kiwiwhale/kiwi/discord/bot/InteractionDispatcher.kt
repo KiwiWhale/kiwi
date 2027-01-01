@@ -12,11 +12,27 @@ import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.discord.internal.*
 import io.github.kiwiwhale.kiwi.log.Log
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.*
+import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 /** A button, and an item of an overflow menu. */
 private val BUTTONS = setOf(2, 26)
+
+/** Runs [block], cancelling it after [limit]. False when it was cancelled for that. */
+internal suspend fun within(limit: Duration?, block: suspend () -> Unit): Boolean {
+    if (limit == null) {
+        block()
+        return true
+    }
+    var done = false
+    withTimeoutOrNull(limit) {
+        block()
+        done = true
+    }
+    return done
+}
 
 /** Routes an interaction to its command, component, modal or autocomplete handler. */
 internal class InteractionDispatcher(
@@ -161,6 +177,7 @@ internal class InteractionDispatcher(
         val first = context.responder
         val began = TimeSource.Monotonic.markNow()
         var outcome = "ok"
+        var unlock: (() -> Unit)? = null
         try {
             coroutineScope {
                 val timer = launch {
@@ -183,6 +200,14 @@ internal class InteractionDispatcher(
                     context.responder.fail(refused)
                     return@coroutineScope
                 }
+                unlock = gatekeeper.lock(context, key, guards)
+                if (unlock == null) {
+                    outcome = "refused"
+                    timer.cancel()
+                    timer.join()
+                    context.responder.fail(replies.find(context.interaction, "busy") ?: replies.messages.busy)
+                    return@coroutineScope
+                }
                 val confirm = guards.confirm
                 if (confirm != null && context is CommandContext) {
                     timer.cancel()
@@ -193,11 +218,28 @@ internal class InteractionDispatcher(
                     }
                 }
                 val chain = interceptors.foldRight(handler) { interceptor, next -> { interceptor(context, next) } }
-                val result = chain()
+                val inTime = within(guards.timeout) {
+                    val result = chain()
+                    if (result is Flow<*>) {
+                        context.stream(result, config.streamInterval) {
+                            timer.cancel()
+                            timer.join()
+                        }
+                        timer.cancel()
+                        timer.join()
+                    } else {
+                        timer.cancel()
+                        timer.join()
+                        toMessage(result)?.let { context.responder.reply(it) }
+                    }
+                }
                 timer.cancel()
                 timer.join()
-                toMessage(result)?.let { context.responder.reply(it) }
-                context.responder.finish(component)
+                if (inTime) context.responder.finish(component)
+                else {
+                    outcome = "error"
+                    context.responder.fail(replies.find(context.interaction, "timeout") ?: replies.messages.timeout)
+                }
             }
         } catch (e: InvalidOption) {
             outcome = "refused"
@@ -211,6 +253,7 @@ internal class InteractionDispatcher(
             outcome = "error"
             recovery.recover(context, e)
         } finally {
+            unlock?.invoke()
             val labels = arrayOf("type" to counted.first, "name" to counted.second)
             application.metrics.count("kiwi_interactions_total", *labels, "outcome" to outcome)
             application.metrics.time("kiwi_interaction_seconds", began.elapsedNow(), *labels)

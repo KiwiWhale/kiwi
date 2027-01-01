@@ -20,6 +20,10 @@ internal class Guards(
     /** Annotations marked with `@Guard`. */
     val custom: List<Annotation> = emptyList(),
     val confirm: Confirm? = null,
+    val sameVoice: Boolean = false,
+    val timeout: Duration? = null,
+    /** The name of the lock, empty for one of its own, or null for none. */
+    val lock: String? = null,
 )
 
 internal class CommandDefinition(

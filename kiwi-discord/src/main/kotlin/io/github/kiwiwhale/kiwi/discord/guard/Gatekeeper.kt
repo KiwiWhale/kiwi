@@ -19,12 +19,21 @@ internal class Gatekeeper(
     private val checks: Map<KClass<out Annotation>, GuardCheck<Annotation>>,
 ) {
     private val cooldowns = ConcurrentHashMap<String, Long>()
+    private val locks = ConcurrentHashMap.newKeySet<String>()
+
+    /** Takes the lock of a handler that has one and returns how to give it back, or null when it is taken. */
+    fun lock(context: CallContext, key: String, guards: Guards): (() -> Unit)? {
+        val name = guards.lock ?: return {}
+        val held = "${name.ifEmpty { key }}:${context.user.id}"
+        return if (locks.add(held)) ({ val _ = locks.remove(held) }) else null
+    }
 
     /** Why not, or null to go ahead. */
     suspend fun refusal(context: CallContext, key: String, guards: Guards): String? {
         val interaction = (context as? InteractionContext)?.interaction
         val guildId = context.guildId
-        val needsServer = guards.guildOnly || guards.permissions.isNotEmpty() || guards.roles.isNotEmpty()
+        val needsServer =
+            guards.guildOnly || guards.sameVoice || guards.permissions.isNotEmpty() || guards.roles.isNotEmpty()
         if (needsServer && guildId == null) return replies.find(interaction, "guildOnly") ?: replies.messages.guildOnly
 
         val member = context.member
@@ -57,6 +66,9 @@ internal class Gatekeeper(
         if (guards.invokerOnly && interaction != null && interaction.invokerId != context.user.id) {
             return replies.notInvoker(interaction)
         }
+        if (guards.sameVoice && !sharesVoice(guildId!!, context.user.id)) {
+            return replies.find(interaction, "voiceChannel") ?: replies.messages.voiceChannel
+        }
         for (annotation in guards.custom) {
             checks.getValue(annotation.annotationClass).refuse(context, annotation)?.let { return it }
         }
@@ -75,6 +87,12 @@ internal class Gatekeeper(
         if (left <= 0) return null
         val wait = (left + 999_999_999) / 1_000_000_000
         return replies.find(interaction, "cooldown", "seconds" to wait) ?: replies.messages.cooldown(wait)
+    }
+
+    private fun sharesVoice(guildId: String, userId: String): Boolean {
+        val mine = cache.voiceState(guildId, userId)?.channelId ?: return false
+        val bots = cache.self?.id?.let { cache.voiceState(guildId, it)?.channelId }
+        return bots == null || bots == mine
     }
 
     private fun hasRole(guildId: String, member: Member?, wanted: Set<String>): Boolean {

@@ -107,7 +107,7 @@ internal fun intentsFor(event: KClass<*>): Set<Intent> = when (event) {
         setOf(Intent.GUILD_WEBHOOKS)
     InviteCreate::class, InviteDelete::class ->
         setOf(Intent.GUILD_INVITES)
-    VoiceStateUpdate::class, VoiceChannelEffect::class ->
+    VoiceStateUpdate::class, VoiceChannelEffect::class, VoiceEmpty::class ->
         setOf(Intent.GUILD_VOICE_STATES)
     SoundCreate::class, SoundUpdate::class, SoundDelete::class ->
         setOf(Intent.GUILD_EXPRESSIONS)

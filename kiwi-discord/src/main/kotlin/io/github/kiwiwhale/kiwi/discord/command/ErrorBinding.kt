@@ -17,7 +17,7 @@ internal class ErrorHandler(
 }
 
 internal fun errorHandler(handler: Handler): ErrorHandler {
-    handler.checkReturnType()
+    handler.checkReturnType(streams = false)
     val errors = handler.parameters.filter { it.kClass.isSubclassOf(Throwable::class) }
     val contexts = handler.parameters.filter { it.kClass.isSubclassOf(CallContext::class) }
     if (errors.size != 1 || contexts.size > 1 || errors.size + contexts.size != handler.parameters.size) {

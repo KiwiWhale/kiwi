@@ -4,6 +4,7 @@ import io.github.kiwiwhale.kiwi.Application
 import io.github.kiwiwhale.kiwi.discord.cache.CacheConfig
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
+import io.github.kiwiwhale.kiwi.discord.event.VoiceEmpty
 import io.github.kiwiwhale.kiwi.discord.message.KiwiDsl
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -63,6 +64,15 @@ class DiscordConfig {
 
     /** Fetches every member of each server after connecting. Needs the GUILD_MEMBERS intent. */
     var loadMembersAtStartup: Boolean = false
+
+    /** Leaves a voice channel once only bots are left in it. Also `discord.leaveWhenAlone`. */
+    var leaveWhenAlone: Boolean = false
+
+    /** How long the bot has to be alone before [VoiceEmpty] and [leaveWhenAlone]. Also `discord.aloneAfter`. */
+    var aloneAfter: Duration = 2.seconds
+
+    /** The shortest time between two edits of a reply that a handler returned as a `Flow`. */
+    var streamInterval: Duration = 1.seconds
 
     /** Has Discord compress the gateway connection. */
     var compress: Boolean = true

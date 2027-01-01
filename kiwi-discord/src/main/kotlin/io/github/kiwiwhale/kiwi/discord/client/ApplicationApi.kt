@@ -21,6 +21,11 @@ sealed interface ApplicationApi : DiscordApi {
         })
     }
 
+    /** The picture behind the bot's profile, or null to remove it. */
+    suspend fun editBanner(image: ByteArray?) {
+        call("PATCH", "/users/@me", buildJsonObject { put("banner", image?.let { imageData(it) }) })
+    }
+
     suspend fun application(): ApplicationInfo = get("/applications/@me").let {
         ApplicationInfo(
             it.string("id"), it.string("name"), it.string("description"), it.obj("owner")?.stringOrNull("id"),

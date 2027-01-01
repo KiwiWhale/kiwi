@@ -18,6 +18,24 @@ annotation class InvokerOnly
 @Target(AnnotationTarget.FUNCTION)
 annotation class RequireBotPermission(vararg val value: Permission)
 
+/** The caller has to be in a voice channel, and in the bot's one if the bot is in one. */
+@Target(AnnotationTarget.FUNCTION)
+annotation class SameVoice
+
+/**
+ * Cancels the handler when it runs longer than this, such as `10s` or `2m`, and tells the user.
+ * Only suspending code can be cancelled; a blocking call is waited for.
+ */
+@Target(AnnotationTarget.FUNCTION)
+annotation class Timeout(val value: String)
+
+/**
+ * One run at a time for each user: a second click or command is refused until the first is done.
+ * Handlers that share a [name] share the lock.
+ */
+@Target(AnnotationTarget.FUNCTION)
+annotation class Lock(val name: String = "")
+
 /** Only the users in `discord.owners`. */
 @Target(AnnotationTarget.FUNCTION)
 annotation class OwnerOnly

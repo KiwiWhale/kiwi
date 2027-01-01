@@ -5,6 +5,7 @@ import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
 import io.github.kiwiwhale.kiwi.discord.context.TextContext
+import io.github.kiwiwhale.kiwi.discord.context.stream
 import io.github.kiwiwhale.kiwi.discord.context.toMessage
 import io.github.kiwiwhale.kiwi.discord.entity.parseMember
 import io.github.kiwiwhale.kiwi.discord.entity.parseMessage
@@ -13,6 +14,7 @@ import io.github.kiwiwhale.kiwi.discord.interaction.Waiters
 import io.github.kiwiwhale.kiwi.discord.internal.obj
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 
 /** Runs `@TextCommand` functions for the messages that start with the prefix. */
@@ -42,6 +44,7 @@ internal class TextDispatcher(
             parsed.copy(permissions = granted.orEmpty().fold(0L) { all, p -> all or p.bit })
         }
         val context = TextContext(message, member, client, application.translations, clicks)
+        var unlock: (() -> Unit)? = null
         try {
             gatekeeper.refusal(context, "text:${definition.handler.name}", definition.guards)?.let {
                 context.reply(it)
@@ -54,12 +57,24 @@ internal class TextDispatcher(
                     ?: config.messages.usage(usage))
                 return
             }
+            unlock = gatekeeper.lock(context, "text:${definition.handler.name}", definition.guards)
+            if (unlock == null) {
+                context.reply(application.translations.find("kiwi.busy", null) ?: config.messages.busy)
+                return
+            }
             val confirm = definition.guards.confirm
             if (confirm != null && !context.confirm(confirm.question, confirm.yes, confirm.no)) return
-            toMessage(definition.handler.call(arguments))?.let { context.reply(it) }
+            val inTime = within(definition.guards.timeout) {
+                val result = definition.handler.call(arguments)
+                if (result is Flow<*>) context.stream(result, config.streamInterval)
+                else toMessage(result)?.let { context.reply(it) }
+            }
+            if (!inTime) context.reply(application.translations.find("kiwi.timeout", null) ?: config.messages.timeout)
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             recovery.recover(context, e)
+        } finally {
+            unlock?.invoke()
         }
     }
 }

@@ -153,6 +153,11 @@ public final class io/github/kiwiwhale/kiwi/discord/action/ResourceActionsKt {
 	public static final fun users (Lio/github/kiwiwhale/kiwi/discord/entity/ScheduledEvent;)Lkotlinx/coroutines/flow/Flow;
 }
 
+public final class io/github/kiwiwhale/kiwi/discord/action/TemporaryKt {
+	public static final fun deleteAfter-dWUq8MI (Lio/github/kiwiwhale/kiwi/discord/entity/Message;JLio/github/kiwiwhale/kiwi/discord/client/DiscordClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun deleteAfter-dWUq8MI$default (Lio/github/kiwiwhale/kiwi/discord/entity/Message;JLio/github/kiwiwhale/kiwi/discord/client/DiscordClient;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
 public final class io/github/kiwiwhale/kiwi/discord/action/UserActionsKt {
 	public static final fun directMessage (Lio/github/kiwiwhale/kiwi/discord/entity/User;Lio/github/kiwiwhale/kiwi/discord/message/OutgoingMessage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun directMessage (Lio/github/kiwiwhale/kiwi/discord/entity/User;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -232,6 +237,10 @@ public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/anno
 	public abstract fun value ()[Lio/github/kiwiwhale/kiwi/discord/annotation/Localized;
 }
 
+public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/annotation/Lock : java/lang/annotation/Annotation {
+	public abstract fun name ()Ljava/lang/String;
+}
+
 public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/annotation/MessageCommand : java/lang/annotation/Annotation {
 	public abstract fun name ()Ljava/lang/String;
 }
@@ -285,6 +294,9 @@ public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/anno
 	public abstract fun value ()[Ljava/lang/String;
 }
 
+public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/annotation/SameVoice : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/annotation/Select : java/lang/annotation/Annotation {
 	public abstract fun id ()Ljava/lang/String;
 }
@@ -294,6 +306,10 @@ public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/anno
 
 public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/annotation/TextCommand : java/lang/annotation/Annotation {
 	public abstract fun name ()Ljava/lang/String;
+}
+
+public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/annotation/Timeout : java/lang/annotation/Annotation {
+	public abstract fun value ()Ljava/lang/String;
 }
 
 public abstract interface annotation class io/github/kiwiwhale/kiwi/discord/annotation/UserCommand : java/lang/annotation/Annotation {
@@ -320,6 +336,7 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/ActivityType : java/lang
 
 public final class io/github/kiwiwhale/kiwi/discord/bot/BotMessages {
 	public fun <init> ()V
+	public final fun getBusy ()Ljava/lang/String;
 	public final fun getCooldown ()Lkotlin/jvm/functions/Function1;
 	public final fun getError ()Ljava/lang/String;
 	public final fun getGuildOnly ()Ljava/lang/String;
@@ -327,8 +344,11 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/BotMessages {
 	public final fun getMissingPermission ()Ljava/lang/String;
 	public final fun getNotInvoker ()Ljava/lang/String;
 	public final fun getNotOwner ()Ljava/lang/String;
+	public final fun getTimeout ()Ljava/lang/String;
 	public final fun getUnknown ()Ljava/lang/String;
 	public final fun getUsage ()Lkotlin/jvm/functions/Function1;
+	public final fun getVoiceChannel ()Ljava/lang/String;
+	public final fun setBusy (Ljava/lang/String;)V
 	public final fun setCooldown (Lkotlin/jvm/functions/Function1;)V
 	public final fun setError (Ljava/lang/String;)V
 	public final fun setGuildOnly (Ljava/lang/String;)V
@@ -336,8 +356,10 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/BotMessages {
 	public final fun setMissingPermission (Ljava/lang/String;)V
 	public final fun setNotInvoker (Ljava/lang/String;)V
 	public final fun setNotOwner (Ljava/lang/String;)V
+	public final fun setTimeout (Ljava/lang/String;)V
 	public final fun setUnknown (Ljava/lang/String;)V
 	public final fun setUsage (Lkotlin/jvm/functions/Function1;)V
+	public final fun setVoiceChannel (Ljava/lang/String;)V
 }
 
 public final class io/github/kiwiwhale/kiwi/discord/bot/Discord : io/github/kiwiwhale/kiwi/plugin/Plugin {
@@ -365,8 +387,10 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordBot : io/github/k
 	public final fun events (Lkotlin/reflect/KClass;)Lkotlinx/coroutines/flow/Flow;
 	public final fun getCache ()Lio/github/kiwiwhale/kiwi/discord/cache/Cache;
 	public final fun getClient ()Lio/github/kiwiwhale/kiwi/discord/client/DiscordClient;
+	public final fun getEmojis ()Lio/github/kiwiwhale/kiwi/discord/emoji/Emojis;
 	public final fun getGuildCount ()I
 	public final fun getLatency-FghU774 ()Lkotlin/time/Duration;
+	public final fun getLiveMessages ()Lio/github/kiwiwhale/kiwi/discord/message/LiveMessages;
 	public final fun getPanels ()Lio/github/kiwiwhale/kiwi/discord/panel/Panels;
 	public final fun getVariables ()Lio/github/kiwiwhale/kiwi/discord/variable/Variables;
 	public final fun handleInteraction (Lkotlinx/serialization/json/JsonObject;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -399,6 +423,7 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordConfig {
 	public final fun commands (Lkotlin/jvm/functions/Function1;)V
 	public final fun getActivity ()Ljava/lang/String;
 	public final fun getActivityType ()Lio/github/kiwiwhale/kiwi/discord/bot/ActivityType;
+	public final fun getAloneAfter-UwyO8pc ()J
 	public final fun getApiUrl ()Ljava/lang/String;
 	public final fun getAutoDeferAfter-UwyO8pc ()J
 	public final fun getCommandBlocks ()Ljava/util/List;
@@ -409,6 +434,7 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordConfig {
 	public final fun getHelpCommand ()Z
 	public final fun getIntents ()Ljava/util/Set;
 	public final fun getInvitePermissions ()Ljava/util/Set;
+	public final fun getLeaveWhenAlone ()Z
 	public final fun getLoadMembersAtStartup ()Z
 	public final fun getMessageCacheSize ()I
 	public final fun getMessages ()Lio/github/kiwiwhale/kiwi/discord/bot/BotMessages;
@@ -420,11 +446,13 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordConfig {
 	public final fun getShardIds ()Ljava/util/Set;
 	public final fun getShards ()I
 	public final fun getStatus ()Lio/github/kiwiwhale/kiwi/discord/bot/Status;
+	public final fun getStreamInterval-UwyO8pc ()J
 	public final fun getToken ()Ljava/lang/String;
 	public final fun getWorkers ()Ljava/util/List;
 	public final fun modules (Lkotlin/jvm/functions/Function1;)V
 	public final fun setActivity (Ljava/lang/String;)V
 	public final fun setActivityType (Lio/github/kiwiwhale/kiwi/discord/bot/ActivityType;)V
+	public final fun setAloneAfter-LRDsOJo (J)V
 	public final fun setApiUrl (Ljava/lang/String;)V
 	public final fun setAutoDeferAfter-LRDsOJo (J)V
 	public final fun setCompress (Z)V
@@ -432,6 +460,7 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordConfig {
 	public final fun setErrorChannel (Ljava/lang/String;)V
 	public final fun setGatewayUrl (Ljava/lang/String;)V
 	public final fun setHelpCommand (Z)V
+	public final fun setLeaveWhenAlone (Z)V
 	public final fun setLoadMembersAtStartup (Z)V
 	public final fun setMessageCacheSize (I)V
 	public final fun setPrefix (Ljava/lang/String;)V
@@ -439,6 +468,7 @@ public final class io/github/kiwiwhale/kiwi/discord/bot/DiscordConfig {
 	public final fun setRegisterOnlyChanges (Z)V
 	public final fun setShards (I)V
 	public final fun setStatus (Lio/github/kiwiwhale/kiwi/discord/bot/Status;)V
+	public final fun setStreamInterval-LRDsOJo (J)V
 	public final fun setToken (Ljava/lang/String;)V
 }
 
@@ -652,6 +682,7 @@ public abstract interface class io/github/kiwiwhale/kiwi/discord/client/Applicat
 	public fun deleteApplicationCommand (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun deleteApplicationCommand$default (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun editApplication (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun editBanner ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun editMe (Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun editMe$default (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Ljava/lang/String;[BLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun me (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -667,6 +698,7 @@ public final class io/github/kiwiwhale/kiwi/discord/client/ApplicationApi$Defaul
 	public static fun deleteApplicationCommand (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun deleteApplicationCommand$default (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun editApplication (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun editBanner (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun editMe (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun editMe$default (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Ljava/lang/String;[BLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun me (Lio/github/kiwiwhale/kiwi/discord/client/ApplicationApi;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -879,6 +911,7 @@ public final class io/github/kiwiwhale/kiwi/discord/client/DiscordClient : io/gi
 	public fun edit (Lio/github/kiwiwhale/kiwi/discord/entity/Webhook;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/discord/message/OutgoingMessage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun edit (Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/discord/message/OutgoingMessage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun editApplication (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun editBanner ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun editChannel (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun editEvent (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Lio/github/kiwiwhale/kiwi/discord/entity/EventStatus;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun editGuild (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1660,7 +1693,9 @@ public final class io/github/kiwiwhale/kiwi/discord/command/CommandBuilder {
 	public final fun getCooldown-FghU774 ()Lkotlin/time/Duration;
 	public final fun getEphemeral ()Z
 	public final fun getGuildOnly ()Z
+	public final fun getLock ()Ljava/lang/String;
 	public final fun getOwnerOnly ()Z
+	public final fun getTimeout-FghU774 ()Lkotlin/time/Duration;
 	public final fun integer (Ljava/lang/String;Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;
 	public static synthetic fun integer$default (Lio/github/kiwiwhale/kiwi/discord/command/CommandBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;
 	public final fun length (Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;Ljava/lang/Integer;Ljava/lang/Integer;)Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;
@@ -1683,7 +1718,9 @@ public final class io/github/kiwiwhale/kiwi/discord/command/CommandBuilder {
 	public final fun setCooldown-BwNAW2A (Lkotlin/time/Duration;)V
 	public final fun setEphemeral (Z)V
 	public final fun setGuildOnly (Z)V
+	public final fun setLock (Ljava/lang/String;)V
 	public final fun setOwnerOnly (Z)V
+	public final fun setTimeout-BwNAW2A (Lkotlin/time/Duration;)V
 	public final fun string (Ljava/lang/String;Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;
 	public static synthetic fun string$default (Lio/github/kiwiwhale/kiwi/discord/command/CommandBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;
 	public final fun suggest (Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;Lkotlin/jvm/functions/Function2;)Lio/github/kiwiwhale/kiwi/discord/command/CommandOption;
@@ -1767,6 +1804,8 @@ public final class io/github/kiwiwhale/kiwi/discord/context/ComponentContext : i
 	public final fun getValues ()Ljava/util/List;
 	public final fun path (Ljava/lang/String;)Ljava/lang/String;
 	public final fun update (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun updateOrReply (Lio/github/kiwiwhale/kiwi/discord/message/OutgoingMessage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun updateOrReply (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract class io/github/kiwiwhale/kiwi/discord/context/FormContext : io/github/kiwiwhale/kiwi/discord/context/InteractionContext {
@@ -1830,6 +1869,11 @@ public final class io/github/kiwiwhale/kiwi/discord/context/TextsKt {
 	public static final fun fill (Lio/github/kiwiwhale/kiwi/discord/context/CallContext;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun forgetForm (Lio/github/kiwiwhale/kiwi/discord/context/CallContext;Lkotlin/reflect/KClass;)V
 	public static final fun translate (Lio/github/kiwiwhale/kiwi/discord/context/CallContext;Ljava/lang/String;[Lkotlin/Pair;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/kiwiwhale/kiwi/discord/emoji/Emojis {
+	public final fun get (Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/discord/entity/Emoji;
+	public final fun of (Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class io/github/kiwiwhale/kiwi/discord/entity/ApplicationInfo {
@@ -3860,6 +3904,19 @@ public final class io/github/kiwiwhale/kiwi/discord/event/VoiceChannelEffect : i
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/kiwiwhale/kiwi/discord/event/VoiceEmpty : io/github/kiwiwhale/kiwi/discord/event/DiscordEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/discord/event/VoiceEmpty;
+	public static synthetic fun copy$default (Lio/github/kiwiwhale/kiwi/discord/event/VoiceEmpty;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/discord/event/VoiceEmpty;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getGuildId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/kiwiwhale/kiwi/discord/event/VoiceServerUpdate : io/github/kiwiwhale/kiwi/discord/event/DiscordEvent {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -4127,6 +4184,13 @@ public abstract class io/github/kiwiwhale/kiwi/discord/message/LayoutBuilder {
 	public final fun text (Ljava/lang/String;)V
 	public final fun userSelect (Ljava/lang/String;Ljava/lang/String;II)V
 	public static synthetic fun userSelect$default (Lio/github/kiwiwhale/kiwi/discord/message/LayoutBuilder;Ljava/lang/String;Ljava/lang/String;IIILjava/lang/Object;)V
+}
+
+public final class io/github/kiwiwhale/kiwi/discord/message/LiveMessages {
+	public final fun find (Ljava/lang/String;)Lkotlin/Pair;
+	public final fun remove (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun show-51bEbmg (Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/discord/message/OutgoingMessage;Lkotlin/time/Duration;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun show-51bEbmg$default (Lio/github/kiwiwhale/kiwi/discord/message/LiveMessages;Ljava/lang/String;Ljava/lang/String;Lio/github/kiwiwhale/kiwi/discord/message/OutgoingMessage;Lkotlin/time/Duration;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class io/github/kiwiwhale/kiwi/discord/message/Markdown {

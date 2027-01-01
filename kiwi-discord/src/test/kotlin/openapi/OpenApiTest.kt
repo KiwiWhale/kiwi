@@ -171,6 +171,7 @@ class OpenApiTest {
         val DOCUMENTED = setOf(
             "body.message_reference.type must be 0, not 1", // Forwarding.
             "body.description is string, not object|null", // Editing the application.
+            "body is missing username", // Banner alone: the documentation says every field is optional.
         )
     }
 

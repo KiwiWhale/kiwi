@@ -1,5 +1,8 @@
 package io.github.kiwiwhale.kiwi.discord.client
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import io.github.kiwiwhale.kiwi.discord.cache.Cache
 import io.github.kiwiwhale.kiwi.discord.entity.Message
 import io.github.kiwiwhale.kiwi.discord.http.RestClient
@@ -32,6 +35,10 @@ class DiscordClient internal constructor(internal val rest: RestClient) :
     ReactionApi,
     DirectMessageApi,
     PollApi {
+    // The bot gives its own, which ends when it stops.
+    @Volatile
+    internal var later: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     @Volatile
     internal var applicationId = ""
 

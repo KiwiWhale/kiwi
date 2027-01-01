@@ -41,6 +41,9 @@ internal class HandlerRegistry(
         get() = (buttons.values + selects.values + modals.values).map { it.guards }
 
     /** What the slash commands and components ask of the bot itself. */
+    val usesSameVoice: Boolean
+        get() = (commands.map { it.guards } + textCommands.map { it.guards } + componentGuards).any { it.sameVoice }
+
     val botPermissions: List<Permission>
         get() = (commands.map { it.guards } + componentGuards).flatMap { it.botPermissions }
 

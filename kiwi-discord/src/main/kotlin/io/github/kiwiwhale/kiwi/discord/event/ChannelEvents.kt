@@ -42,3 +42,6 @@ data class StageInstanceCreate(val stage: StageInstance) : DiscordEvent
 data class StageInstanceUpdate(val stage: StageInstance) : DiscordEvent
 
 data class StageInstanceDelete(val stage: StageInstance) : DiscordEvent
+
+/** Only bots are left with this one in its voice channel, and have been for `discord.aloneAfter`. */
+data class VoiceEmpty(val guildId: String, val channelId: String) : DiscordEvent

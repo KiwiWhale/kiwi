@@ -64,6 +64,12 @@ class CommandBuilder internal constructor(private val name: String, private val 
         permissions.addAll(required)
     }
 
+    /** As `@Timeout`. */
+    var timeout: Duration? = null
+
+    /** As `@Lock`: a name, empty for a lock of this command alone, or null for none. */
+    var lock: String? = null
+
     fun execute(block: suspend CommandContext.() -> Any?) {
         handler = block
     }
@@ -82,7 +88,7 @@ class CommandBuilder internal constructor(private val name: String, private val 
         return CommandDefinition(
             name, description, 1, declared, Guards(
                 permissions, guildOnly, ephemeral, cooldown,
-                botPermissions = botPermissions, ownerOnly = ownerOnly,
+                botPermissions = botPermissions, ownerOnly = ownerOnly, timeout = timeout, lock = lock,
             ),
         ) { context ->
             for (option in declared) {
