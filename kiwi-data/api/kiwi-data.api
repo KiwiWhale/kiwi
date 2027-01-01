@@ -13,6 +13,14 @@ public final class io/github/kiwiwhale/kiwi/data/Database : java/lang/AutoClosea
 	public final fun transaction (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class io/github/kiwiwhale/kiwi/data/DatabaseLeases : io/github/kiwiwhale/kiwi/store/Leases {
+	public fun <init> (Lio/github/kiwiwhale/kiwi/data/Database;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lio/github/kiwiwhale/kiwi/data/Database;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun createTable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun release (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun take-JjQYPqc (Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class io/github/kiwiwhale/kiwi/data/DatabaseStore : io/github/kiwiwhale/kiwi/store/StoreBackend {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

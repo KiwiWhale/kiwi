@@ -1,6 +1,7 @@
 package io.github.kiwiwhale.kiwi.data
 
 import io.github.kiwiwhale.kiwi.Application
+import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.data.migration.migrate
 import io.github.kiwiwhale.kiwi.log.Log
 import io.github.kiwiwhale.kiwi.plugin.AutoConfiguration
@@ -9,7 +10,16 @@ import io.github.kiwiwhale.kiwi.plugin.AutoConfiguration
 class DataAutoConfiguration : AutoConfiguration {
     override suspend fun configure(application: Application) {
         // One provided by the application or a test wins.
-        if (application.container.find(Database::class) != null) return
+        val database = application.container.find(Database::class) as Database? ?: open(application)
+        val leases = application.configuration["kiwi.leases"] ?: return
+        if (leases != "database") throw KiwiException("kiwi.leases is 'database' or left out")
+        DatabaseLeases(database) { application.time }.also {
+            it.createTable()
+            application.provide(it)
+        }
+    }
+
+    private suspend fun open(application: Application): Database {
         val settings = application.configuration
         val url = settings["database.url"]
         val database = Database(
@@ -17,8 +27,9 @@ class DataAutoConfiguration : AutoConfiguration {
         )
         application.provide(database)
         application.closeOnStop(database)
-        if (url == null) return
+        if (url == null) return database
         val ran = database.migrate(loader = application.root.java.classLoader)
         if (ran > 0) Log("kiwi.data").info("Ran $ran database migration(s)")
+        return database
     }
 }
