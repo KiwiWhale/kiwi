@@ -59,8 +59,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.1")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.1")
 }
 
 // kiwi's own test runner: ./gradlew test, or ./gradlew test -Pfilter=ping

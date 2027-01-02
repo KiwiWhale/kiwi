@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.3.1
+
+Code that worked with 3.3.0 works unchanged.
+
+### Added
+
+- `embed.audio` for the preview of a link to an audio file
+- `role.colors` and `client.setRoleColors` for gradient and holographic roles
+- `user.serverTag`
+- `client.memberPermissions`, `memberPermissionsIn`, `rolePermissions` and `rolePermissionsIn`, computed by Discord
+- `client.addInviteUsers` and `removeInviteUsers`
+
 ## 3.3.0
 
 Code that worked with 3.2 works unchanged.
