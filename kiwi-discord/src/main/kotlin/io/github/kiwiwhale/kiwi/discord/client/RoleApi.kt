@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwi.discord.client
 
+import kotlinx.serialization.json.putJsonObject
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.discord.entity.Role
 import io.github.kiwiwhale.kiwi.discord.entity.parseRole
@@ -58,4 +59,28 @@ sealed interface RoleApi : DiscordApi {
     suspend fun removeRole(guildId: String, userId: String, roleId: String, reason: String? = null) {
         rest.request("DELETE", "/guilds/$guildId/members/$userId/roles/$roleId", reason = reason)
     }
+
+    /** What a role may do in the server, together with @everyone. */
+    suspend fun rolePermissions(guildId: String, roleId: String): Set<Permission> =
+        permissionSet("/guilds/$guildId/permissions/role/$roleId")
+
+    suspend fun rolePermissionsIn(channelId: String, roleId: String, implicit: Boolean = true): Set<Permission> =
+        permissionSet("/channels/$channelId/permissions/role/$roleId" + query("implicit" to implicit.takeUnless { it }))
+
+    /**
+     * A gradient from [primary] to [secondary]. The server needs the ENHANCED_ROLE_COLORS feature.
+     * Discord accepts [tertiary] only with its own three holographic values.
+     */
+    suspend fun setRoleColors(
+        guildId: String, roleId: String, primary: Int, secondary: Int? = null, tertiary: Int? = null,
+        reason: String? = null,
+    ): Role = parseRole(
+        obj("PATCH", "/guilds/$guildId/roles/$roleId", buildJsonObject {
+            putJsonObject("colors") {
+                put("primary_color", primary)
+                put("secondary_color", secondary)
+                put("tertiary_color", tertiary)
+            }
+        }, reason),
+    )
 }

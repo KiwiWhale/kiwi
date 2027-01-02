@@ -847,6 +847,7 @@ public abstract interface class io/github/kiwiwhale/kiwi/discord/client/DiscordA
 public final class io/github/kiwiwhale/kiwi/discord/client/DiscordClient : io/github/kiwiwhale/kiwi/discord/client/ApplicationApi, io/github/kiwiwhale/kiwi/discord/client/AutoModApi, io/github/kiwiwhale/kiwi/discord/client/ChannelApi, io/github/kiwiwhale/kiwi/discord/client/DirectMessageApi, io/github/kiwiwhale/kiwi/discord/client/EventApi, io/github/kiwiwhale/kiwi/discord/client/ExpressionApi, io/github/kiwiwhale/kiwi/discord/client/GuildApi, io/github/kiwiwhale/kiwi/discord/client/InviteApi, io/github/kiwiwhale/kiwi/discord/client/MemberApi, io/github/kiwiwhale/kiwi/discord/client/MessageApi, io/github/kiwiwhale/kiwi/discord/client/ModerationApi, io/github/kiwiwhale/kiwi/discord/client/MonetizationApi, io/github/kiwiwhale/kiwi/discord/client/PollApi, io/github/kiwiwhale/kiwi/discord/client/ReactionApi, io/github/kiwiwhale/kiwi/discord/client/RoleApi, io/github/kiwiwhale/kiwi/discord/client/SearchApi, io/github/kiwiwhale/kiwi/discord/client/StageApi, io/github/kiwiwhale/kiwi/discord/client/TemplateApi, io/github/kiwiwhale/kiwi/discord/client/ThreadApi, io/github/kiwiwhale/kiwi/discord/client/WebhookApi {
 	public field guildSettings Lio/github/kiwiwhale/kiwi/discord/settings/GuildSettings;
 	public fun activeThreads (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun addInviteUsers (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun addMember (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun addRole (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun addThreadMember (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -954,6 +955,8 @@ public final class io/github/kiwiwhale/kiwi/discord/client/DiscordClient : io/gi
 	public fun leaveThread (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun me (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun member (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun memberPermissions (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun memberPermissionsIn (Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun members (Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun membersFlow (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
 	public fun message (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -974,6 +977,7 @@ public final class io/github/kiwiwhale/kiwi/discord/client/DiscordClient : io/gi
 	public fun react (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun reactionUsers (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun reactionUsersFlow (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public fun removeInviteUsers (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun removePermissions (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun removeReaction (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun removeRole (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -988,6 +992,8 @@ public final class io/github/kiwiwhale/kiwi/discord/client/DiscordClient : io/gi
 	public fun role (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun roleConnectionMetadata (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun roleMemberCounts (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun rolePermissions (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun rolePermissionsIn (Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun roles (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun scheduledEvent (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun scheduledEvents (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1008,6 +1014,7 @@ public final class io/github/kiwiwhale/kiwi/discord/client/DiscordClient : io/gi
 	public fun setMyNickname (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun setNickname (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun setPermissions (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Set;Ljava/util/Set;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setRoleColors (Ljava/lang/String;Ljava/lang/String;ILjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun setRoleConnectionMetadata (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun setRoles (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun setRuleEnabled (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1204,6 +1211,7 @@ public final class io/github/kiwiwhale/kiwi/discord/client/GuildApi$DefaultImpls
 }
 
 public abstract interface class io/github/kiwiwhale/kiwi/discord/client/InviteApi : io/github/kiwiwhale/kiwi/discord/client/DiscordApi {
+	public fun addInviteUsers (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun channelInvites (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createInvite-NcHsxvU (Ljava/lang/String;JIZLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun createInvite-NcHsxvU$default (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;JIZLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -1211,9 +1219,11 @@ public abstract interface class io/github/kiwiwhale/kiwi/discord/client/InviteAp
 	public static synthetic fun deleteInvite$default (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun invite (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun invites (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun removeInviteUsers (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class io/github/kiwiwhale/kiwi/discord/client/InviteApi$DefaultImpls {
+	public static fun addInviteUsers (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun channelInvites (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun createInvite-NcHsxvU (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;JIZLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun createInvite-NcHsxvU$default (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;JIZLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -1221,12 +1231,16 @@ public final class io/github/kiwiwhale/kiwi/discord/client/InviteApi$DefaultImpl
 	public static synthetic fun deleteInvite$default (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun invite (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun invites (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun removeInviteUsers (Lio/github/kiwiwhale/kiwi/discord/client/InviteApi;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class io/github/kiwiwhale/kiwi/discord/client/MemberApi : io/github/kiwiwhale/kiwi/discord/client/DiscordApi {
 	public fun addMember (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun addMember$default (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun member (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun memberPermissions (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun memberPermissionsIn (Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun memberPermissionsIn$default (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun members (Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun members$default (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun membersFlow (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
@@ -1253,6 +1267,9 @@ public final class io/github/kiwiwhale/kiwi/discord/client/MemberApi$DefaultImpl
 	public static fun addMember (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun addMember$default (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun member (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun memberPermissions (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun memberPermissionsIn (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun memberPermissionsIn$default (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun members (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun members$default (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;ILjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun membersFlow (Lio/github/kiwiwhale/kiwi/discord/client/MemberApi;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
@@ -1485,7 +1502,12 @@ public abstract interface class io/github/kiwiwhale/kiwi/discord/client/RoleApi 
 	public static synthetic fun removeRole$default (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun role (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun roleMemberCounts (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun rolePermissions (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun rolePermissionsIn (Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun rolePermissionsIn$default (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun roles (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setRoleColors (Ljava/lang/String;Ljava/lang/String;ILjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setRoleColors$default (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class io/github/kiwiwhale/kiwi/discord/client/RoleApi$DefaultImpls {
@@ -1503,7 +1525,12 @@ public final class io/github/kiwiwhale/kiwi/discord/client/RoleApi$DefaultImpls 
 	public static synthetic fun removeRole$default (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun role (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun roleMemberCounts (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun rolePermissions (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun rolePermissionsIn (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun rolePermissionsIn$default (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun roles (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun setRoleColors (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setRoleColors$default (Lio/github/kiwiwhale/kiwi/discord/client/RoleApi;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public abstract interface class io/github/kiwiwhale/kiwi/discord/client/SearchApi : io/github/kiwiwhale/kiwi/discord/client/DiscordApi {
@@ -2684,6 +2711,7 @@ public final class io/github/kiwiwhale/kiwi/discord/entity/Role {
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBotId ()Ljava/lang/String;
 	public final fun getColor ()I
+	public final fun getColors ()Lio/github/kiwiwhale/kiwi/discord/entity/RoleColors;
 	public final fun getHoist ()Z
 	public final fun getIcon ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
@@ -2700,6 +2728,22 @@ public final class io/github/kiwiwhale/kiwi/discord/entity/Role {
 	public static synthetic fun iconUrl$default (Lio/github/kiwiwhale/kiwi/discord/entity/Role;IILjava/lang/Object;)Ljava/lang/String;
 	public static synthetic fun iconUrl$default (Lio/github/kiwiwhale/kiwi/discord/entity/Role;Lio/github/kiwiwhale/kiwi/discord/entity/ImageFormat;IILjava/lang/Object;)Ljava/lang/String;
 	public final fun isBoosterRole ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kiwiwhale/kiwi/discord/entity/RoleColors {
+	public fun <init> (ILjava/lang/Integer;Ljava/lang/Integer;)V
+	public synthetic fun <init> (ILjava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (ILjava/lang/Integer;Ljava/lang/Integer;)Lio/github/kiwiwhale/kiwi/discord/entity/RoleColors;
+	public static synthetic fun copy$default (Lio/github/kiwiwhale/kiwi/discord/entity/RoleColors;ILjava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/discord/entity/RoleColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPrimary ()I
+	public final fun getSecondary ()Ljava/lang/Integer;
+	public final fun getTertiary ()Ljava/lang/Integer;
+	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -2729,6 +2773,24 @@ public final class io/github/kiwiwhale/kiwi/discord/entity/ScheduledEvent {
 	public final fun getStartsAt ()Ljava/time/Instant;
 	public final fun getStatus ()Lio/github/kiwiwhale/kiwi/discord/entity/EventStatus;
 	public final fun getUserCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kiwiwhale/kiwi/discord/entity/ServerTag {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun badgeUrl (I)Ljava/lang/String;
+	public static synthetic fun badgeUrl$default (Lio/github/kiwiwhale/kiwi/discord/entity/ServerTag;IILjava/lang/Object;)Ljava/lang/String;
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/discord/entity/ServerTag;
+	public static synthetic fun copy$default (Lio/github/kiwiwhale/kiwi/discord/entity/ServerTag;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/discord/entity/ServerTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBadge ()Ljava/lang/String;
+	public final fun getGuildId ()Ljava/lang/String;
+	public final fun getTag ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -2882,6 +2944,7 @@ public final class io/github/kiwiwhale/kiwi/discord/entity/User {
 	public final fun getGlobalName ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getMention ()Ljava/lang/String;
+	public final fun getServerTag ()Lio/github/kiwiwhale/kiwi/discord/entity/ServerTag;
 	public final fun getUsername ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -4108,6 +4171,7 @@ public final class io/github/kiwiwhale/kiwi/discord/message/ContainerBuilder : i
 
 public final class io/github/kiwiwhale/kiwi/discord/message/Embed {
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudio ()Lio/github/kiwiwhale/kiwi/discord/message/EmbedAudio;
 	public final fun getAuthor ()Ljava/lang/String;
 	public final fun getColor ()Ljava/lang/Integer;
 	public final fun getDescription ()Ljava/lang/String;
@@ -4117,6 +4181,25 @@ public final class io/github/kiwiwhale/kiwi/discord/message/Embed {
 	public final fun getThumbnail ()Ljava/lang/String;
 	public final fun getTimestamp ()Ljava/time/Instant;
 	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kiwiwhale/kiwi/discord/message/EmbedAudio {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/kiwiwhale/kiwi/discord/message/EmbedAudio;
+	public static synthetic fun copy$default (Lio/github/kiwiwhale/kiwi/discord/message/EmbedAudio;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kiwiwhale/kiwi/discord/message/EmbedAudio;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getProxyUrl ()Ljava/lang/String;
 	public final fun getUrl ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

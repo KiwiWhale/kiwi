@@ -16,6 +16,15 @@ class Embed internal constructor(internal val json: JsonObject) {
     val thumbnail: String? get() = json.obj("thumbnail")?.stringOrNull("url")
     val footer: String? get() = json.obj("footer")?.stringOrNull("text")
     val author: String? get() = json.obj("author")?.stringOrNull("name")
+
+    /** On the preview of a link to an audio file. Received only: a bot can't send it. */
+    val audio: EmbedAudio?
+        get() = json.obj("audio")?.let {
+            EmbedAudio(
+                it.stringOrNull("url"), it.stringOrNull("proxy_url"), it.stringOrNull("content_type"),
+                it.stringOrNull("description"),
+            )
+        }
     val fields: List<EmbedField>
         get() = json.objects("fields").map { EmbedField(it.string("name"), it.string("value"), it.flag("inline")) }
 
@@ -25,6 +34,11 @@ class Embed internal constructor(internal val json: JsonObject) {
 
     override fun toString() = "Embed($json)"
 }
+
+data class EmbedAudio(
+    val url: String? = null, val proxyUrl: String? = null, val contentType: String? = null,
+    val description: String? = null,
+)
 
 data class EmbedField(val name: String, val value: String, val inline: Boolean = false)
 

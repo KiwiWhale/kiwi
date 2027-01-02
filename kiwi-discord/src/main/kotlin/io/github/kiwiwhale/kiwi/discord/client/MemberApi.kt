@@ -77,4 +77,12 @@ sealed interface MemberApi : DiscordApi {
     suspend fun setNickname(guildId: String, userId: String, nick: String?, reason: String? = null) {
         editMember(guildId, userId, "nick", nick?.let(::JsonPrimitive) ?: JsonNull, reason)
     }
+
+    /** What a member may do in the server, computed by Discord. [io.github.kiwiwhale.kiwi.discord.cache.Cache.permissions] asks nothing. */
+    suspend fun memberPermissions(guildId: String, userId: String): Set<Permission> =
+        permissionSet("/guilds/$guildId/permissions/member/$userId")
+
+    /** [implicit] also takes away what is useless without VIEW_CHANNEL or, in voice, CONNECT. */
+    suspend fun memberPermissionsIn(channelId: String, userId: String, implicit: Boolean = true): Set<Permission> =
+        permissionSet("/channels/$channelId/permissions/member/$userId" + query("implicit" to implicit.takeUnless { it }))
 }

@@ -2,6 +2,7 @@ package io.github.kiwiwhale.kiwi.discord.client
 
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
+import io.github.kiwiwhale.kiwi.discord.internal.long
 import kotlinx.serialization.json.*
 import java.net.URLEncoder
 import java.util.*
@@ -73,3 +74,6 @@ internal fun DiscordApi.imageData(bytes: ByteArray): String {
     }
     return "data:image/$type;base64," + Base64.getEncoder().encodeToString(bytes)
 }
+
+internal suspend fun DiscordApi.permissionSet(path: String): Set<Permission> =
+    Permission.of(get(path).long("permissions"))

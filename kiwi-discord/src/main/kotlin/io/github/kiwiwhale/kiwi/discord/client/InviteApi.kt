@@ -3,8 +3,10 @@ package io.github.kiwiwhale.kiwi.discord.client
 import io.github.kiwiwhale.kiwi.KiwiException
 import io.github.kiwiwhale.kiwi.discord.entity.Invite
 import io.github.kiwiwhale.kiwi.discord.entity.parseInvite
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -36,4 +38,17 @@ sealed interface InviteApi : DiscordApi {
 
     suspend fun channelInvites(channelId: String): List<Invite> =
         list("/channels/$channelId/invites").map(::parseInvite)
+
+    /** Adds to the people an invite is meant for. */
+    suspend fun addInviteUsers(code: String, userIds: List<String>) = targetUsers(code, "bulk-add", userIds)
+
+    suspend fun removeInviteUsers(code: String, userIds: List<String>) = targetUsers(code, "bulk-delete", userIds)
+}
+
+private suspend fun InviteApi.targetUsers(code: String, action: String, userIds: List<String>) {
+    userIds.chunked(1000).forEach { chunk ->
+        call("POST", "/invites/$code/target-users/$action", buildJsonObject {
+            putJsonArray("user_ids") { chunk.forEach { add(it) } }
+        })
+    }
 }

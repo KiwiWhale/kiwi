@@ -14,6 +14,10 @@ data class User(
     /** The image hash, see [avatarUrl]. */
     val avatar: String? = null,
 ) {
+    /** The server tag shown next to the name, if they wear one. */
+    var serverTag: ServerTag? = null
+        internal set
+
     val displayName: String get() = globalName ?: username
     val mention: String get() = "<@$id>"
     val createdAt: Instant get() = snowflakeTime(id)
@@ -25,8 +29,19 @@ data class User(
         avatar?.let { image("avatars/$id", it, size, format) } ?: defaultAvatar(id)
 }
 
+data class ServerTag(val guildId: String, val tag: String, val badge: String? = null) {
+    fun badgeUrl(size: Int = 64): String? = badge?.let { image("guild-tag-badges/$guildId", it, size) }
+}
+
 internal fun parseUser(json: JsonObject) =
     User(
         json.string("id"), json.string("username"), json.stringOrNull("global_name"), json.flag("bot"),
         json.stringOrNull("avatar"),
-    )
+    ).also { user ->
+        val worn = json["primary_guild"] as? JsonObject ?: return@also
+        // null or false means they have no tag on, whatever else is filled in.
+        if (!worn.flag("identity_enabled")) return@also
+        val guildId = worn.stringOrNull("identity_guild_id") ?: return@also
+        val tag = worn.stringOrNull("tag") ?: return@also
+        user.serverTag = ServerTag(guildId, tag, worn.stringOrNull("badge"))
+    }

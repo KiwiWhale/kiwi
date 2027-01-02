@@ -21,12 +21,18 @@ data class Role(
     /** The role Discord gives to boosters. */
     val isBoosterRole: Boolean = false,
 ) {
+    /** One color, a gradient between two, or the three of the holographic style. */
+    var colors: RoleColors = RoleColors(color)
+        internal set
+
     val mention: String get() = "<@&$id>"
 
     fun iconUrl(size: Int = 64): String? = icon?.let { image("role-icons/$id", it, size) }
 
     fun iconUrl(format: ImageFormat, size: Int = 64): String? = icon?.let { image("role-icons/$id", it, size, format) }
 }
+
+data class RoleColors(val primary: Int, val secondary: Int? = null, val tertiary: Int? = null)
 
 internal fun parseRole(json: JsonObject) = Role(
     json.string("id"), json.string("name"), json.long("permissions"), json.int("color") ?: 0,
@@ -36,4 +42,8 @@ internal fun parseRole(json: JsonObject) = Role(
     botId = json.obj("tags")?.stringOrNull("bot_id"),
     // Discord marks this tag by the key being there, with a null value.
     isBoosterRole = json.obj("tags")?.containsKey("premium_subscriber") == true,
-)
+).also { role ->
+    json.obj("colors")?.let {
+        role.colors = RoleColors(it.int("primary_color") ?: 0, it.int("secondary_color"), it.int("tertiary_color"))
+    }
+}
