@@ -6,7 +6,7 @@ title: 웹 대시보드
 서버 관리자가 브라우저에서 서버 설정을 바꿀 수 있게 합니다.
 
 ```kotlin title="build.gradle.kts"
-implementation("io.github.kiwiwhale.kiwi:kiwi-dashboard:3.3.0")
+implementation("io.github.kiwiwhale.kiwi:kiwi-dashboard:3.3.1")
 ```
 
 ```kotlin

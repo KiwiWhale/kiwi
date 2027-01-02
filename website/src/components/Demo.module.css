@@ -15,7 +15,7 @@
   color: var(--kw-tab-text); font: 700 0.85rem var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
   scroll-snap-align: center;
 }
-.tab small { display: none; }
+.group { display: none; }
 .tab::before { content: '#'; margin-right: 0.4rem; opacity: 0.55; }
 .tab:hover { color: var(--ifm-heading-color); }
 .tab:focus-visible { outline: 2px solid var(--kw-green); outline-offset: -2px; }
@@ -98,26 +98,27 @@
 @media (min-width: 997px) {
   .demo {
     grid-template-columns: 11.5rem minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: 'tabs code chat';
-    grid-template-rows: clamp(34rem, calc(100vh - 12rem), 41rem);
+    grid-template-rows: clamp(36rem, calc(100vh - 6rem), 41rem);
   }
-  /* Taller than the panel on purpose: the wheel moves the list up and down, and the bar shows where it is. */
+  /* A channel list like Discord's: quiet headings, and only a tint on the one you are in. */
   .tabs {
-    flex-direction: column; gap: 2px; min-height: 0; overflow: hidden auto; padding: 0.6rem 0.4rem 0.6rem 0.6rem;
-    border-right: 1px solid var(--kw-rule); scroll-snap-type: y proximity; scrollbar-width: auto;
+    flex-direction: column; gap: 1px; min-height: 0; overflow: hidden auto; padding: 0.4rem 0.6rem 0.8rem;
+    border-right: 1px solid var(--kw-rule); scrollbar-width: none;
   }
-  .tabs::-webkit-scrollbar { display: block; width: 6px; }
-  .tabs::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--kw-green); }
-  .tabs::-webkit-scrollbar-track { background: var(--kw-soft); border-radius: 3px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .group {
+    display: block; flex: none; padding: 0.8rem 0.6rem 0.25rem; color: var(--kw-tab-text); opacity: 0.65;
+    font-size: 0.72rem; font-weight: 700;
+  }
   .tab {
-    flex: none; display: grid; grid-template-columns: auto 1fr; align-content: center; min-height: 3.4rem;
-    padding: 0 0.7rem; background: transparent; text-align: left; scroll-snap-align: start;
-  }
-  .tab small {
-    display: block; grid-column: 2; font: 500 0.72rem var(--ifm-font-family-monospace); opacity: 0.6;
+    flex: none; padding: 0.36rem 0.6rem; border-radius: 8px; background: transparent; font-weight: 500;
+    text-align: left;
   }
   .tab:hover { background: var(--kw-soft); }
-  .tab[aria-selected='true'], .tab[aria-selected='true']:hover { background: var(--kw-green); color: var(--kw-deep); }
-  .code { min-height: 0; border-right: 1px solid var(--kw-rule); }
+  .tab[aria-selected='true'], .tab[aria-selected='true']:hover {
+    background: rgba(155, 211, 63, 0.14); color: var(--kw-link); font-weight: 700;
+  }
+  .code { --docusaurus-highlighted-code-line-bg: rgba(155, 211, 63, 0.09); min-height: 0; border-right: 1px solid var(--kw-rule); }
   /* The type shrinks a little on a short window, so that the longest sample still fits. */
   .code pre { font-size: clamp(0.7rem, calc((100vh - 16rem) / 45), 0.8rem); line-height: 1.5; scrollbar-width: none; }
   .code pre::-webkit-scrollbar { display: none; }

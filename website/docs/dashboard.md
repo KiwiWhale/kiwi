@@ -6,7 +6,7 @@ title: Web dashboard
 Lets server managers change their server's settings in a browser.
 
 ```kotlin title="build.gradle.kts"
-implementation("io.github.kiwiwhale.kiwi:kiwi-dashboard:3.3.0")
+implementation("io.github.kiwiwhale.kiwi:kiwi-dashboard:3.3.1")
 ```
 
 ```kotlin

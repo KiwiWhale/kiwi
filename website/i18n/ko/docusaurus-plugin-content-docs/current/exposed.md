@@ -8,7 +8,7 @@ SQLite, PostgreSQL, MySQL, MariaDB, H2에 데이터를 저장하고, 테이블�
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.3.1")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

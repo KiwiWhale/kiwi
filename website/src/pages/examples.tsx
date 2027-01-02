@@ -26,7 +26,7 @@ function words(korean: boolean) {
   return korean
     ? {
         title: '예제',
-        lead: '코드를 고치고 실행해 보세요. 채팅이 그대로 바뀝니다.',
+        lead: '코드를 고치고 실행해 보세요. 오른쪽 채팅이 그대로 바뀝니다.',
         guide: '문서 보기',
         run: '실행',
         reset: '처음으로',
@@ -83,7 +83,7 @@ function words(korean: boolean) {
       }
     : {
         title: 'Examples',
-        lead: 'Change the code and run it. The chat follows.',
+        lead: 'Change the code and run it. The chat on the right follows.',
         guide: 'Read the guide',
         run: 'Run',
         reset: 'Reset',
@@ -633,12 +633,8 @@ function Example({example, w, korean}: {example: (typeof examples)[number]; w: W
           {text} <Link to={`/docs/${example.doc}`}>{w.guide}</Link>
         </p>
       </header>
-      {/* The other way round from the first page: what Discord shows first, then the code behind it. */}
+      {/* The code on the left, what Discord shows on the right. */}
       <div className={styles.stage}>
-        <div className={styles.chat}>
-          <div className={chat.channel}># general</div>
-          <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
-        </div>
         <div className={styles.code}>
           <div className={styles.bar}>
             <span>{example.file}</span>
@@ -651,6 +647,10 @@ function Example({example, w, korean}: {example: (typeof examples)[number]; w: W
             <Editor code={code} label={`${w.edit}: ${example.file}`} onChange={setCode} onRun={() => run(code)} />
           </div>
           {problem && <p className={styles.problem} role="alert">{problem}</p>}
+        </div>
+        <div className={styles.chat}>
+          <div className={chat.channel}># general</div>
+          <example.Scene key={ran.times} code={ran.code} w={w} korean={korean} />
         </div>
       </div>
     </section>

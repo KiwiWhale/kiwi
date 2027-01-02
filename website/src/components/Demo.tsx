@@ -2,7 +2,7 @@ import {translate} from '@docusaurus/Translate';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import CodeBlock from '@theme/CodeBlock';
-import {type FormEvent, type ReactNode, useEffect, useRef, useState} from 'react';
+import {Fragment, type FormEvent, type ReactNode, useEffect, useRef, useState} from 'react';
 import styles from './Demo.module.css';
 import {type DemoId, samples, words} from './samples';
 
@@ -672,6 +672,12 @@ export default function Demo(): ReactNode {
     ['language', translate({ id: 'demo.language', message: 'Languages' })],
     ['test', translate({ id: 'demo.test', message: 'Tests' })],
   ];
+  const groups: Partial<Record<DemoId, string>> = {
+    command: translate({ id: 'demo.group.commands', message: 'Commands' }),
+    button: translate({ id: 'demo.group.components', message: 'Components' }),
+    event: translate({ id: 'demo.group.automation', message: 'Automation' }),
+    error: translate({ id: 'demo.group.running', message: 'Keeping it running' }),
+  };
 
   return (
     <div className={styles.demo}>
@@ -681,19 +687,20 @@ export default function Demo(): ReactNode {
         role="tablist"
         aria-label={translate({ id: 'demo.examples', message: 'Examples' })}>
         {tabs.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            className={styles.tab}
-            onClick={() => {
-              setTab(id);
-              setActive(initial[id]);
-            }}>
-            {label}
-            <small>{samples(korean)[id].file}</small>
-          </button>
+          <Fragment key={id}>
+            {groups[id] && <span className={styles.group} role="presentation">{groups[id]}</span>}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={styles.tab}
+              onClick={() => {
+                setTab(id);
+                setActive(initial[id]);
+              }}>
+              {label}
+            </button>
+          </Fragment>
         ))}
       </div>
       <div className={styles.code}>

@@ -10,8 +10,8 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.1")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.1")
 }
 
 // kiwi 테스트 실행기: ./gradlew test  또는 ./gradlew test -Pfilter=ping
@@ -77,7 +77,7 @@ docker run -d --env-file .env -v my-bot-data:/app/data my-bot
 ## 고치면 다시 시작
 
 ```kotlin title="build.gradle.kts"
-runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.3.0")
+runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.3.1")
 ```
 
 넣으면 컴파일된 클래스가 바뀔 때마다 봇이 다시 시작합니다. IDE에서 빌드(⌘F9 또는 Ctrl+F9)하거나, `./gradlew run` 옆에

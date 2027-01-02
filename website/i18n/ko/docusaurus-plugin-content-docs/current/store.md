@@ -112,7 +112,7 @@ Kotlin 객체로 다루고 싶다면 [Exposed](exposed)를 보세요.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.3.1")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

@@ -8,7 +8,7 @@ Add the module with the driver of your database.
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.3.1")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 ```

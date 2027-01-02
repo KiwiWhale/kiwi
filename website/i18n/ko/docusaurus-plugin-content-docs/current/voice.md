@@ -16,7 +16,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.3.1")
 }
 
 application {
@@ -149,7 +149,7 @@ player.loop = LoopMode.QUEUE
 
 ```kotlin
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.3.1")
 }
 ```
 

@@ -23,14 +23,14 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.0")
-    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.3.0")
-    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.3.0")
-    implementation("io.github.kiwiwhale.kiwi:kiwi-dashboard:3.3.0")
-    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.3.0")
-    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.3.0")
-    runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.3.0")
-    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.0")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-discord:3.3.1")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-data:3.3.1")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-exposed:3.3.1")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-dashboard:3.3.1")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-voice:3.3.1")
+    implementation("io.github.kiwiwhale.kiwi:kiwi-lavalink:3.3.1")
+    runtimeOnly("io.github.kiwiwhale.kiwi:kiwi-devtools:3.3.1")
+    testImplementation("io.github.kiwiwhale.kiwi:kiwi-test:3.3.1")
 }
 ```
 
